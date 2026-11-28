@@ -36,8 +36,10 @@ function apply(info) {
   emit();
 }
 
+let started = false;
 export async function initPremium() {
-  if (!premiumEnabled() || preview) return;
+  if (!premiumEnabled() || preview || started) return;
+  started = true;
   const Purchases = P();
   if (!Purchases) { ready = true; emit(); return; }
   setTimeout(() => { if (!ready) { ready = true; emit(); } }, 8000); // pas de réponse du store : état réel (non abonné)
@@ -46,6 +48,18 @@ export async function initPremium() {
     Purchases.addCustomerInfoUpdateListener(apply);
     apply(await Purchases.getCustomerInfo());
   } catch { ready = true; emit(); }
+}
+
+/** Statut réel, une fois le store interrogé (tâches de fond : jamais d'accès offert pendant le démarrage) */
+export async function premiumConfirmed() {
+  if (!premiumEnabled()) return true;
+  if (preview) return active;
+  if (!ready) {
+    initPremium();
+    const start = Date.now();
+    while (!ready && Date.now() - start < 9000) await new Promise((r) => setTimeout(r, 200));
+  }
+  return active;
 }
 
 /** Offres du store : [{ id: "year"|"month", price, perMonth, trialDays, pkg }] */

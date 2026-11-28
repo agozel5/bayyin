@@ -36,7 +36,7 @@ export default function PremiumScreen({ onClose, feature, toast }) {
   useEffect(() => onPremium(() => setTick((n) => n + 1)), []);
   useEffect(() => { getPlans().then(setPlans).catch(() => setPlans([])); }, []);
   const st = premiumState();
-  const on = st.enabled && isPremium();
+  const on = st.enabled && st.active; // statut réel, pas l'accès provisoire du démarrage
   const plan = plans && (plans.find((p) => p.id === pick) || plans[0]);
   const store = Platform.OS === "ios" ? "Apple" : "Google Play";
 

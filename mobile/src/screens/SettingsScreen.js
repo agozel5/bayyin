@@ -20,7 +20,7 @@ import { getSettings, setSettings, setSchool, setTopic, toggleAllergen, setDiet,
 import { downloadPack } from "../api";
 import { downloadRankings } from "../rankcache";
 import { askNotifications, notificationsGranted, checkRecalls } from "../recalls";
-import { premiumEnabled, isPremium, canUse } from "../premium";
+import { premiumEnabled, isPremium, premiumState, canUse } from "../premium";
 import { checkRecipes } from "../recipewatch";
 import { legalDoc, LEGAL_IDS } from "../legal";
 import { S } from "../view";
@@ -1018,7 +1018,7 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
       {/* Bayyin Premium : toujours visible ; « bientôt disponible » tant que l'achat n'est pas ouvert */}
       {onPremium ? (
         <Group>
-          <MenuRow id="premium" first title={t("premium.card_t")} value={!premiumEnabled() ? t("premium.soon") : isPremium() ? t("premium.active_t") : t("premium.card_p")} onPress={onPremium} />
+          <MenuRow id="premium" first title={t("premium.card_t")} value={!premiumEnabled() ? t("premium.soon") : premiumState().active ? t("premium.active_t") : t("premium.card_p")} onPress={onPremium} />
         </Group>
       ) : null}
       <Group title={t("settings.g_prefs")}>

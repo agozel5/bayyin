@@ -8,7 +8,7 @@ import { Platform } from "react-native";
 import { getHistory, getSettings, updateEntry } from "./storage";
 import { present, classifyAny } from "./core";
 import { fetchFresh } from "./api";
-import { isPremium } from "./premium";
+import { premiumConfirmed } from "./premium";
 import { t } from "./i18n";
 import { nameOf, S } from "./view";
 import { diffRecipe, worse } from "../../public/lib/recipe.js";
@@ -46,7 +46,7 @@ function candidates() {
 /** Revérifie les produits suivis ; renvoie les nouveaux changements trouvés */
 export async function checkRecipes({ force = false, max = 20 } = {}) {
   await loadChanges();
-  if (!getSettings().recipeAlerts || !isPremium()) return [];
+  if (!getSettings().recipeAlerts || !(await premiumConfirmed())) return [];
   const last = await readJson(K.last, 0);
   if (!force && Date.now() - last < 6 * 3600e3) return [];
   writeJson(K.last, Date.now());
