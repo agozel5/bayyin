@@ -125,15 +125,15 @@ export const TEXT_RULES = [
     id: "porc", severity: "haram",
     label: "Porc / dérivé porcin",
     reason: "Porc ou dérivé porcin : interdit quelle que soit la quantité.",
-    match: /\b(porc|porcine?s?|pork|lard|lardons?|saindoux|bacon|jambons?|ham|pancetta|coppa|rillettes|chorizo|pig|swine|cochon|sanglier|marcassin|couenne|wild boar|domuz)\b|\bschwein\w*|خنزير/,
-    exclude: /\b(dinde|poulet|volaille|boeuf|turkey|chicken|beef|halal|helal|hindi|tavuk|sigir|dana)\b/,
+    match: /\b(porc|porcine?s?|pork|lard|lardons?|saindoux|bacon|jambons?|ham|pancetta|coppa|rillettes|chorizo|pig|swine|cochon|sanglier|marcassin|couenne|wild boar|domuz|cerdo|tocino|manteca de cerdo|jamon|maiale|suino|suina|strutto|lardo|prosciutto|guanciale|varken|varkens\w*|reuzel|spek|speck|schinken|schweineschmalz|babi|lemak babi|minyak babi)\b|\bschwein\w*|خنزير/,
+    exclude: /\b(dinde|poulet|volaille|boeuf|turkey|chicken|beef|halal|helal|hindi|tavuk|sigir|dana|pavo|pollo|ternera|tacchino|kalkoen|kip|pute|puten|huhn|hahnchen|rind|ayam|sapi)\b/,
   },
   {
     id: "sang", severity: "haram",
     label: "Sang",
     reason: "Le sang est explicitement interdit (Coran 5:3).",
-    match: /\b(sang|blood)\b/,
-    exclude: /orange sanguine|blood orange/,
+    match: /\b(sang|blood|sangre|sangue|bloed|blut|darah)\b/,
+    exclude: /orange sanguine|blood orange|naranja sanguina|arancia rossa|bloedsinaasappel|blutorange/,
   },
   {
     // Âne domestique : interdit par consensus (le lait d'ânesse des savons n'est pas visé, faute de source)
@@ -202,29 +202,29 @@ export const TEXT_RULES = [
     id: "alcool", severity: "haram",
     label: "Alcool",
     reason: "Vin, bière ou alcool ajouté comme ingrédient : interdit même en petite quantité. La cuisson n'élimine pas tout l'alcool.",
-    match: /\b(alcool|alcohol|vins?|wine|bieres?|beer|rhum|rum|liqueurs?|cognac|whisky|whiskey|vodka|kirsch|calvados|brandy|armagnac|porto|marsala|cidre|cider|champagne|gin|amaretto|cointreau|grand marnier|alkol|alkohol|etil alkol|sarap|bira|likor|raki)\b|كحول|نبيذ|خمر/,
-    exclude: /vinaigre|vinegar|sirke|sans alcool|alcohol.?free|non.?alcoolis|desalcoolis|alkolsuz|alkol icermez|teneur en alcool|alcool\s*:?\s*0|0[.,]0\s*%|sucres?.?alcools?|polyols?|arome|aroma|flavou?r|خال من الكحول|بدون كحول/,
+    match: /\b(alcool|alcohol|vins?|wine|bieres?|beer|rhum|rum|liqueurs?|cognac|whisky|whiskey|vodka|kirsch|calvados|brandy|armagnac|porto|marsala|cidre|cider|champagne|gin|amaretto|cointreau|grand marnier|alkol|alkohol|etil alkol|sarap|bira|likor|raki|vino|ron|cerveza|licor|alcol|birra|liquore|grappa|wijn|bier|likeur|jenever|wein|likoer|weinbrand|branntwein|arak|wain)\b|كحول|نبيذ|خمر/,
+    exclude: /vinaigre|vinegar|sirke|vinagre|aceto|azijn|essig|cuka|sin alcohol|senza alcol|analcolic|alcoholvrij|alkoholfrei|bebas alkohol|sans alcool|alcohol.?free|non.?alcoolis|desalcoolis|alkolsuz|alkol icermez|teneur en alcool|alcool\s*:?\s*0|0[.,]0\s*%|sucres?.?alcools?|polyols?|arome|aroma|flavou?r|خال من الكحول|بدون كحول/,
   },
   {
     id: "gelatine", severity: "mashbouh",
     label: "Gélatine",
     reason: "Gélatine d'origine non précisée : bœuf, porc ou poisson selon le fournisseur.",
-    match: /\b(gelatine|gelatin|jelatin|jelatini)\b|\w(gelatine)\b|جيلاتين/,
-    exclude: /halal|helal|poisson|fish|balik|vegetal|vegan|bitkisel|agar|حلال|سمك|نباتي/,
+    match: /\b(gelatine|gelatin|gelatina|jelatin|jelatini)\b|\w(gelatine)\b|جيلاتين/,
+    exclude: /halal|helal|poisson|fish|balik|pescado|pesce|vis|fisch|ikan|vegetal|vegan|bitkisel|plantaardig|pflanzlich|agar|حلال|سمك|نباتي/,
   },
   {
     id: "presure", severity: "mashbouh",
     label: "Présure",
     reason: "Présure d'origine non précisée. Si elle est animale, sa licéité dépend de l'animal et de son abattage ; les écoles divergent.",
-    match: /\b(presure|rennet|caille animale|peynir mayasi|sirdan mayasi)\b|منفحة/,
-    exclude: /microbien|microbial|mikrobiyal|vegetal|vegetable|bitkisel|non animal|fongique|ميكروبية|نباتية/,
+    match: /\b(presure|rennet|caille animale|peynir mayasi|sirdan mayasi|cuajo|caglio|stremsel|tierisches lab|lab)\b|منفحة/,
+    exclude: /microbien|microbial|mikrobiyal|microbiano|microbico|microbieel|mikrobiell|vegetal|vegetable|vegetale|plantaardig|pflanzlich|bitkisel|non animal|fongique|ميكروبية|نباتية/,
   },
   {
     id: "viande", severity: "mashbouh",
     label: "Viande non certifiée",
     reason: "Viande ou volaille sans mention d'abattage halal : l'animal est licite mais le mode d'abattage est inconnu.",
-    match: /\b(viandes?|boeuf|veau|agneau|mouton|poulet|dinde|volailles?|canard|oie|foie gras|magret|caille|pintade|gibier|cerf|chevreuil|autruche|lapin|chevre|beef|chicken|turkey|lamb|mutton|veal|duck|goose|venison|meat|tavuk eti|sigir eti|dana eti|kuzu eti|hindi eti|kirmizi et)\b/,
-    exclude: /halal|helal|bouillon de legumes|vegetal|vegan|bitkisel|sans viande|lait de chevre|fromage de chevre|chevre frais|goat milk|goat cheese|\barome|\baroma|saveur|gout|flavou?r|\bbouillon|fond de|graisse/,
+    match: /\b(viandes?|boeuf|veau|agneau|mouton|poulet|dinde|volailles?|canard|oie|foie gras|magret|caille|pintade|gibier|cerf|chevreuil|autruche|lapin|chevre|beef|chicken|turkey|lamb|mutton|veal|duck|goose|venison|meat|tavuk eti|sigir eti|dana eti|kuzu eti|hindi eti|kirmizi et|carne|pollo|ternera|cordero|pavo|manzo|vitello|agnello|tacchino|vlees|kip|kipfilet|kippenvlees|rundvlees|kalkoen|fleisch|huhn|hahnchen|rindfleisch|pute|daging|ayam|sapi|lembu)\b/,
+    exclude: /halal|helal|bouillon de legumes|vegetal|vegan|bitkisel|sans viande|lait de chevre|fromage de chevre|chevre frais|goat milk|goat cheese|\barome|\baroma|saveur|gout|flavou?r|sabor|gusto|smaak|geschmack|rasa|kaldu|\bbouillon|fond de|graisse|sin carne|senza carne|vleesvervanger|fleischlos/,
   },
   {
     id: "extrait_viande", severity: "mashbouh",
@@ -249,7 +249,7 @@ export const TEXT_RULES = [
     id: "vinaigre_vin", severity: "info",
     label: "Vinaigre issu d'une boisson alcoolisée",
     reason: "Vinaigre obtenu volontairement à partir du vin ou du cidre. Licite pour les hanafites et, selon l'avis retenu, les malékites ; impur et interdit pour les écoles chaféite et hanbalite. Ibn 'Uthaymin autorise le vinaigre fabriqué par des chrétiens ou des juifs.",
-    match: /\b(vinaigre de (vin|cidre|xeres|champagne)|vinaigre balsamique|wine vinegar|balsamic|sarap sirkesi)\b/,
+    match: /\b(vinaigre de (vin|cidre|xeres|champagne)|vinaigre balsamique|wine vinegar|balsamic|sarap sirkesi|vinagre de (vino|jerez|sidra)|aceto (di vino|balsamico)|wijnazijn|weinessig|balsamessig)\b/,
   },
   {
     id: "ethanol_support", severity: "info",
@@ -297,12 +297,16 @@ function additiveKey(tag) {
 }
 
 // L'étiquette précise-t-elle une origine végétale pour cet additif ?
-const VEGETAL = "vegetal\\w*|plant|colza|tournesol|soja|palme|sunflower|rapeseed|soy|palm|vegan|bitkisel";
+const VEGETAL = "vegetal\\w*|vegetaux|plant|colza|tournesol|soja|palme|sunflower|rapeseed|soy|palm|vegan|bitkisel";
 function declaredVegetal(text, code) {
   const num = code.replace(/^e/, "");
   const after = new RegExp("\\be\\s?-?" + num + "\\b[^,;]{0,40}?(" + VEGETAL + ")");
   const before = new RegExp("(" + VEGETAL + ")[^,;]{0,15}\\(?\\s*e\\s?-?" + num + "\\b");
-  return after.test(text) || before.test(text);
+  if (after.test(text) || before.test(text)) return true;
+  // Additif écrit en toutes lettres (« mono- et diglycérides d'acides gras végétaux », « glycérine végétale »)
+  const NAME = ADDITIVES[code] && ADDITIVES[code].group === "gras" ? "glycerid\\w*|glycerol|glycerine?|acides? gras|fatty acids?|yag asitleri" : null;
+  if (!NAME) return false;
+  return new RegExp("(" + NAME + ")[^,;]{0,40}?(" + VEGETAL + ")").test(text) || new RegExp("(" + VEGETAL + ")[^,;]{0,15}(" + NAME + ")").test(text);
 }
 
 // ---------------------------------------------------------------------------
