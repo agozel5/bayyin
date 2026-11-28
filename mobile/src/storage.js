@@ -5,6 +5,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLocales } from "expo-localization";
 import { SCHOOLS, TOPICS, DEFAULT_PREFS, PROFILE_ALLERGENS, DIETS } from "./core";
 import { LANGS } from "./i18n";
+import { analyzeHealth, HEALTH_VERSION } from "../../public/lib/health.js";
 
 const K = { settings: "bayyin:settings", history: "bayyin:history", local: "bayyin:local", pack: "bayyin:pack" };
 const MAX_RECENT = 60;
@@ -70,6 +71,15 @@ export async function initStorage() {
     ram: s.ram && typeof s.ram === "object" ? s.ram : null, // mode Ramadan : position arrondie, angle de l'aube
   };
   history = Array.isArray(get(K.history)) ? get(K.history) : [];
+  // Note santé calculée avec une ancienne méthode : recalculée depuis la fiche gardée
+  let stale = false;
+  history = history.map((e) => {
+    const p = e && e.p;
+    if (!p || !p.raw || (p.kind || p.raw.kind || "food") !== "food" || !p.health || p.health.v === HEALTH_VERSION) return e;
+    stale = true;
+    try { return { ...e, p: { ...p, health: analyzeHealth(p.raw) } }; } catch { return e; }
+  });
+  if (stale) save(K.history, history);
   local = get(K.local) || {};
   pack = get(K.pack) || {};
   // Pack en plusieurs morceaux (Android limite la taille d'une valeur stockée) : chargé en arrière-plan
