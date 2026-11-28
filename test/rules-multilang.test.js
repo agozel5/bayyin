@@ -31,3 +31,16 @@ test("additifs écrits en toutes lettres (photo d'étiquette)", () => {
   assert.equal(v("Farine, mono- et diglycérides d'acides gras").status, "mashbouh");
   assert.equal(v("Farine, mono- et diglycérides d'acides gras végétaux").status, "halal_probable");
 });
+
+test("allergies : lues dans le texte quand la fiche n'en déclare pas (photo d'étiquette)", async () => {
+  const { allergensFromText, checkProfile } = await import("../public/lib/profile.js");
+  assert.deepEqual(allergensFromText("Farine de blé, beurre, oeufs, sucre. Peut contenir des traces de noisettes."),
+    { contains: ["en:gluten", "en:milk", "en:eggs"], traces: ["en:nuts"] });
+  assert.deepEqual(allergensFromText("Sans gluten : farine de riz, lait de coco, noix de muscade"), { contains: [], traces: [] });
+  const r = checkProfile({ code: "local-1", local: true, ingredients_text: "Farine de blé, beurre. Traces de noisettes." }, { flags: [] }, { allergens: ["en:nuts", "en:milk"] });
+  assert.equal(r.alert, "no");
+  assert.deepEqual([r.contains, r.traces], [["en:milk"], ["en:nuts"]]);
+  // Allergènes déclarés par la fiche : ils priment
+  const d = checkProfile({ allergens_tags: ["en:gluten"], ingredients_text: "lait" }, { flags: [] }, { allergens: ["en:milk"] });
+  assert.equal(d.alert, null);
+});
