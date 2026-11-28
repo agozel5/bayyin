@@ -252,11 +252,12 @@ function HealthSection({ p }) {
   if (!h || h.cosmetic) return null; // cosmétiques : note des ingrédients (portage à venir)
   const s = h.score;
   const risky = h.additives.length;
+  const addUnknown = !!(s && s.parts && s.parts.additivesKnown === false && !risky); // pas de liste d'ingrédients
   const neg = h.nutrition.negatives;
   const pos = h.nutrition.positives;
   const hasNut = neg.length || pos.length;
   const bits = s ? [t("hsum.ns", { g: s.nutriscore.toUpperCase() }), ...(h.nova && h.nova.group ? [t(`hsum.nova${h.nova.group}`)] : []),
-    risky ? tn("hsum.add", risky) : t("hsum.add0"), ...(h.organic ? [t("hsum.bio")] : [])] : [];
+    risky ? tn("hsum.add", risky) : addUnknown ? t("hsum.add_unknown") : t("hsum.add0"), ...(h.organic ? [t("hsum.bio")] : [])] : [];
   const lead = s ? <Txt><Text style={{ fontWeight: "800" }}>{t(`grade.${s.grade}`)}</Text> : {bits.join(", ")}.</Txt> : <Txt>{t("detail.health_none")}</Txt>;
   const parts = s ? [["nutrition", 55, "#1E8F4E"], ["additives", 25, "#3F79B5"], ["nova", 10, "#E0912A"], ["bio", 10, isDark() ? "#A68BEB" : "#7B5BC9"]] : [];
   return (
@@ -292,11 +293,12 @@ function HealthSection({ p }) {
           {risky ? <AdditivesRow count={risky} /> : null}
         </View>
       ) : null}
-      {pos.length || !risky ? (
+      {addUnknown ? <Muted style={{ fontSize: 14 }}>{t("detail.additives_unchecked")}</Muted> : null}
+      {pos.length || (!risky && !addUnknown) ? (
         <View>
           <Label style={{ marginTop: 6 }}>{t("detail.qualities")}</Label>
           {pos.map((n) => <NutRow key={n.id} n={n} />)}
-          {!risky ? <AdditivesRow count={0} /> : null}
+          {!risky && !addUnknown ? <AdditivesRow count={0} /> : null}
         </View>
       ) : null}
       {!hasNut ? <Muted>{t("detail.nut_missing")}</Muted> : null}

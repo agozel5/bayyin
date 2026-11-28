@@ -1575,6 +1575,7 @@ export default {
   "hsum.nova2": "Küchenzutat",
   "hsum.nova4": "hochverarbeitet",
   "hsum.add0": "kein riskanter Zusatzstoff",
+  "hsum.add_unknown": "Zusatzstoffe nicht geprüft",
   "hsum.add_one": "1 riskanter Zusatzstoff",
   "hsum.add_other": "{n} riskante Zusatzstoffe",
   "hsum.bio": "bio",

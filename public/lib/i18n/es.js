@@ -1575,6 +1575,7 @@ export default {
   "hsum.nova2": "ingrediente culinario",
   "hsum.nova4": "ultraprocesado",
   "hsum.add0": "ningún aditivo de riesgo",
+  "hsum.add_unknown": "aditivos sin comprobar",
   "hsum.add_one": "1 aditivo de riesgo",
   "hsum.add_other": "{n} aditivos de riesgo",
   "hsum.bio": "ecológico",

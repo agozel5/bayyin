@@ -1575,6 +1575,7 @@ export default {
   "hsum.nova2": "culinair ingrediënt",
   "hsum.nova4": "ultrabewerkt",
   "hsum.add0": "geen riskant additief",
+  "hsum.add_unknown": "additieven niet gecontroleerd",
   "hsum.add_one": "1 riskant additief",
   "hsum.add_other": "{n} riskante additieven",
   "hsum.bio": "biologisch",

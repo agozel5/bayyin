@@ -1612,6 +1612,7 @@ export default {
   "hsum.nova2": "مكوّن طبخ",
   "hsum.nova4": "فائق المعالجة",
   "hsum.add0": "بلا مضافات خطرة",
+  "hsum.add_unknown": "لم يتم التحقق من المضافات",
   "hsum.add_one": "مادة مضافة خطرة واحدة",
   "hsum.add_other": "{n} مواد مضافة خطرة",
   "hsum.bio": "عضوي",

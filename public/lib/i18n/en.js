@@ -1612,6 +1612,7 @@ export default {
   "hsum.nova2": "culinary ingredient",
   "hsum.nova4": "ultra-processed",
   "hsum.add0": "no risky additive",
+  "hsum.add_unknown": "additives not checked",
   "hsum.add_one": "1 risky additive",
   "hsum.add_other": "{n} risky additives",
   "hsum.bio": "organic",

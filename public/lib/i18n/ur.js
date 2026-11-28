@@ -1575,6 +1575,7 @@ export default {
   "hsum.nova2": "کھانا پکانے کا جزو",
   "hsum.nova4": "الٹرا پراسیسڈ",
   "hsum.add0": "کوئی خطرناک ایڈیٹیو نہیں",
+  "hsum.add_unknown": "اضافی اجزاء کی جانچ نہیں ہوئی",
   "hsum.add_one": "1 خطرناک ایڈیٹیو",
   "hsum.add_other": "{n} خطرناک ایڈیٹیوز",
   "hsum.bio": "آرگینک",

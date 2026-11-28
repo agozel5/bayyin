@@ -1612,6 +1612,7 @@ export default {
   "hsum.nova2": "mutfak malzemesi",
   "hsum.nova4": "ultra işlenmiş",
   "hsum.add0": "riskli katkı maddesi yok",
+  "hsum.add_unknown": "katkı maddeleri kontrol edilmedi",
   "hsum.add_one": "1 riskli katkı maddesi",
   "hsum.add_other": "{n} riskli katkı maddesi",
   "hsum.bio": "organik",

@@ -1575,6 +1575,7 @@ export default {
   "hsum.nova2": "bahan masakan",
   "hsum.nova4": "ultra-proses",
   "hsum.add0": "tiada bahan tambah berisiko",
+  "hsum.add_unknown": "bahan tambahan belum disemak",
   "hsum.add_one": "1 bahan tambah berisiko",
   "hsum.add_other": "{n} bahan tambah berisiko",
   "hsum.bio": "organik",

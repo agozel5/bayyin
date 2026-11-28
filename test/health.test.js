@@ -5,7 +5,7 @@ import { normalizeScan, validBarcode, expandUpcE } from "../public/lib/barcode.j
 import { pickAlternatives, present } from "../public/lib/off.js";
 import { FIXTURES } from "../public/lib/fixtures.js";
 
-const base = { additives_tags: [], labels_tags: [], nutriments: {} };
+const base = { additives_tags: [], labels_tags: [], nutriments: {}, ingredients_text: "farine, sucre" };
 
 test("note santé : nutrition au point près + additifs + transformation + bio", async () => {
   const { nutritionPoints } = await import("../public/lib/health.js");
@@ -121,4 +121,11 @@ test("Green-Score : forme compacte (note, production, huile de palme, origines, 
   // Nouveau nom des champs (Green-Score) pris en compte
   assert.equal(greenScore({ environmental_score_grade: "a-plus", environmental_score_score: 95 }).grade, "a-plus");
   assert.equal(greenScore({}).known, false);
+});
+
+test("note santé : sans liste d'ingrédients, les additifs ne comptent pas comme « aucun additif »", () => {
+  const s = healthScore({ additives_tags: [], labels_tags: [], nutriments: {}, nutriscore_grade: "a" });
+  assert.equal(s.parts.additivesKnown, false);
+  assert.equal(s.parts.additives, 12);
+  assert.equal(s.score, 51 + 12 + 5);
 });

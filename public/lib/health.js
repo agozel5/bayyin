@@ -267,7 +267,9 @@ export function healthScore(product) {
 
   const risks = additiveRisks(product);
   const high = risks.some((r) => r.level === "eleve");
-  let additivesPts = 25;
+  // Sans liste d'ingrédients ni additifs déclarés, on ne sait pas : note moyenne, pas la note maximale
+  const additivesKnown = !!(String(product.ingredients_text || "").trim() || (product.additives_tags || []).length);
+  let additivesPts = additivesKnown ? 25 : 12;
   for (const r of risks) additivesPts -= r.level === "eleve" ? 25 : r.level === "modere" ? 8 : 3;
   additivesPts = Math.max(0, additivesPts);
   const g4 = num(product.nova_group);
@@ -285,12 +287,12 @@ export function healthScore(product) {
     nutriscore: grade,
     // Nutri-Score calculé par Bayyin (absent d'Open Food Facts) ; saltMissing : sel non renseigné
     estimated: estimated ? { saltMissing: estimated.saltMissing } : null,
-    parts: { nutrition: nutritionPts, additives: additivesPts, nova: novaPts, novaKnown: g4 in NOVA_POINTS, bio: bioPts },
+    parts: { nutrition: nutritionPts, additives: additivesPts, additivesKnown, nova: novaPts, novaKnown: g4 in NOVA_POINTS, bio: bioPts },
   };
 }
 
 // Version de la méthode : une fiche calculée avec une ancienne version est recalculée
-export const HEALTH_VERSION = 2;
+export const HEALTH_VERSION = 3;
 export function analyzeHealth(product) {
   return {
     v: HEALTH_VERSION,
