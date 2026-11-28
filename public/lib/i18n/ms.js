@@ -416,6 +416,7 @@ export default {
   "ocr.name": "Nama produk (pilihan)",
   "ocr.analyze": "Analisis ramuan",
   "ocr.retake": "Ambil semula foto",
+  "ocr.not_list": "Teks ini tidak kelihatan seperti senarai ramuan. Semak foto di atas dan ambil semula dengan membingkai senarai dengan baik.",
   "ocr.empty.t": "Teks tidak dapat dibaca",
   "ocr.error.p": "Modul pembaca teks tidak dapat dimuatkan. Semak sambungan Anda.",
   "ocr.unnamed": "Produk yang difoto",

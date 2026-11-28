@@ -2,7 +2,7 @@
 // La lecture se fait sur le téléphone avec Tesseract.js, exécuté dans une WebView invisible
 // (même moteur et même prétraitement que la version web).
 import React, { useEffect, useRef, useState } from "react";
-import { View, TextInput, ScrollView, Pressable, KeyboardAvoidingView, Platform } from "react-native";
+import { View, TextInput, ScrollView, Pressable, KeyboardAvoidingView, Platform, Image } from "react-native";
 import { Text } from "./Text";
 import SafeWebView, { safeJson, PAGE_BASE } from "./SafeWebView";
 import * as ImagePicker from "expo-image-picker";
@@ -12,7 +12,7 @@ import { mascot } from "../../../public/lib/mascot.js";
 import { Txt, H2, Muted, Btn, Message } from "./ui";
 import { C, R, dir, lift } from "../theme";
 import { t, getLang } from "../i18n";
-import { present, additivesFromText, cleanOcrText } from "../core";
+import { present, additivesFromText, cleanOcrText, ingredientLike } from "../core";
 import { getSettings, setLocal, addToHistory } from "../storage";
 
 const OCR_LANGS = { fr: "fra+eng", en: "eng+fra", tr: "tur+eng", ar: "ara+eng" };
@@ -95,11 +95,15 @@ export default function OcrFlow({ code, photo, onDone, onClose }) {
   const [progress, setProgress] = useState(0);
   const [text, setText] = useState("");
   const [name, setName] = useState("");
+  const [shot, setShot] = useState(null); // photo prise, montrée sous le texte lu
+  const [odd, setOdd] = useState(false); // le texte ne ressemble pas à une liste d'ingrédients
   const timer = useRef(null);
 
   const takePhoto = async () => {
     setStep("photo");
     setHtml(null);
+    setShot(null);
+    setOdd(false);
     try {
       const perm = await ImagePicker.requestCameraPermissionsAsync();
       if (!perm.granted) return setStep("denied");
@@ -107,12 +111,14 @@ export default function OcrFlow({ code, photo, onDone, onClose }) {
       if (res.canceled || !res.assets || !res.assets[0] || !res.assets[0].base64) return onClose();
       const a = res.assets[0];
       const mime = a.mimeType || "image/jpeg";
+      setShot(a.uri);
       setProgress(0);
       setStep("reading");
       const quick = await nativeText(a.uri);
       if (quick) {
         const clean = cleanOcrText(quick);
         if (clean && clean.replace(/[^\p{L}]/gu, "").length >= 6) {
+          setOdd(!ingredientLike(quick));
           setText(clean);
           setStep("review");
           return;
@@ -154,6 +160,7 @@ export default function OcrFlow({ code, photo, onDone, onClose }) {
       setHtml(null);
       const clean = cleanOcrText(String(msg.text || "").slice(0, 20000));
       if (!clean || clean.replace(/[^\p{L}]/gu, "").length < 6) return setStep("empty");
+      setOdd(!ingredientLike(String(msg.text || "")));
       setText(clean);
       setStep("review");
     }
@@ -212,6 +219,8 @@ export default function OcrFlow({ code, photo, onDone, onClose }) {
           <>
             <H2>{t("ocr.review")}</H2>
             <Muted>{photo ? t("offocr.crop_hint") : t("ocr.review_hint")}</Muted>
+            {shot || photo ? <Image source={{ uri: shot || photo }} resizeMode="cover" accessibilityIgnoresInvertColors style={{ height: 140, borderRadius: R.md, backgroundColor: C.surface }} /> : null}
+            {odd ? <Txt style={{ color: C.doubt, fontWeight: "700" }}>{t("ocr.not_list")}</Txt> : null}
             <TextInput value={text} onChangeText={setText} multiline autoCorrect={false} spellCheck={false} style={[field, { minHeight: 180, textAlignVertical: "top" }]} />
             <Muted style={{ fontSize: 14 }}>{t("ocr.name")}</Muted>
             <TextInput value={name} onChangeText={setName} style={field} returnKeyType="done" />

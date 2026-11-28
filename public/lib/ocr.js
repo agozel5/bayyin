@@ -290,6 +290,19 @@ export function ocrQuality(text) {
   const score = Math.max(lex, 0.75 * wordy);
   return { score: Math.round(score * 100) / 100, words: words.length, hits };
 }
+// Le texte lu ressemble-t-il à une LISTE d'ingrédients (et pas au dos d'un autre emballage, à une
+// adresse ou à des conseils de conservation) ? Prudent : seulement pour l'alphabet latin, sans mot
+// « ingrédients » dans aucune langue, avec assez de mots et très peu de vocabulaire d'ingrédients.
+const KEYWORD = /(ingr[ée]dient|ingredient|zutaten|i̇çindekiler|içindekiler|icindekiler|ingrediënten|komposisi|bahan|composition|inci\b|المكونات|مكونات|উপকরণ|اجزاء)/i;
+export function ingredientLike(raw) {
+  const s = String(raw || "");
+  if (KEYWORD.test(s)) return true;
+  const letters = s.replace(/[^\p{L}]/gu, "");
+  if (!letters || letters.replace(/[^A-Za-zÀ-ÿĀ-ž]/g, "").length < letters.length * 0.8) return true; // autre alphabet : on ne juge pas
+  const q = ocrQuality(s);
+  if (q.words < 15) return true;
+  return q.hits / q.words >= 0.2;
+}
 // Seuils : au-dessus de GOOD, on ne fait pas de deuxième lecture ; en dessous de MIN, on ne montre pas le texte
 export const OCR_GOOD = 0.45, OCR_MIN = 0.22;
 

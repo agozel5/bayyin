@@ -385,6 +385,7 @@ export default {
   "ocr.name": "Ürün adı (isteğe bağlı)",
   "ocr.analyze": "İçerikleri analiz et",
   "ocr.retake": "Fotoğrafı yeniden çek",
+  "ocr.not_list": "Bu metin bir içindekiler listesine benzemiyor. Yukarıdaki fotoğrafı kontrol edin ve listeyi iyice çerçeveleyerek yeniden çekin.",
   "ocr.empty.t": "Metin okunamadı",
   "ocr.error.p": "Metin okuma modülü yüklenemedi. Bağlantınızı kontrol edin.",
   "ocr.unnamed": "Fotoğrafı çekilen ürün",

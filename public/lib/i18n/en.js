@@ -385,6 +385,7 @@ export default {
   "ocr.name": "Product name (optional)",
   "ocr.analyze": "Analyse the ingredients",
   "ocr.retake": "Retake the photo",
+  "ocr.not_list": "This text doesn't look like an ingredient list. Check the photo above and retake it, framing the list closely.",
   "ocr.empty.t": "Unreadable text",
   "ocr.error.p": "The text reading module could not load. Check your connection.",
   "ocr.unnamed": "Photographed product",

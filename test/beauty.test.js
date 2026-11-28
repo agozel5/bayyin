@@ -112,3 +112,13 @@ test("cosmétique : autres origines animales (vison, émeu, cheval, escargot, bo
     assert.ok(!ids(classifyBeauty(beauty(txt))).includes("cosm_animal"), txt);
   }
 });
+
+test("OCR : un texte qui n'est pas une liste d'ingrédients est repéré", async () => {
+  const { ingredientLike } = await import("../public/lib/ocr.js");
+  const salade = "Ces produits sont cultivés en pleine terre tout au long de l'année. Après leur récolte, elles sont soigneusement triées, lavées puis mises en sachet dans une usine française. Cela vous offre de délicieuses salades, à assaisonner selon vos envies. Conditionné sous atmosphère protectrice. Scamark C.S. 90019 94859 IVRY-SUR-SEINE CEDEX";
+  assert.equal(ingredientLike(salade), false);
+  assert.equal(ingredientLike("Ingrédients : lait de vache pasteurisé, sel, ferments, coagulant fongique, colorant : rocou."), true);
+  assert.equal(ingredientLike("Farine de blé, beurre 25%, sucre, oeufs frais, sel de Guérande, poudre à lever : carbonates de sodium."), true);
+  assert.equal(ingredientLike("Aqua, Glycerin, Cetearyl Alcohol, Parfum, Sodium Benzoate, Limonene"), true);
+  assert.equal(ingredientLike("مكونات: سكر، دقيق القمح، زيت نباتي"), true);
+});

@@ -416,6 +416,7 @@ export default {
   "ocr.name": "Nome del prodotto (facoltativo)",
   "ocr.analyze": "Analizza gli ingredienti",
   "ocr.retake": "Rifai la foto",
+  "ocr.not_list": "Questo testo non sembra un elenco di ingredienti. Controlla la foto qui sopra e rifalla inquadrando bene l'elenco.",
   "ocr.empty.t": "Testo illeggibile",
   "ocr.error.p": "Non è stato possibile caricare il modulo di lettura del testo. Verifichi la connessione.",
   "ocr.unnamed": "Prodotto fotografato",

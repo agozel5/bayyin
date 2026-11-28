@@ -10,5 +10,5 @@ export { PROFILE_ALLERGENS, DIETS, EMPTY_PROFILE, hasProfile, checkProfile } fro
 export { normalizeScan, validBarcode } from "../../public/lib/barcode.js";
 export { SOURCES, SOURCE_BY_ID, RISK_SOURCES, FLAG_SOURCES } from "../../public/lib/sources.js";
 export { DICTS, LANG_NAMES } from "../../public/lib/i18n.js";
-export { additivesFromText, cleanOcrText } from "../../public/lib/ocr.js";
+export { additivesFromText, cleanOcrText, ingredientLike } from "../../public/lib/ocr.js";
 export { BEAUTY_RULES } from "../../public/lib/beauty.js";

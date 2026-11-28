@@ -416,6 +416,7 @@ export default {
   "ocr.name": "Productnaam (optioneel)",
   "ocr.analyze": "Ingrediënten analyseren",
   "ocr.retake": "Foto opnieuw maken",
+  "ocr.not_list": "Deze tekst lijkt geen ingrediëntenlijst. Controleer de foto hierboven en maak hem opnieuw met de lijst goed in beeld.",
   "ocr.empty.t": "Onleesbare tekst",
   "ocr.error.p": "De module voor tekstherkenning kon niet worden geladen. Controleer uw verbinding.",
   "ocr.unnamed": "Gefotografeerd product",
