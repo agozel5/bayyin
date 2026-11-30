@@ -167,6 +167,7 @@
           ]
         }
       ],
+      "./plugins/with-control-widgets.js",
       [
         "expo-widgets",
         {
