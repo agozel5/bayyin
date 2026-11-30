@@ -72,11 +72,17 @@ def capture(b, port, lang, prods):
         else:
             snap(k)
             if k == "doubt": box("chain", "verdict-chain", 12)
+            if k == "halal": box("hero", "verdict-hero", 0)
         ev("window.__bayyin.pop()"); wait(900)
     ev("window.__bayyin.setTab('additives')"); wait(1500); snap("additives")
     ev("window.__bayyin.setTab('settings')"); wait(800); ev("window.__bayyin.settingsPage('religion')"); wait(1200); snap("religion")
     ev("window.__bayyin.settingsPage(null)"); ev("window.__bayyin.setTab('scan')"); wait(600)
     ev("window.__bayyin.premium(true)"); wait(1200); ev("window.__bayyin.pop()"); wait(800)  # aperçu Premium : tous les rayons
+    menu = ROOT / "mobile" / "scripts" / "fixtures"
+    uri = "data:image/jpeg;base64," + base64.b64encode((menu / "menu-demo.jpg").read_bytes()).decode()
+    ev("window.__bayyin.openTool('menu')"); wait(900)
+    ev(f"window.__bayyinMenuPhoto && window.__bayyinMenuPhoto({json.dumps(uri)}, 1200, 1500, {(menu / 'menu-demo-lines.json').read_text()})"); wait(1500); snap("menu")
+    ev("window.__bayyin.pop()"); wait(800)
     ev("window.__bayyin.openRankings()"); wait(1800); ev("window.__bayyinRankCat('spreads')"); wait(2500); snap("rank")
     ev("window.__bayyinRankCat(null)"); ev("window.__bayyin.pop()"); wait(700)
     ev("window.__bayyinPlacesAt = { lat: 48.8566, lon: 2.3522 }; window.__bayyin.openPlaces()"); wait(1500)
@@ -93,6 +99,12 @@ def capture(b, port, lang, prods):
 T = {
   "fr": {
     "hero": ("Halal", "ou non ?", "Scannez. Bayyin répond,<br>et vous explique pourquoi.", ["Halal certifié", "Douteux", "Haram"]),
+    "kinds": ["Aliments", "Cosmétiques", "Médicaments"],
+    "premium": ("Premium", "Encore plus", "avec Premium", "7 jours d'essai gratuit avec l'abonnement annuel.",
+                [("basket", "Mode courses"), ("aisle", "Mode rayon"), ("menu", "Carte du restaurant"), ("travel", "Mode voyage"), ("family", "Profils de la famille"), ("recipe", "Alerte recette")]),
+    "alerts": ("Alertes", "Prévenu si un produit", "est rappelé", "Les rappels officiels des produits que vous avez scannés.",
+               ("Produit rappelé", "Un produit de votre historique fait l'objet d'un rappel officiel. Touchez pour savoir quoi faire."),
+               ("La recette a changé", "Un produit que vous achetez a changé de composition : son verdict est mis à jour."), "maintenant", "mardi 1 décembre"),
     "doubt": ("Explications", "Chaque doute", "est expliqué", "L'ingrédient en cause est nommé."),
     "health": ("Santé", "La note santé,", "sans jargon", "Nutrition, additifs, allergènes.", "Excellent"),
     "school": ("Votre avis", "Un verdict qui suit", "votre école", "Chaque point se règle un par un.", ["Avis courant", "Hanafite", "Malékite", "Chaféite", "Hanbalite"]),
@@ -193,16 +205,16 @@ STATUS = '''<div style="position:absolute;left:0;right:0;top:0;height:46px;backg
   <path d="M31 3.2a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM33.4 5.8a5.5 5.5 0 0 1 7.2 0L39.2 7.3a3.5 3.5 0 0 0-4.4 0zM37 9.2l1.6 1.7L37 12.6l-1.6-1.7z"/>
   <rect x="47" y="1" width="19" height="11" rx="3" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="49" y="3" width="15" height="7" rx="1.6"/></g></svg></div>'''
 
-def phone(img, w, x, y, rot=0, scroll=0, z=1):
+def phone(img, w, x, y, rot=0, scroll=0, z=1, inner=None, status=True):
     """Téléphone : cadre, île dynamique, barre d'état, puis la vue de l'app (décalée de `scroll` px de l'app)."""
     k = (w - 20) / 390
     return f'''<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{w*2.17}px;transform:rotate({rot}deg);z-index:{z};
       border-radius:{w*0.16}px;background:linear-gradient(145deg,#2B3530,#0B110E);padding:10px;box-sizing:border-box;
       box-shadow:0 0 0 1.5px rgb(255 255 255 / .08) inset,0 38px 70px -10px rgb(2 30 18 / .45),0 10px 24px rgb(2 30 18 / .25)">
       <div style="position:relative;width:100%;height:100%;border-radius:{w*0.135}px;overflow:hidden;background:#fff">
-        {STATUS}
+        {STATUS if status else ""}
         <div style="position:absolute;top:10px;left:50%;transform:translateX(-50%);width:{w*0.3}px;height:{w*0.085}px;border-radius:99px;background:#000;z-index:3"></div>
-        <img src="{img}" style="position:absolute;left:0;top:{46 - scroll * k}px;width:100%;display:block"></div></div>'''
+        {inner if inner is not None else f'<img src="{img}" style="position:absolute;left:0;top:{46 - scroll * k}px;width:100%;display:block">'}</div></div>'''
 
 def crop(img, x1, y1, x2, y2, w, style=""):
     """Morceau de la vue de l'app (coordonnées en px de l'app, 390 de large), agrandi à la largeur w."""
@@ -226,22 +238,58 @@ def pill(text, color, icon, x, y, rot=0, size=21, z=6, dirn="ltr"):
 def page(lang, H, kind, body):
     return f'''<div dir="{"rtl" if lang == "ar" else "ltr"}" style="position:relative;width:{W}px;height:{H}px;overflow:hidden">{bg(kind)}{body}</div>'''
 
+def ean13(code, w, h):
+    """Code-barres EAN-13 exact (SVG)."""
+    L = ["0001101", "0011001", "0010011", "0111101", "0100011", "0110001", "0101111", "0111011", "0110111", "0001011"]
+    G = ["0100111", "0110011", "0011011", "0100001", "0011101", "0111001", "0000101", "0010001", "0001001", "0010111"]
+    R = ["".join("1" if c == "0" else "0" for c in x) for x in L]
+    par = ["LLLLLL", "LLGLGG", "LLGGLG", "LLGGGL", "LGLLGG", "LGGLLG", "LGGGLL", "LGLGLG", "LGLGGL", "LGGLGL"][int(code[0])]
+    bits = "101" + "".join((L if par[i] == "L" else G)[int(d)] for i, d in enumerate(code[1:7])) + "01010" + "".join(R[int(d)] for d in code[7:13]) + "101"
+    u = w / (len(bits) + 14)
+    rects = "".join(f'<rect x="{(7 + i) * u:.2f}" y="0" width="{u + 0.05:.2f}" height="{h * (0.9 if i in (0, 2, 46, 48, 92, 94) else 0.8):.1f}"/>' for i, b in enumerate(bits) if b == "1")
+    txt = f'<text x="{w/2}" y="{h*0.99}" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="{h*0.14:.1f}" letter-spacing="2">{code[0]} {code[1:7]} {code[7:]}</text>'
+    return f'<svg width="{w}" height="{h}" viewBox="0 0 {w} {h}" fill="#111">{rects}{txt}</svg>'
+
+ICONS = {
+    "food": '<path d="M5 9h14l-1.3 9.2a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8zM9 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    "beauty": '<path d="M12 3c3 4.2 5.5 7.4 5.5 10.5a5.5 5.5 0 0 1-11 0C6.5 10.4 9 7.2 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+    "med": '<rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.6 8.6l4.6 6.6" stroke="currentColor" stroke-width="2"/>',
+}
+
 def s_hero(lang, H, raw, t):
     a, b, sub, chips = t["hero"]
-    head = f'''<div style="position:absolute;top:{H*0.045}px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;color:#fff;font:700 22px {BODY}" dir="ltr">
+    kinds = t["kinds"]
+    head = f'''<div style="position:absolute;top:34px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;color:#fff;font:700 22px {BODY}" dir="ltr">
       <div style="width:38px;height:38px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px rgb(255 255 255 / .3)">{logo(38, "h")}</div>Bayyin</div>'''
-    big = f'''<div style="position:absolute;left:16px;right:16px;top:{H*0.1}px;text-align:center;font:800 {84 if lang != "ar" else 76}px/0.98 {HEAD};letter-spacing:{"-.05em" if lang != "ar" else "0"};color:#fff">
+    big = f'''<div style="position:absolute;left:16px;right:16px;top:84px;text-align:center;font:800 {80 if lang != "ar" else 72}px/0.98 {HEAD};letter-spacing:{"-.05em" if lang != "ar" else "0"};color:#fff">
       <div data-fit style="white-space:nowrap">{a}<br><span style="color:{GOLD}">{b}</span></div>
-      <div style="margin-top:18px;font:500 19px/1.35 {BODY};letter-spacing:0;color:rgb(255 255 255 / .88)">{sub}</div></div>'''
-    py = H * 0.43
-    return page(lang, H, "green", head + big + phone(raw["halal"], 330, 52, py, -7) +
-                pill(chips[1], "#E07B1F", "q", 238, py + 18, 9) + pill(chips[0], "#16955F", "ok", 4, py + 170, -7) +
-                pill(chips[2], "#D9423A", "x", 22, py + H * 0.4, -5, 19))
+      <div style="margin-top:16px;font:500 18.5px/1.35 {BODY};letter-spacing:0;color:rgb(255 255 255 / .9)">{sub}</div>
+      <div style="margin-top:16px;display:flex;justify-content:center;gap:8px;letter-spacing:0">{"".join(f'<span style="display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;background:rgb(255 255 255 / .15);box-shadow:0 0 0 1px rgb(255 255 255 / .22) inset;font:700 14.5px/1 {BODY};color:#fff"><svg width="17" height="17" viewBox="0 0 24 24">{ICONS[k]}</svg>{n}</span>' for k, n in zip(("food", "beauty", "med"), kinds))}</div></div>'''
+    # Écran du téléphone : la caméra vise un code-barres, le verdict monte du bas
+    photo = "data:image/jpeg;base64," + base64.b64encode((STORE / "fixtures" / "scan-photo.jpg").read_bytes()).decode()
+    pw = 340
+    sw = pw - 20
+    x1, y1, x2, y2 = raw["box"]["hero"]
+    hero_h = (y2 - y1) * (sw - 24) / (x2 - x1)
+    cam = f'''<div style="position:absolute;inset:0;background:#10241a url({photo}) center/cover;filter:blur(7px) brightness(.55) saturate(1.1);transform:scale(1.15)"></div>
+      <div style="position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 15px 'IBM Plex Sans',sans-serif;color:#fff;z-index:2"><span>9:41</span></div>
+      <div style="position:absolute;left:{sw/2-118}px;top:92px;width:236px;height:150px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgb(0 0 0 / .35)">{ean13(CODES["halal"], 200, 112)}</div>
+      <div style="position:absolute;left:{sw/2-140}px;top:70px;width:280px;height:194px">
+        {"".join(f'<div style="position:absolute;{v}:0;{h_}:0;width:34px;height:34px;border-{v}:4px solid #fff;border-{h_}:4px solid #fff;border-{v}-{h_}-radius:14px"></div>' for v in ("top", "bottom") for h_ in ("left", "right"))}
+        <div style="position:absolute;left:14px;right:14px;top:104px;height:3px;border-radius:2px;background:#5BF2AE;box-shadow:0 0 14px 4px rgb(91 242 174 / .7)"></div></div>
+      <div style="position:absolute;left:12px;right:12px;top:296px;border-radius:24px;overflow:hidden;box-shadow:0 -10px 40px rgb(0 0 0 / .35)">{crop(raw["halal"], x1, y1, x2, y2, sw - 24)}</div>
+      <div style="position:absolute;left:0;right:0;top:{296 + hero_h + 14}px;bottom:0;background:#F3F6F4;border-radius:24px 24px 0 0"></div>'''
+    py = 392
+    return page(lang, H, "green", head + big + phone(None, pw, 45, py, -5, inner=cam, status=False) +
+                pill(chips[1], "#E07B1F", "q", 268, py + 120, 8, 19) + pill(chips[2], "#D9423A", "x", 0, py + 262, -7, 19))
 
 def s_doubt(lang, H, raw, t):
     ey, a, b, sub = t["doubt"]
     py = H * 0.29
-    zoom = card(crop(raw["doubt"], *raw["box"]["chain"], 392), 19, py + H * 0.43, -2, 0)
+    x1, y1, x2, y2 = raw["box"]["chain"]
+    zh = (y2 - y1) * 392 / (x2 - x1)
+    yc = py + 10 + 46 + (y1 + y2) / 2 * (350 - 20) / 390
+    zoom = card(crop(raw["doubt"], x1, y1, x2, y2, 392), 19, min(yc - zh / 2, H - zh - 24), -2, 0, z=7)
     return page(lang, H, "light", heading(lang, ey, a, b, sub, "light", H * 0.05) + phone(raw["doubt"], 350, 40, py, 0) + zoom)
 
 def ring(score, label, size=190):
@@ -325,7 +373,50 @@ def s_privacy(lang, H, raw, t):
       <div style="margin-top:14px;font:500 18px/1.3 {BODY};color:#3A5146">{ta} <span style="color:{GREEN};font-weight:700">{tb}</span></div></div>'''
     return page(lang, H, "light", heading(lang, ey, a, b, sub, "light", H * 0.05, 56) + cards + foot)
 
-SCENES = [s_hero, s_doubt, s_health, s_school, s_rank, s_additives, s_places, s_privacy]
+FEAT_ICONS = {
+    "basket": '<path d="M4 6h2l2 10h10l2-7H7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.5" fill="currentColor"/><circle cx="16.5" cy="19.5" r="1.5" fill="currentColor"/>',
+    "aisle": '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M11 9v6M14 9v6M17 9v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    "menu": '<path d="M7 3v8a2 2 0 0 0 2 2v8M7 3v5M11 3v5a2 2 0 0 1-2 2M17 21V3c-2 1.5-3 4-3 7v3h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+    "travel": '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" fill="none" stroke="currentColor" stroke-width="2"/>',
+    "family": '<circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9.5" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 19c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.6c2.6-.4 4.9 1 5.5 4.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+    "recipe": '<path d="M12 4a6 6 0 0 0-6 6v3.5L4.5 16h15L18 13.5V10a6 6 0 0 0-6-6zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+}
+
+def s_premium(lang, H, raw, t):
+    ey, a, b, sub, feats = t["premium"]
+    py = H * 0.315
+    tiles = ""
+    for i, (k, name) in enumerate(feats):
+        tiles += f'''<div style="position:absolute;{"right" if lang != "ar" else "left"}:{14 if i % 2 else 26}px;top:{py + 40 + i * 76}px;transform:rotate({-1.5 if i % 2 else 1.5}deg);z-index:6;
+          display:flex;align-items:center;gap:11px;padding:11px 18px 11px 11px;border-radius:18px;background:#fff;white-space:nowrap;box-shadow:0 18px 34px -12px rgb(2 30 18 / .45)">
+          <span style="width:38px;height:38px;border-radius:12px;background:{"#FCEFD0" if i == 2 else "#DDF2E5"};color:{"#B7791F" if i == 2 else "#178A57"};display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24">{FEAT_ICONS[k]}</svg></span>
+          <span style="font:800 19.5px/1 {HEAD};letter-spacing:-.02em;color:{INK}">{name}</span></div>'''
+    px = 10 if lang != "ar" else 110
+    return page(lang, H, "deep", heading(lang, ey, a, b, sub, "deep", H * 0.05) + phone(raw["menu"], 310, px, py, -5 if lang != "ar" else 5) + tiles)
+
+def notif(title, body, when, w=392):
+    return f'''<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;width:{w}px;box-sizing:border-box">
+      <div style="flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden">{logo(42, "n" + str(abs(hash(title)) % 999))}</div>
+      <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font:600 13px/1 {BODY};color:#6B7C73;letter-spacing:.02em"><span>BAYYIN</span><span>{when}</span></div>
+        <div style="margin-top:6px;font:800 18.5px/1.15 {HEAD};letter-spacing:-.015em;color:{INK}">{title}</div>
+        <div style="margin-top:4px;font:500 15px/1.35 {BODY};color:#3A5146">{body}</div></div></div>'''
+
+def s_alerts(lang, H, raw, t, premium=True):
+    ey, a, b, sub, (rt, rb), (ct, cb), now, date = t["alerts"]
+    py = H * 0.34
+    lock = f'''<div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 10%, #2FBF83 0%, #14805A 45%, #0A4A34 100%)"></div>
+      <div style="position:absolute;left:0;right:0;top:66px;text-align:center;color:#fff"><div style="font:600 17px/1 {BODY};opacity:.9">{date}</div>
+        <div style="font:700 86px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;margin-top:6px">9:41</div></div>'''
+    cards = card(notif(rt, rb, now), 19, py + 190, -1.5, 0, extra="background:rgb(255 255 255 / .97)")
+    if premium:
+        cards += card(notif(ct, cb, "9:12"), 19, py + 330, 1.5, 0, extra="background:rgb(255 255 255 / .97)")
+    return page(lang, H, "light", heading(lang, ey, a, b, sub, "light", H * 0.05) + phone(None, 340, 45, py, 0, inner=lock, status=False) + cards)
+
+SCENES = {
+    "ios-6.9": [s_hero, s_doubt, s_health, s_school, s_premium, s_rank, s_additives, s_places, s_alerts, s_privacy],
+    # Google Play : 8 captures au plus ; pas de Premium tant qu'il n'existe pas sur Android
+    "android": [s_hero, s_doubt, s_health, s_school, s_additives, s_places, lambda l, H, r, t: s_alerts(l, H, r, t, premium=False), s_privacy],
+}
 
 def render(pg, html, H, out_w, out_h, path, fonts):
     pg.set_viewport_size({"width": W, "height": round(H)})
@@ -360,7 +451,7 @@ def main():
             for tag_, (ow, oh, scale) in {"ios-6.9": (1290, 2796, 3), "android": (1080, 1920, 1080 / W)}.items():
                 H = oh / scale
                 pg = b.new_page(device_scale_factor=scale)
-                for i, scene in enumerate(SCENES):
+                for i, scene in enumerate(SCENES[tag_]):
                     render(pg, scene(lang, H, raw, T[lang]), H, ow, oh, out / f"{i+1}-{tag_}.jpg", fonts)
                 pg.close()
             print("captures", lang, "ok")

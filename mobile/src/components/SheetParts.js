@@ -169,7 +169,7 @@ export function VerdictHero({ p, v, scanned }) {
   }, [p.code, v.status]);
   const lineStyle = (i) => ({ opacity: lines[i], transform: [{ translateY: lines[i].interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] });
   return (
-    <Animated.View style={{ transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
+    <Animated.View testID="verdict-hero" style={{ transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
     {scanned ? (
       <Animated.View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: R.xl, borderWidth: 3, borderColor: vc,
         opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }), transform: [{ scaleX: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }, { scaleY: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }} />
