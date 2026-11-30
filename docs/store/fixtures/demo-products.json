@@ -1,0 +1,294 @@
+{
+ "3256224124870": {
+  "code": "3256224124870",
+  "product_name": "Pain de mie gourmand complet tranches épaisses - 14 tranches - 500g",
+  "product_name_fr": "Pain de mie gourmand complet tranches épaisses - 14 tranches - 500g",
+  "product_name_en": "Le Gourmand Complet",
+  "brands": "U",
+  "quantity": "500 g",
+  "ingredients_text": "Farine complète de BLÉ 58 %, eau, flocons d'AVOINE 3,8 %, huile de colza, sucre, GLUTEN DE BLÉ, levure, farine d'ORGE MALTÉE et torréfiée 1,4%, sel, vinaigre d alcool, farine de BLÉ 0,6%, émulsifiant : mono - et diglycérides d'acides gras, conservateur : propionate de calcium, antioxydant : acide ascorbique. traces éventuelles de soja.",
+  "ingredients_text_fr": "Farine complète de BLÉ 58 %, eau, flocons d'AVOINE 3,8 %, huile de colza, sucre, GLUTEN DE BLÉ, levure, farine d'ORGE MALTÉE et torréfiée 1,4%, sel, vinaigre d alcool, farine de BLÉ 0,6%, émulsifiant : mono - et diglycérides d'acides gras, conservateur : propionate de calcium, antioxydant : acide ascorbique. traces éventuelles de soja.",
+  "lang": "fr",
+  "ingredients_tags": [
+   "en:whole-wheat-flour",
+   "en:wheat-flour",
+   "en:wholemeal-flour",
+   "en:cereal-flour",
+   "en:wheat",
+   "en:flour",
+   "en:cereal",
+   "en:water",
+   "en:oat-flakes",
+   "en:oat",
+   "en:colza-oil",
+   "en:rapeseed-oil",
+   "en:vegetable-oil-and-fat",
+   "en:oil-and-fat",
+   "en:sugar",
+   "en:disaccharide",
+   "en:added-sugar",
+   "en:wheat-gluten",
+   "en:gluten",
+   "en:yeast",
+   "en:dark-barley-malt-flour",
+   "en:barley-flour",
+   "en:barley",
+   "en:salt",
+   "en:alcohol-vinegar",
+   "en:vinegar",
+   "en:e471",
+   "en:e282",
+   "en:e300"
+  ],
+  "additives_tags": [
+   "en:e282",
+   "en:e300",
+   "en:e471"
+  ],
+  "ingredients_analysis_tags": [
+   "en:may-contain-palm-oil",
+   "en:maybe-vegan",
+   "en:maybe-vegetarian"
+  ],
+  "labels": "Commerce équitable, Bio européen, Sans huile de palme, Nutriscore A, Transformé en France, Farine de blé français",
+  "labels_tags": [
+   "en:fair-trade",
+   "en:organic",
+   "en:eu-organic",
+   "en:no-palm-oil",
+   "en:nutriscore",
+   "en:nutriscore-grade-a",
+   "en:transformed-in-france",
+   "fr:farine-de-ble-francais"
+  ],
+  "image_front_small_url": "https://images.openfoodfacts.org/images/products/325/622/412/4870/front_en.11.200.jpg",
+  "nutriscore_grade": "b",
+  "nutriscore_score": 1,
+  "nutriments": {
+   "added-sugars_100g": 4.05,
+   "carbohydrates_100g": 42,
+   "energy-kcal_100g": 267,
+   "energy-kj_100g": 1126,
+   "energy_100g": 1126,
+   "fat_100g": 5,
+   "fiber_100g": 7.1,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 0,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 4.05,
+   "nova-group_100g": 4,
+   "proteins_100g": 10,
+   "salt_100g": 1,
+   "saturated-fat_100g": 1.8,
+   "sodium_100g": 0.4,
+   "sugars_100g": 6.7
+  },
+  "nova_group": 4,
+  "allergens_tags": [
+   "en:gluten"
+  ],
+  "traces_tags": [
+   "en:eggs",
+   "en:milk",
+   "en:sesame-seeds",
+   "en:soybeans"
+  ],
+  "categories_tags": [
+   "en:plant-based-foods-and-beverages",
+   "en:plant-based-foods",
+   "en:cereals-and-potatoes",
+   "en:cereals-and-their-products",
+   "en:breads",
+   "en:sliced-breads",
+   "en:wholemeal-breads",
+   "en:wholemeal-sliced-breads"
+  ],
+  "compared_to_category": "en:wholemeal-sliced-breads",
+  "brands_tags": [
+   "u"
+  ],
+  "origins_tags": [],
+  "th": "TQgKDYJjK4iFd3igV4mHhWB3EXcI"
+ },
+ "3291980533795": {
+  "code": "3291980533795",
+  "product_name": "Merguez de volaille",
+  "product_name_fr": "Merguez de volaille",
+  "product_name_en": "Merguez de Volaille",
+  "brands": "Réghalal",
+  "quantity": "300 g",
+  "ingredients_text": "Viande de dinde Halal : 60%, gras de bœuf Halal, gras d'agneau Halal, eau, conservateurs : lactate de potassium, acétate de calcium, sel, épices et plantes aromatiques, sirop de glucose de blé, colorant : rouge de betterave, arômes naturels, dextrose de blé, antioxydants : acide ascorbique - ascorbate de sodium.\r\nBoyau : collagène Halal, eau, cellulose.",
+  "ingredients_text_fr": "Viande de dinde Halal : 60%, gras de bœuf Halal, gras d'agneau Halal, eau, conservateurs : lactate de potassium, acétate de calcium, sel, épices et plantes aromatiques, sirop de glucose de blé, colorant : rouge de betterave, arômes naturels, dextrose de blé, antioxydants : acide ascorbique - ascorbate de sodium.\r\nBoyau : collagène Halal, eau, cellulose.",
+  "lang": "fr",
+  "ingredients_tags": [
+   "en:turkey-meat",
+   "en:turkey",
+   "en:poultry",
+   "en:beef-fat",
+   "en:animal-fat",
+   "en:fat",
+   "en:oil-and-fat",
+   "fr:gras d'agneau",
+   "en:water",
+   "en:e326",
+   "en:e263",
+   "en:salt",
+   "en:herbs-and-spices",
+   "en:herb",
+   "en:spice",
+   "en:condiment",
+   "en:wheat-glucose-syrup",
+   "en:glucose-syrup",
+   "en:glucose",
+   "en:monosaccharide",
+   "en:added-sugar",
+   "en:e162",
+   "en:natural-flavouring",
+   "en:flavouring",
+   "en:wheat-dextrose",
+   "en:dextrose",
+   "en:e300",
+   "en:e301",
+   "fr:Boyau",
+   "en:e460",
+   "en:collagen"
+  ],
+  "additives_tags": [
+   "en:e162",
+   "en:e263",
+   "en:e300",
+   "en:e301",
+   "en:e326",
+   "en:e460"
+  ],
+  "ingredients_analysis_tags": [
+   "en:may-contain-palm-oil",
+   "en:non-vegan",
+   "en:non-vegetarian"
+  ],
+  "labels": "Volaille Française, Contrôle de la mosquée d'Évry-Courcouronnes",
+  "labels_tags": [
+   "en:french-meat",
+   "en:halal",
+   "en:french-poultry",
+   "fr:controle-de-la-mosquee-d-evry-courcouronnes"
+  ],
+  "image_front_small_url": "https://images.openfoodfacts.org/images/products/329/198/053/3795/front_fr.13.200.jpg",
+  "nutriscore_grade": "c",
+  "nutriscore_score": 3,
+  "nutriments": {
+   "added-sugars_100g": 2.01,
+   "carbohydrates_100g": 1.6,
+   "energy-kcal_100g": 208,
+   "energy-kj_100g": 1133,
+   "energy_100g": 1133,
+   "fat_100g": 22.4,
+   "fiber_100g": 0.6,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 1.38,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 1.38,
+   "nova-group_100g": 4,
+   "proteins_100g": 16.6,
+   "salt_100g": 1.375,
+   "saturated-fat_100g": 0.4,
+   "sodium_100g": 0.55,
+   "sugars_100g": 1
+  },
+  "nova_group": 4,
+  "allergens_tags": [
+   "en:gluten"
+  ],
+  "traces_tags": [],
+  "categories_tags": [
+   "en:meats-and-their-products",
+   "en:prepared-meats",
+   "en:meats",
+   "en:sausages",
+   "en:poultries",
+   "en:merguez",
+   "en:poultry-merguez"
+  ],
+  "compared_to_category": "en:poultry-merguez",
+  "brands_tags": [
+   "Réghalal"
+  ],
+  "origins_tags": [
+   "en:france"
+  ],
+  "th": "GxkKDApVmZmXZ4UIiHei0JlSCA=="
+ },
+ "6111250471695": {
+  "code": "6111250471695",
+  "product_name": "Yaourt nature sans sucre",
+  "product_name_fr": "Yaourt nature sans sucre",
+  "brands": "Dost",
+  "quantity": "110gr",
+  "ingredients_text": "Lait frais entier, Poudre de lait écrémé, Ferments lactiques sélectionnés.",
+  "ingredients_text_fr": "Lait frais entier, Poudre de lait écrémé, Ferments lactiques sélectionnés.",
+  "lang": "fr",
+  "ingredients_tags": [
+   "en:milk",
+   "en:dairy",
+   "en:skimmed-milk-powder",
+   "en:milk-powder",
+   "en:selected-lactic-ferments",
+   "en:lactic-ferments",
+   "en:microbial-culture",
+   "en:ferment"
+  ],
+  "ingredients_text_ar": "حليب طري كامل الدسم، مسحوق الحليب بدون قشدة، خمائر حليبية مختارة .",
+  "additives_tags": [],
+  "ingredients_analysis_tags": [
+   "en:palm-oil-free",
+   "en:non-vegan",
+   "en:vegetarian"
+  ],
+  "labels": "Halal",
+  "labels_tags": [
+   "en:halal"
+  ],
+  "image_front_small_url": "https://images.openfoodfacts.org/images/products/611/125/047/1695/front_fr.22.200.jpg",
+  "nutriscore_grade": "a",
+  "nutriscore_score": 0,
+  "nutriments": {
+   "added-sugars_100g": 0,
+   "alcohol_100g": 0,
+   "calcium_100g": 0.152,
+   "carbohydrates_100g": 4.7,
+   "energy-kcal_100g": 70,
+   "energy-kj_100g": 293,
+   "energy_100g": 293,
+   "fat_100g": 3,
+   "fiber_100g": 0,
+   "fruits-vegetables-legumes-estimate-from-ingredients_100g": 0,
+   "fruits-vegetables-nuts-estimate-from-ingredients_100g": 0,
+   "nova-group_100g": 3,
+   "proteins_100g": 3,
+   "salt_100g": 0,
+   "saturated-fat_100g": 0,
+   "sodium_100g": 0,
+   "sugars_100g": 4.7
+  },
+  "nova_group": 3,
+  "allergens_tags": [
+   "en:milk"
+  ],
+  "traces_tags": [
+   "en:nuts",
+   "fr:Yaourts Natures"
+  ],
+  "categories_tags": [
+   "en:dairy-desserts",
+   "en:fermented-dairy-desserts",
+   "en:yogurts",
+   "en:plain-fermented-dairy-desserts",
+   "en:cow-milk-yogurts",
+   "en:plain-yogurts",
+   "en:plain-cow-milk-yogurts",
+   "fr:Yaourt-ferme-100-nature"
+  ],
+  "compared_to_category": "en:plain-cow-milk-yogurts",
+  "brands_tags": [
+   "Dost"
+  ],
+  "origins_tags": [],
+  "th": "qRgGJQQCZaOIdzRnmoQmBWCYCoi4"
+ }
+}

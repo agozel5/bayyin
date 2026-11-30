@@ -2,7 +2,8 @@
 
 Usage (serveur local lancé : PORT=3123 node src/server.js) :
     python3 scripts/store-assets.py            # icônes + écrans de démarrage
-    python3 scripts/store-assets.py --shots    # + captures App Store / Play Store
+    python3 scripts/store-assets.py --shots    # + bannière Google Play, visuels réseaux, aperçu de partage
+Les captures App Store / Google Play elles-mêmes : scripts/store-screens.py.
 Nécessite Playwright (Chromium) et Pillow.
 """
 import io, json, os, re, sys
@@ -86,7 +87,7 @@ def _ranked():
             for x in d:
                 if isinstance(x, dict) and x.get("code") in SHOT_CODES.values(): out[x["code"]] = x
     return out
-DEMO = _ranked()
+DEMO = {**_ranked(), **{k: v for k, v in json.loads((STORE / "fixtures" / "demo-products.json").read_text()).items() if k in SHOT_CODES.values()}}
 assert len(DEMO) == len(SHOT_CODES), "produits des captures introuvables dans public/data/rankings"
 # Listes des organismes : le vrai fichier de l'app (public/data/certified.json)
 TITLES = {
@@ -204,12 +205,9 @@ def store_shots(b, page):
         d.mkdir(parents=True, exist_ok=True)
         raws = app_screens(b, lang)
         homes[lang] = raws
-        for i, raw in enumerate(raws):
-            b64 = base64.b64encode(raw).decode()
-            for tag, (W, H) in {"ios-6.9": (1290, 2796), "android": (1080, 1920)}.items():
-                img = shot(page, frame_html(b64, TITLES[lang][i], SUBS[lang][i], W, H, rtl=lang == "ar"), W, H).convert("RGB")
-                img.save(d / f"{i+1}-{tag}.jpg", quality=86, optimize=True)
-        print("captures", lang, "ok")
+        # Les captures des stores sont faites par scripts/store-screens.py (8 écrans, app native) ;
+        # ici, les vues de l'app servent seulement aux bannières et aux visuels des réseaux.
+        print("vues", lang, "ok")
     return homes
 
 def banners(page, homes):

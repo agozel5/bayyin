@@ -337,7 +337,7 @@ export function Chain({ p, v }) {
   const pop = (x, d = 0) => ({ opacity: x.interpolate({ inputRange: [0, 0.4 + d, 1], outputRange: [0, 1, 1], extrapolate: "clamp" }), transform: [{ scale: x.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }] });
   const up = (x) => ({ opacity: x.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0, 0, 1] }), transform: [{ translateY: x.interpolate({ inputRange: [0, 1], outputRange: [4, 0] }) }] });
   return (
-    <View style={{ flexDirection: dir().row, backgroundColor: C.tint, borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 6 }}
+    <View testID="verdict-chain" style={{ flexDirection: dir().row, backgroundColor: C.tint, borderRadius: R.lg, paddingVertical: 14, paddingHorizontal: 6 }}
       accessibilityLabel={steps.map((s) => `${t(`chain.s.${s.id}`)} : ${s.sub}`).join(" · ")}>
       {/* Traits entre les étapes : un calque derrière les pastilles (sinon un trait passerait sur la pastille précédente) */}
       <View pointerEvents="none" style={{ position: "absolute", top: 14 + 20, left: `${50 / steps.length}%`, right: `${50 / steps.length}%`, height: 3, flexDirection: dir().row, paddingHorizontal: 6 }}>

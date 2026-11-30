@@ -32,7 +32,7 @@ function PlaceCard({ p, selected, onSelect }) {
   const title = p.name || t(`places.cat.${p.cat}`);
   const [fg, bg] = STATUS_COLORS[p.halal === "only" ? "halal_certifie" : "halal_probable"];
   return (
-    <Pressable onPress={() => onSelect(p.id)} accessibilityRole="button"
+    <Pressable onPress={() => onSelect(p.id)} accessibilityRole="button" testID="place-card"
       style={[{ flexDirection: dir().row, gap: 12, padding: 14, borderRadius: R.lg, backgroundColor: C.surface, borderWidth: 2, borderColor: selected ? C.brand : "transparent" }, lift()]}>
       <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: C.artBg, alignItems: "center", justifyContent: "center" }}>
         <Art xml={PLACE_ART[p.cat] || PLACE_ART.other} size={34} />
@@ -167,7 +167,7 @@ export default function PlacesScreen({ onClose }) {
       {st.center && !st.loading && !st.error ? <Muted style={{ fontSize: 16, fontWeight: "700", lineHeight: 22 }}>{tn("places.found", vis.length, { where: st.label, r: st.radius / 1000 })}</Muted> : null}
       {st.center ? (
         <View onLayout={(e) => { mapY.current = e.nativeEvent.layout.y; }}>
-          <PlacesMap center={st.center} places={vis} selected={st.selected} onSelect={(id) => set({ selected: id })} height={320} />
+          <View testID="places-map"><PlacesMap center={st.center} places={vis} selected={st.selected} onSelect={(id) => set({ selected: id })} height={320} /></View>
         </View>
       ) : null}
 

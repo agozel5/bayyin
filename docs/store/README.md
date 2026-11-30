@@ -1,6 +1,10 @@
 # Fiche des stores (App Store et Google Play)
 
-Tout est regénéré par `python3 scripts/store-assets.py --shots` (serveur local lancé), à partir de `icon-master.svg`.
+Icônes, bannières et visuels : `python3 scripts/store-assets.py --shots` (serveur local lancé), à partir de `icon-master.svg`.
+
+Captures des stores (8 écrans, à partir de l'app native rendue en web) :
+`cd mobile && npx expo export -p web --output-dir dist-web && cd .. && python3 scripts/store-screens.py mobile/dist-web`.
+Les produits montrés sont figés dans `fixtures/demo-products.json` ; titres en Inter ExtraBold (`fonts/`, licence SIL OFL).
 
 | Fichier | Usage |
 |---|---|
@@ -8,8 +12,8 @@ Tout est regénéré par `python3 scripts/store-assets.py --shots` (serveur loca
 | `play-icon-512.png` | Google Play (512 × 512) |
 | `android-adaptive-foreground.png` | Icône adaptative Android (premier plan ; fond `#14805A`) |
 | `splash.png` | Écran de démarrage de l'app native (fond vert, icône, nom) |
-| `screenshots/<langue>/N-ios-6.9.jpg` | Captures App Store, iPhone 6,9" (1290 × 2796) |
-| `screenshots/<langue>/N-android.jpg` | Captures Google Play (1080 × 1920) ; langues : fr, en, ar, tr |
+| `screenshots/<langue>/N-ios-6.9.jpg` | Captures App Store, iPhone 6,9" (1290 × 2796), 8 écrans dans l'ordre |
+| `screenshots/<langue>/N-android.jpg` | Captures Google Play (1080 × 1920), 8 écrans ; langues : fr, en, ar, tr |
 | `play-feature-<langue>.png` | Bannière Google Play, obligatoire (1024 × 500) |
 | `social/post-<langue>.jpg` | Publication carrée Instagram, Facebook, LinkedIn (1080 × 1080) |
 | `social/story-<langue>.jpg` | Story Instagram, WhatsApp, TikTok (1080 × 1920) |

@@ -6,3 +6,4 @@ dist/
 *.apk
 *.aab
 dist-check/
+dist-web/
