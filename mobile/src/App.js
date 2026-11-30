@@ -1,14 +1,14 @@
 // Bayyin — application native (iOS et Android).
 // Cinq onglets en bas, et une pile d'écrans par-dessus : caméra, fiche produit, lecture d'étiquette.
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { View, Pressable, BackHandler, Animated, Easing, Dimensions, StyleSheet, Platform, Appearance, AppState } from "react-native";
+import { View, Image, Pressable, BackHandler, Animated, Easing, Dimensions, StyleSheet, Platform, Appearance, AppState } from "react-native";
 import { Text, setTextSize, textScale } from "./components/Text";
 import { StatusBar } from "expo-status-bar";
 import { BlurView } from "expo-blur";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { scanFromURLAsync } from "expo-camera";
-import { Logo } from "./components/Icon";
+import Svg, { Defs, Rect, Stop, RadialGradient, LinearGradient as SvgLinearGradient } from "react-native-svg";
 import ProductSheet from "./components/ProductSheet";
 import CameraScanner from "./components/CameraScanner";
 import OcrFlow from "./components/OcrFlow";
@@ -591,39 +591,144 @@ function Main() {
   );
 }
 
+// Même vert que l'écran de démarrage du système (app.json → splash.backgroundColor), en clair comme en sombre
+const SPLASH_GREEN = "#14805A";
+const SPLASH_ICON = require("../assets/splash-icon.png");
+const SPLASH_BOX = 200; // taille de l'image du démarrage système (imageWidth par défaut)
+const TILE = 120; // carré du logo une fois en place
+const GLYPH_END = 0.44; // la lettre ب rétrécit jusqu'aux proportions du logo
+
 function Splash() {
   return (
-    <View style={{ flex: 1, backgroundColor: C.brand, alignItems: "center", justifyContent: "center" }}>
-      <Logo size={96} />
+    <View style={{ flex: 1, backgroundColor: SPLASH_GREEN, alignItems: "center", justifyContent: "center" }}>
+      <Image source={SPLASH_ICON} style={{ width: SPLASH_BOX, height: SPLASH_BOX }} />
     </View>
   );
 }
 
-// Ouverture : sur le vert de l'écran de démarrage du système, une onde part du logo et le nom Bayyin
-// apparaît ; puis l'ensemble s'efface en grandissant légèrement et l'accueil se dévoile.
+// Ouverture : on repart exactement de l'image du démarrage système (la lettre ب sur fond vert).
+// La lettre se pose dans son carré, le cadre de scan se verrouille autour, une ligne de scan
+// le balaie, le point doré « répond » (comme un verdict), et le nom s'écrit lettre par lettre.
+// Puis l'ensemble s'avance légèrement en s'effaçant et l'accueil apparaît.
 function SplashFade({ onDone, freeze }) {
   const intro = useRef(new Animated.Value(freeze ? freeze[0] : 0)).current;
   const out = useRef(new Animated.Value(freeze ? freeze[1] : 1)).current;
   useEffect(() => {
     if (freeze) return;
     if (!ms(1)) return onDone();
+    const tick = setTimeout(() => haptic.light(), 640);
     Animated.sequence([
-      Animated.timing(intro, { toValue: 1, duration: 420, easing: Easing.out(Easing.cubic), useNativeDriver: true }),
-      Animated.delay(140),
-      Animated.timing(out, { toValue: 0, duration: 340, easing: Easing.in(Easing.quad), useNativeDriver: true }),
+      Animated.timing(intro, { toValue: 1, duration: 980, easing: Easing.linear, useNativeDriver: true }),
+      Animated.delay(160),
+      Animated.timing(out, { toValue: 0, duration: 360, easing: Easing.in(Easing.cubic), useNativeDriver: true }),
     ]).start(onDone);
+    return () => clearTimeout(tick);
   }, []);
-  const ring = (from, to) => ({ opacity: intro.interpolate({ inputRange: [0, 0.15, 1], outputRange: [0, from, 0] }), transform: [{ scale: intro.interpolate({ inputRange: [0, 1], outputRange: [1, to] }) }] });
-  const logo = { transform: [{ scale: Animated.multiply(intro.interpolate({ inputRange: [0, 0.35, 1], outputRange: [1, 1.07, 1] }), out.interpolate({ inputRange: [0, 1], outputRange: [1.18, 1] })) }] };
-  const name = { opacity: intro.interpolate({ inputRange: [0.25, 1], outputRange: [0, 1], extrapolate: "clamp" }), transform: [{ translateY: intro.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] };
+  const ease = Easing.out(Easing.cubic);
+  const iv = (input, output, easing = ease) => intro.interpolate({ inputRange: input, outputRange: output, extrapolate: "clamp", easing });
+  // Lettre : de la taille du démarrage système à celle du logo
+  const glyph = { transform: [{ scale: iv([0, 0.42], [1, GLYPH_END], Easing.inOut(Easing.cubic)) }] };
+  // Carré vert en dégradé qui apparaît derrière la lettre, avec un léger rebond
+  const tile = {
+    opacity: iv([0.06, 0.3], [0, 1]),
+    transform: [{ scale: iv([0.06, 0.34, 0.46], [0.55, 1.05, 1], Easing.out(Easing.quad)) }],
+  };
+  // Halo lumineux derrière le logo
+  const glow = { opacity: iv([0.1, 0.5, 1], [0, 0.55, 0.35]), transform: [{ scale: iv([0.1, 1], [0.6, 1.15]) }] };
+  // Cadre de scan : les quatre coins viennent de l'extérieur et se verrouillent
+  const lock = iv([0.22, 0.5], [34, 0], Easing.out(Easing.back(1.4)));
+  const cornerOpacity = iv([0.22, 0.34, 0.62, 0.8], [0, 1, 1, 0.42]);
+  const corner = (sx, sy) => ({
+    opacity: cornerOpacity,
+    transform: [{ translateX: Animated.multiply(lock, sx) }, { translateY: Animated.multiply(lock, sy) }],
+  });
+  // Ligne de scan qui balaie le carré de haut en bas
+  const line = {
+    opacity: iv([0.42, 0.47, 0.66, 0.7], [0, 1, 1, 0], Easing.linear),
+    transform: [{ translateY: iv([0.42, 0.7], [-TILE / 2 + 8, TILE / 2 - 8], Easing.inOut(Easing.quad)) }],
+  };
+  // Le point doré répond : une onde dorée part de lui
+  const pulse = (delay) => ({
+    opacity: iv([0.64 + delay, 0.68 + delay, 0.98], [0, 0.9, 0], Easing.out(Easing.quad)),
+    transform: [{ scale: iv([0.64 + delay, 0.98], [1, 4.2]) }],
+  });
+  const dotPop = { transform: [{ scale: iv([0.64, 0.7, 0.8], [1, 1.35, 1], Easing.inOut(Easing.quad)) }] };
+  // Nom : lettre par lettre, puis le nom arabe
+  const letters = "Bayyin".split("");
+  const letter = (i) => {
+    const s = 0.5 + i * 0.05;
+    return { opacity: iv([s, s + 0.16], [0, 1]), transform: [{ translateY: iv([s, s + 0.2], [12, 0], Easing.out(Easing.back(1.6))) }] };
+  };
+  const arabic = { opacity: iv([0.78, 1], [0, 0.85]), transform: [{ translateY: iv([0.78, 1], [6, 0]) }] };
+  const pattern = { opacity: iv([0.2, 1], [0, 1], Easing.linear) };
+  // Sortie : tout s'avance légèrement et s'efface
+  const stage = { transform: [{ scale: out.interpolate({ inputRange: [0, 1], outputRange: [1.12, 1] }) }] };
+  // Position du point doré dans l'image du démarrage (centre ≈ 252, 369 sur 512)
+  const dotX = SPLASH_BOX / 2 + (252 / 512 * SPLASH_BOX - SPLASH_BOX / 2) * GLYPH_END;
+  const dotY = SPLASH_BOX / 2 + (369 / 512 * SPLASH_BOX - SPLASH_BOX / 2) * GLYPH_END;
+  const C0 = (TILE - 2) / 2; // coins placés sur les bords du carré
+  const arm = 22;
+  const cornerBase = { position: "absolute", width: arm, height: arm, borderColor: "#fff" };
   return (
-    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: C.brand, alignItems: "center", justifyContent: "center", opacity: out }]}>
-      <View style={{ width: 96, height: 96, alignItems: "center", justifyContent: "center" }}>
-        <Animated.View style={[{ position: "absolute", width: 96, height: 96, borderRadius: 30, borderWidth: 2, borderColor: "#fff" }, ring(0.55, 2.4)]} />
-        <Animated.View style={[{ position: "absolute", width: 96, height: 96, borderRadius: 30, backgroundColor: "#fff" }, ring(0.16, 1.7)]} />
-        <Animated.View style={logo}><Logo size={96} /></Animated.View>
-      </View>
-      <Animated.Text style={[{ position: "absolute", top: "50%", marginTop: 68, color: "#fff", fontSize: 26, fontWeight: "900", letterSpacing: 0.6 }, name]}>Bayyin</Animated.Text>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: SPLASH_GREEN, opacity: out }]}>
+      <Animated.View style={[StyleSheet.absoluteFill, pattern]}><Khatam opacity={0.07} /></Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center" }, stage]}>
+        <View style={{ width: SPLASH_BOX, height: SPLASH_BOX, alignItems: "center", justifyContent: "center" }}>
+          <Animated.View style={[{ position: "absolute", width: 260, height: 260 }, glow]}>
+            <Svg width={260} height={260}>
+              <Defs>
+                <RadialGradient id="sg" cx="0.5" cy="0.5" r="0.5">
+                  <Stop offset="0" stopColor="#7CF0BF" stopOpacity={0.55} />
+                  <Stop offset="1" stopColor="#7CF0BF" stopOpacity={0} />
+                </RadialGradient>
+              </Defs>
+              <Rect width={260} height={260} fill="url(#sg)" />
+            </Svg>
+          </Animated.View>
+          <Animated.View style={[{ position: "absolute", width: TILE, height: TILE, borderRadius: TILE * 0.225, overflow: "hidden", shadowColor: "#032A1C", shadowOpacity: 0.35, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 10 }, tile]}>
+            <Svg width={TILE} height={TILE}>
+              <Defs>
+                <SvgLinearGradient id="st" x1="0" y1="0" x2="1" y2="1">
+                  <Stop offset="0" stopColor="#1FA371" />
+                  <Stop offset="0.55" stopColor="#14805A" />
+                  <Stop offset="1" stopColor="#0B5A3F" />
+                </SvgLinearGradient>
+                <SvgLinearGradient id="sl" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0" stopColor="#B9FFE0" stopOpacity={0} />
+                  <Stop offset="0.5" stopColor="#B9FFE0" stopOpacity={0.45} />
+                  <Stop offset="1" stopColor="#B9FFE0" stopOpacity={0} />
+                </SvgLinearGradient>
+              </Defs>
+              <Rect width={TILE} height={TILE} fill="url(#st)" />
+            </Svg>
+            <Animated.View style={[{ position: "absolute", left: 0, right: 0, top: TILE / 2 - 14, height: 28 }, line]}>
+              <Svg width={TILE} height={28}><Rect width={TILE} height={28} fill="url(#sl)" /></Svg>
+              <View style={{ position: "absolute", left: 10, right: 10, top: 13, height: 2, borderRadius: 1, backgroundColor: "#fff" }} />
+            </Animated.View>
+          </Animated.View>
+          <View style={{ position: "absolute", width: TILE + 2, height: TILE + 2 }}>
+            <Animated.View style={[cornerBase, { left: 12, top: 12, borderLeftWidth: 3, borderTopWidth: 3, borderTopLeftRadius: 8 }, corner(-1, -1)]} />
+            <Animated.View style={[cornerBase, { right: 12, top: 12, borderRightWidth: 3, borderTopWidth: 3, borderTopRightRadius: 8 }, corner(1, -1)]} />
+            <Animated.View style={[cornerBase, { right: 12, bottom: 12, borderRightWidth: 3, borderBottomWidth: 3, borderBottomRightRadius: 8 }, corner(1, 1)]} />
+            <Animated.View style={[cornerBase, { left: 12, bottom: 12, borderLeftWidth: 3, borderBottomWidth: 3, borderBottomLeftRadius: 8 }, corner(-1, 1)]} />
+          </View>
+          {[0, 0.08].map((d) => (
+            <Animated.View key={d} style={[{ position: "absolute", left: dotX - 6, top: dotY - 6, width: 12, height: 12, borderRadius: 6, borderWidth: 1.5, borderColor: "#FFD27A" }, pulse(d)]} />
+          ))}
+          <Animated.View style={[{ position: "absolute", width: SPLASH_BOX, height: SPLASH_BOX }, glyph]}>
+            <Image source={SPLASH_ICON} style={{ width: SPLASH_BOX, height: SPLASH_BOX }} />
+            <Animated.View style={[{ position: "absolute", left: 252 / 512 * SPLASH_BOX - 12.5, top: 369 / 512 * SPLASH_BOX - 12.5, width: 25, height: 25, borderRadius: 12.5, backgroundColor: "#FFD27A" }, dotPop]} />
+          </Animated.View>
+        </View>
+        <View style={{ position: "absolute", top: "50%", marginTop: TILE / 2 + 26, alignItems: "center" }}>
+          <View style={{ flexDirection: "row" }}>
+            {letters.map((ch, i) => (
+              <Animated.Text key={i} style={[{ color: "#fff", fontSize: 30, fontWeight: "900", letterSpacing: 0.8 }, letter(i)]}>{ch}</Animated.Text>
+            ))}
+          </View>
+          <Animated.Text style={[{ color: "#FFE3A3", fontSize: 17, fontWeight: "700", marginTop: 2 }, arabic]}>بيّن</Animated.Text>
+        </View>
+      </Animated.View>
     </Animated.View>
   );
 }
