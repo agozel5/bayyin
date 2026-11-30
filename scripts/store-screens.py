@@ -4,7 +4,8 @@ Usage :
     cd mobile && npx expo export -p web --output-dir dist-web && cd ..
     python3 scripts/store-screens.py mobile/dist-web            # fr, en, ar, tr
     python3 scripts/store-screens.py mobile/dist-web fr en      # seulement ces langues
-Sortie : docs/store/screenshots/<langue>/N-ios-6.9.jpg (1290 × 2796) et N-android.jpg (1080 × 1920).
+Sortie : docs/store/screenshots/<langue>/N-ios-6.9.jpg (1290 × 2796, 10 écrans, iPhone)
+et N-android.jpg (1080 × 1920, 8 écrans, téléphone Android).
 Les produits montrés sont figés dans docs/store/fixtures/demo-products.json (les classements changent chaque semaine).
 Nécessite Playwright (Chromium) et Pillow.
 """
@@ -40,6 +41,12 @@ def capture(b, port, lang, prods):
         code = next((c for c in prods if "/" + c in r.request.url), None)
         r.fulfill(status=200, content_type="application/json", headers=cors, body=json.dumps({"status": 1, "product": {"code": code, **prods[code]}} if code else {"status": 0}))
     ctx.route(re.compile(r".*openfoodfacts\.org/api/v[0-9]/product/.*"), prod)
+    def photo(r):
+        digits = re.sub(r"\D", "", r.request.url.split("/images/products/")[1].split("/front")[0])
+        f = STORE / "fixtures" / f"photo-{digits}.jpg"
+        if f.exists(): r.fulfill(status=200, content_type="image/jpeg", headers=cors, body=f.read_bytes())
+        else: r.continue_()
+    ctx.route(re.compile(r".*images\.openfoodfacts\.org/images/products/.*"), photo)
     ctx.route(re.compile(r".*openbeautyfacts\.org/api/.*"), lambda r: r.fulfill(status=200, content_type="application/json", headers=cors, body='{"status":0}'))
     def local(sub):
         def h(r):
@@ -205,8 +212,28 @@ STATUS = '''<div style="position:absolute;left:0;right:0;top:0;height:46px;backg
   <path d="M31 3.2a9 9 0 0 1 12 0l-1.4 1.5a7 7 0 0 0-9.2 0zM33.4 5.8a5.5 5.5 0 0 1 7.2 0L39.2 7.3a3.5 3.5 0 0 0-4.4 0zM37 9.2l1.6 1.7L37 12.6l-1.6-1.7z"/>
   <rect x="47" y="1" width="19" height="11" rx="3" fill="none" stroke="#000" stroke-opacity=".4"/><rect x="49" y="3" width="15" height="7" rx="1.6"/></g></svg></div>'''
 
+ANDROID_STATUS = '''<div style="position:absolute;left:0;right:0;top:0;height:40px;background:#fff;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 22px 0 24px;box-sizing:border-box;font:500 14px 'IBM Plex Sans',sans-serif;color:#1B1B1B">
+  <span>9:41</span>
+  <svg width="58" height="14" viewBox="0 0 58 14"><g fill="#1B1B1B"><path d="M8 13L.6 4.2a11.6 11.6 0 0 1 14.8 0z"/><path d="M30 13V1L18 13z"/>
+  <rect x="38" y="2" width="18" height="10" rx="2.5" fill="none" stroke="#1B1B1B" stroke-width="1.4"/><rect x="40" y="4" width="12" height="6" rx="1"/><rect x="56.4" y="5" width="1.6" height="4" rx=".8"/></g></svg></div>'''
+
+DEVICE = {"os": "ios"}
+
 def phone(img, w, x, y, rot=0, scroll=0, z=1, inner=None, status=True):
-    """Téléphone : cadre, île dynamique, barre d'état, puis la vue de l'app (décalée de `scroll` px de l'app)."""
+    """Téléphone : cadre, caméra, barre d'état, puis la vue de l'app (décalée de `scroll` px de l'app).
+    iPhone (île dynamique) pour l'App Store, Android (caméra perforée, barre de gestes) pour Google Play."""
+    if DEVICE["os"] == "android":
+        pad, top = 7, 40
+        k = (w - 2 * pad) / 390
+        shot = inner if inner is not None else f'<img src="{img}" style="position:absolute;left:0;top:{top - scroll * k}px;width:100%;display:block">'
+        return f'''<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{w*2.13}px;transform:rotate({rot}deg);z-index:{z};
+      border-radius:{w*0.105}px;background:linear-gradient(145deg,#3A3F3C,#151817);padding:{pad}px;box-sizing:border-box;
+      box-shadow:0 0 0 1.5px rgb(255 255 255 / .1) inset,0 38px 70px -10px rgb(2 30 18 / .45),0 10px 24px rgb(2 30 18 / .25)">
+      <div style="position:relative;width:100%;height:100%;border-radius:{w*0.085}px;overflow:hidden;background:#fff">
+        {ANDROID_STATUS if status else ""}
+        <div style="position:absolute;top:13px;left:50%;transform:translateX(-50%);width:14px;height:14px;border-radius:50%;background:#0A0A0A;box-shadow:0 0 0 2px #1d1d1d;z-index:3"></div>
+        {shot}
+        <div style="position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:{w*0.32}px;height:4.5px;border-radius:3px;background:rgb(0 0 0 / .55);z-index:3"></div></div></div>'''
     k = (w - 20) / 390
     return f'''<div style="position:absolute;left:{x}px;top:{y}px;width:{w}px;height:{w*2.17}px;transform:rotate({rot}deg);z-index:{z};
       border-radius:{w*0.16}px;background:linear-gradient(145deg,#2B3530,#0B110E);padding:10px;box-sizing:border-box;
@@ -266,9 +293,9 @@ def s_hero(lang, H, raw, t):
       <div style="margin-top:16px;font:500 18.5px/1.35 {BODY};letter-spacing:0;color:rgb(255 255 255 / .9)">{sub}</div>
       <div style="margin-top:16px;display:flex;justify-content:center;gap:8px;letter-spacing:0">{"".join(f'<span style="display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;background:rgb(255 255 255 / .15);box-shadow:0 0 0 1px rgb(255 255 255 / .22) inset;font:700 14.5px/1 {BODY};color:#fff"><svg width="17" height="17" viewBox="0 0 24 24">{ICONS[k]}</svg>{n}</span>' for k, n in zip(("food", "beauty", "med"), kinds))}</div></div>'''
     # Écran du téléphone : la caméra vise un code-barres, le verdict monte du bas
-    photo = "data:image/jpeg;base64," + base64.b64encode((STORE / "fixtures" / "scan-photo.jpg").read_bytes()).decode()
+    photo = "data:image/jpeg;base64," + base64.b64encode((STORE / "fixtures" / f"photo-{CODES['halal']}.jpg").read_bytes()).decode()
     pw = 340
-    sw = pw - 20
+    sw = pw - (14 if DEVICE["os"] == "android" else 20)
     x1, y1, x2, y2 = raw["box"]["hero"]
     hero_h = (y2 - y1) * (sw - 24) / (x2 - x1)
     cam = f'''<div style="position:absolute;inset:0;background:#10241a url({photo}) center/cover;filter:blur(7px) brightness(.55) saturate(1.1);transform:scale(1.15)"></div>
@@ -384,7 +411,7 @@ FEAT_ICONS = {
 
 def s_premium(lang, H, raw, t):
     ey, a, b, sub, feats = t["premium"]
-    py = H * 0.315
+    py = max(H * 0.315, 282)
     tiles = ""
     for i, (k, name) in enumerate(feats):
         tiles += f'''<div style="position:absolute;{"right" if lang != "ar" else "left"}:{14 if i % 2 else 26}px;top:{py + 40 + i * 76}px;transform:rotate({-1.5 if i % 2 else 1.5}deg);z-index:6;
@@ -395,8 +422,14 @@ def s_premium(lang, H, raw, t):
     return page(lang, H, "deep", heading(lang, ey, a, b, sub, "deep", H * 0.05) + phone(raw["menu"], 310, px, py, -5 if lang != "ar" else 5) + tiles)
 
 def notif(title, body, when, w=392):
+    uid = "n" + str(abs(hash(title)) % 999)
+    if DEVICE["os"] == "android":
+        return f'''<div style="padding:14px 18px 16px;width:{w}px;box-sizing:border-box">
+      <div style="display:flex;align-items:center;gap:8px;font:500 13.5px/1 {BODY};color:#5F6B65"><span style="width:22px;height:22px;border-radius:50%;overflow:hidden;display:block">{logo(22, uid)}</span>Bayyin · {when}</div>
+      <div style="margin-top:9px;font:800 18.5px/1.15 {HEAD};letter-spacing:-.015em;color:{INK}">{title}</div>
+      <div style="margin-top:4px;font:500 15px/1.35 {BODY};color:#3A5146">{body}</div></div>'''
     return f'''<div style="display:flex;gap:12px;align-items:flex-start;padding:14px 16px;width:{w}px;box-sizing:border-box">
-      <div style="flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden">{logo(42, "n" + str(abs(hash(title)) % 999))}</div>
+      <div style="flex:none;width:42px;height:42px;border-radius:10px;overflow:hidden">{logo(42, uid)}</div>
       <div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;font:600 13px/1 {BODY};color:#6B7C73;letter-spacing:.02em"><span>BAYYIN</span><span>{when}</span></div>
         <div style="margin-top:6px;font:800 18.5px/1.15 {HEAD};letter-spacing:-.015em;color:{INK}">{title}</div>
         <div style="margin-top:4px;font:500 15px/1.35 {BODY};color:#3A5146">{body}</div></div></div>'''
@@ -406,16 +439,20 @@ def s_alerts(lang, H, raw, t, premium=True):
     py = H * 0.34
     lock = f'''<div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 10%, #2FBF83 0%, #14805A 45%, #0A4A34 100%)"></div>
       <div style="position:absolute;left:0;right:0;top:66px;text-align:center;color:#fff"><div style="font:600 17px/1 {BODY};opacity:.9">{date}</div>
-        <div style="font:700 86px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;margin-top:6px">9:41</div></div>'''
-    cards = card(notif(rt, rb, now), 19, py + 190, -1.5, 0, extra="background:rgb(255 255 255 / .97)")
+        <div style="font:700 86px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;margin-top:6px">9:41</div></div>''' if DEVICE["os"] == "ios" else f'''<div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 10%, #2FBF83 0%, #14805A 45%, #0A4A34 100%)"></div>
+      <div style="position:absolute;left:0;right:0;top:56px;text-align:center;color:#fff"><div style="font:400 92px/.95 'IBM Plex Sans',sans-serif;letter-spacing:-.01em">09<br>41</div>
+        <div style="font:500 16px/1 {BODY};opacity:.9;margin-top:10px">{date}</div></div>'''
+    r = 22 if DEVICE["os"] == "ios" else 26
+    top = py + (190 if DEVICE["os"] == "ios" else 240)
+    cards = card(notif(rt, rb, now), 19, top, -1.5, 0, radius=r, extra="background:rgb(255 255 255 / .97)")
     if premium:
-        cards += card(notif(ct, cb, "9:12"), 19, py + 330, 1.5, 0, extra="background:rgb(255 255 255 / .97)")
+        cards += card(notif(ct, cb, "9:12"), 19, top + 140, 1.5, 0, radius=r, extra="background:rgb(255 255 255 / .97)")
     return page(lang, H, "light", heading(lang, ey, a, b, sub, "light", H * 0.05) + phone(None, 340, 45, py, 0, inner=lock, status=False) + cards)
 
 SCENES = {
     "ios-6.9": [s_hero, s_doubt, s_health, s_school, s_premium, s_rank, s_additives, s_places, s_alerts, s_privacy],
-    # Google Play : 8 captures au plus ; pas de Premium tant qu'il n'existe pas sur Android
-    "android": [s_hero, s_doubt, s_health, s_school, s_additives, s_places, lambda l, H, r, t: s_alerts(l, H, r, t, premium=False), s_privacy],
+    # Google Play : 8 captures au plus pour un téléphone
+    "android": [s_hero, s_doubt, s_health, s_school, s_premium, s_additives, s_places, s_privacy],
 }
 
 def render(pg, html, H, out_w, out_h, path, fonts):
@@ -450,6 +487,7 @@ def main():
             for f in out.glob("*.jpg"): f.unlink()
             for tag_, (ow, oh, scale) in {"ios-6.9": (1290, 2796, 3), "android": (1080, 1920, 1080 / W)}.items():
                 H = oh / scale
+                DEVICE["os"] = "android" if tag_ == "android" else "ios"
                 pg = b.new_page(device_scale_factor=scale)
                 for i, scene in enumerate(SCENES[tag_]):
                     render(pg, scene(lang, H, raw, T[lang]), H, ow, oh, out / f"{i+1}-{tag_}.jpg", fonts)
