@@ -1,6 +1,6 @@
 // Carte image du verdict à partager (WhatsApp, Instagram…), même mise en page que la version web.
 // Dessinée hors de l'écran puis photographiée (react-native-view-shot) en 1080 × 1920.
-import { SITE, WEB } from "../config";
+import { SITE, APP_URL } from "../config";
 import React, { forwardRef, useEffect, useMemo } from "react";
 import { View, Text, Platform, Share } from "react-native";
 import { Img } from "./Img";
@@ -72,7 +72,7 @@ const ShareCard = forwardRef(function ShareCard({ p, onReady }, ref) {
   const r = 15, c = 2 * Math.PI * r;
   const ready = () => { if (onReady) onReady(); };
   useEffect(() => { if (!p.image) ready(); }, [p.image]);
-  const link = /^\d+$/.test(p.code) && SITE ? shareUrl(p.code) : WEB;
+  const link = /^\d+$/.test(p.code) && SITE ? shareUrl(p.code) : APP_URL;
   return (
     <View ref={ref} collapsable={false} style={{ width: SHARE_W, height: SHARE_H, backgroundColor: "#F1F5F0", overflow: "hidden" }}>
       {/* Bandeau vert de la marque ; la photo du produit le chevauche */}
@@ -159,7 +159,7 @@ export const PromoCard = forwardRef(function PromoCard(_, ref) {
           </View>
         </View>
       </View>
-      <Foot url={WEB} line={t("home.scan")} row={row} ta={ta} light />
+      <Foot url={APP_URL} line={t("home.scan")} row={row} ta={ta} light />
     </View>
   );
 });

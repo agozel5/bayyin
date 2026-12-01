@@ -19,6 +19,8 @@ export default function SwipeRow({ children, onDelete, label }) {
     Animated.timing(x, { toValue: sign() * W, duration: 200, useNativeDriver: true }).start(() => onDelete());
   };
   const pan = useRef(PanResponder.create({
+    // Ligne ouverte (bouton Supprimer visible) : un simple toucher la referme, sans ouvrir la fiche
+    onStartShouldSetPanResponderCapture: () => open.current,
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 10 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6 && (open.current || g.dx * sign() > 0),
     onPanResponderMove: (_, g) => {
       const base = open.current ? sign() * OPEN : 0;
@@ -27,6 +29,7 @@ export default function SwipeRow({ children, onDelete, label }) {
     },
     onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (_, g) => {
+      if (open.current && Math.abs(g.dx) < 6) return close();
       const W = Dimensions.get("window").width;
       const d = (open.current ? OPEN : 0) + g.dx * sign();
       if (d > W * 0.55 || (g.vx * sign() > 1.4 && d > OPEN)) return remove();

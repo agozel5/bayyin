@@ -19,7 +19,7 @@ import SwipeRow from "../components/SwipeRow";
 import EmptyState from "../components/Empty";
 import { verdictOf, relTime, S, scoreOf, nameOf, kindOf } from "../view";
 import { shareCardImage } from "../components/ShareCard";
-import { WEB } from "../config";
+import { APP_URL } from "../config";
 import { getShopList, onShopList as onShopList2, inShopList, toggleShopList } from "../shoplist";
 import { RANK_ART } from "../../../public/lib/rank-art.js";
 import { haptic, ms } from "../motion";
@@ -40,6 +40,8 @@ const FILTERS = [
   { id: "medicine", label: "kind.medicine", test: (e) => kindOf(e.p) === "medicine", opt: true },
 ];
 const col = (st) => STATUS_COLORS[st][0];
+// Statut du bilan → filtre de la liste
+const STATUS_FILTER = { haram: "haram", mashbouh: "doubt", halal_certifie: "halal", halal_probable: "halal", inconnu: "all" };
 
 // Animation d'arrivée (comme le bilan du web) : valeur de 0 à 1, relancée quand `key` change
 function useIntro(key, { duration = 900, delay = 100 } = {}) {
@@ -142,15 +144,18 @@ function Week({ all, weeksAgo, setWeeksAgo }) {
   const x = useRef(new Animated.Value(0)).current;
   const wRef = useRef(320);
   const st = useRef({}); st.current = { weeksAgo, canPrev, canNext, setWeeksAgo };
+  const moving = useRef(false);
   const go = (step) => { // step = +1 : semaine précédente
-    const { weeksAgo: w, setWeeksAgo: set } = st.current;
+    const { weeksAgo: w, setWeeksAgo: set, canPrev: cp, canNext: cn } = st.current;
+    if (moving.current || !(step > 0 ? cp : cn)) return; // une semaine à la fois, et seulement si elle existe
     haptic.tap();
     const W = wRef.current;
     if (!ms(1)) { x.setValue(0); return set(w + step); }
+    moving.current = true;
     Animated.timing(x, { toValue: step > 0 ? W : -W, duration: 170, easing: Easing.in(Easing.quad), useNativeDriver: true }).start(() => {
       set(w + step);
       x.setValue(step > 0 ? -W * 0.6 : W * 0.6);
-      Animated.spring(x, { toValue: 0, friction: 9, tension: 90, useNativeDriver: true }).start();
+      Animated.spring(x, { toValue: 0, friction: 9, tension: 90, useNativeDriver: true }).start(() => { moving.current = false; });
     });
   };
   const pan = useRef(PanResponder.create({
@@ -171,10 +176,12 @@ function Week({ all, weeksAgo, setWeeksAgo }) {
   })).current;
   if (typeof window !== "undefined" && window.__bayyin) window.__bayyinWeekGo = go; // captures automatiques (web)
 
-  const Nav = ({ dirn, off }) => (
-    <Pressable disabled={off} onPress={() => go(dirn === "prev" ? 1 : -1)} hitSlop={8}
-      accessibilityRole="button" accessibilityLabel={t(dirn === "prev" ? "bilan.prev_week" : "bilan.next_week")} style={{ opacity: off ? 0.25 : 1, padding: 4 }}>
-      <Glyph name="chev" size={18} color={C.muted} />
+  // Flèches : vrai bouton rond (36 px, zone de toucher élargie), et non plus une petite icône difficile à toucher
+  const nav = (dirn, off) => (
+    <Pressable disabled={off} onPress={() => go(dirn === "prev" ? 1 : -1)} hitSlop={10}
+      accessibilityRole="button" accessibilityState={{ disabled: off }} accessibilityLabel={t(dirn === "prev" ? "bilan.prev_week" : "bilan.next_week")}
+      style={({ pressed }) => ({ opacity: off ? 0.25 : 1, width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center", alignSelf: "center", backgroundColor: pressed && !off ? C.tint2 : C.tint })}>
+      <Glyph name="chev" size={18} color={C.fg} />
     </Pressable>
   );
   return (
@@ -184,7 +191,7 @@ function Week({ all, weeksAgo, setWeeksAgo }) {
         <Text style={{ color: C.fg, fontWeight: "800", fontSize: 16 }}>{n}</Text>
       </Row>
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4, direction: "ltr" }}>
-        <View style={{ transform: [{ scaleX: -1 }] }}><Nav dirn="prev" off={!canPrev} /></View>
+        <View style={{ alignSelf: "center", transform: [{ scaleX: -1 }] }}>{nav("prev", !canPrev)}</View>
         <View style={{ flex: 1, overflow: "hidden" }} onLayout={(e) => { wRef.current = e.nativeEvent.layout.width; }} {...pan.panHandlers}
           accessibilityHint={t("bilan.swipe_hint")}>
           <Animated.View style={{ flexDirection: "row", alignItems: "flex-end", gap: 4, transform: [{ translateX: x }],
@@ -201,7 +208,7 @@ function Week({ all, weeksAgo, setWeeksAgo }) {
             ))}
           </Animated.View>
         </View>
-        <Nav dirn="next" off={!canNext} />
+        {nav("next", !canNext)}
       </View>
     </View>
   );
@@ -260,10 +267,12 @@ export default function HistoryScreen({ onOpen, onScan, toast, onShopList, onCom
   const bilanRef = useRef(null);
   const shareBilan = async () => {
     haptic.tap();
-    const ok = await shareCardImage(bilanRef, { name: t("bilan.title"), message: t("share_app.msg", { url: WEB }) });
-    if (!ok) Share.share({ message: t("share_app.msg", { url: WEB }) }).catch(() => {});
+    const ok = await shareCardImage(bilanRef, { name: t("bilan.title"), message: t("share_app.msg", { url: APP_URL }) });
+    if (!ok) Share.share({ message: t("share_app.msg", { url: APP_URL }) }).catch(() => {});
   };
   const [period, setPeriod] = useState("week");
+  // Toucher une ligne du bilan (halal, douteux…) : la liste des produits, déjà filtrée
+  const openList = (f) => { haptic.tap(); setFilter(f || "all"); setQ(""); setLimit(PAGE); setView("list"); };
   // Sans Premium (quand il est en vente) : les 30 derniers jours, favoris compris
   const full = getHistory();
   const all = isPremium() ? full : full.filter((e) => e.fav || e.at > Date.now() - FREE_HISTORY_DAYS * 864e5);
@@ -357,12 +366,15 @@ export default function HistoryScreen({ onOpen, onScan, toast, onShopList, onCom
           <Donut counts={counts} total={base.length} />
           <View style={{ flex: 1, gap: 8 }}>
             {ORDER.filter((s) => counts[s]).map((s, i) => (
-              <FadeIn key={s} delay={150 + i * 90}><Row gap={8}>
-                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: col(s) }} />
-                <Text numberOfLines={1} style={{ flex: 1, fontSize: 13.5, color: C.fg, textAlign: dir().ta }}>{S(s, "label")}</Text>
-                <Text style={{ fontSize: 13.5, fontWeight: "800", color: C.fg }}>{counts[s]}</Text>
-                <Text numberOfLines={1} style={{ fontSize: 12, color: C.muted, minWidth: 44, textAlign: "right", fontVariant: ["tabular-nums"] }}>{Math.round((counts[s] / base.length) * 100)} %</Text>
-              </Row></FadeIn>
+              <FadeIn key={s} delay={150 + i * 90}>
+                <Pressable onPress={() => openList(STATUS_FILTER[s])} accessibilityRole="button" accessibilityLabel={`${S(s, "label")} : ${counts[s]}`}
+                  style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 8, paddingVertical: 3, paddingHorizontal: 4, marginHorizontal: -4, borderRadius: 8, backgroundColor: pressed ? C.tint : "transparent" })}>
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: col(s) }} />
+                  <Text numberOfLines={1} style={{ flex: 1, fontSize: 13.5, color: C.fg, textAlign: dir().ta }}>{S(s, "label")}</Text>
+                  <Text style={{ fontSize: 13.5, fontWeight: "800", color: C.fg }}>{counts[s]}</Text>
+                  <Text numberOfLines={1} style={{ fontSize: 12, color: C.muted, minWidth: 44, textAlign: dir().rtl ? "left" : "right", fontVariant: ["tabular-nums"] }}>{Math.round((counts[s] / base.length) * 100)} %</Text>
+                </Pressable>
+              </FadeIn>
             ))}
           </View>
         </Row>
@@ -376,10 +388,11 @@ export default function HistoryScreen({ onOpen, onScan, toast, onShopList, onCom
           <View style={{ flexDirection: dir().row, gap: 10 }}>
             {[["ok", okShare + " %", t("bilan.k_halal2"), C.cert], ["n", String(base.length), t(base.length === 1 ? "history.count_one" : "history.count_other"), C.fg], ["bad", String((counts.haram || 0) + (counts.mashbouh || 0)), t("bilan.k_avoid"), (counts.haram || 0) + (counts.mashbouh || 0) ? C.doubt : C.muted]].map(([k, v, l, c], i) => (
               <FadeIn key={k + period + weeksAgo} delay={200 + i * 80} style={{ flex: 1 }}>
-                <View style={{ flex: 1, minHeight: 78, padding: 10, borderRadius: R.md, backgroundColor: C.tint, alignItems: "center", justifyContent: "center", gap: 2 }}>
+                <Pressable onPress={() => openList(k === "ok" ? "halal" : k === "bad" ? ((counts.haram || 0) ? "haram" : "doubt") : "all")} accessibilityRole="button" accessibilityLabel={`${l} : ${v}`}
+                  style={({ pressed }) => ({ flex: 1, minHeight: 78, padding: 10, borderRadius: R.md, backgroundColor: pressed ? C.tint2 : C.tint, alignItems: "center", justifyContent: "center", gap: 2 })}>
                   <CountUp to={parseInt(v, 10)} suffix={k === "ok" ? " %" : ""} delay={300 + i * 80} style={{ fontSize: 19, fontWeight: "800", color: c, fontVariant: ["tabular-nums"] }} />
                   <Text numberOfLines={2} style={{ fontSize: 11.5, color: C.muted, textAlign: "center" }}>{l}</Text>
-                </View>
+                </Pressable>
               </FadeIn>
             ))}
           </View>

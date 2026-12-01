@@ -557,7 +557,11 @@ function Main() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar style={(top && (top.type === "camera" || top.type === "aisle") && leaving !== top.key) || isDark() ? "light" : "dark"} />
-      <Animated.View key={getLang() + (isDark() ? "d" : "l") + textScale()} style={[{ flex: 1 }, underStyle(swipeShared.dx, tabActive)]} importantForAccessibility={stack.length ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={stack.length > 0}>
+      <Animated.View key={getLang() + (isDark() ? "d" : "l") + textScale()} style={[{ flex: 1 }, underStyle(swipeShared.dx, tabActive)]} importantForAccessibility={stack.length ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={stack.length > 0}
+        // Un écran est ouvert par-dessus : l'accueil ne reçoit plus aucun toucher. Sans cela, un toucher pendant
+        // le retour d'une fiche (l'écran du dessous n'est pas encore actif) traversait jusqu'à l'accueil
+        // et ouvrait la caméra ou la saisie du code.
+        pointerEvents={stack.length ? "none" : "auto"}>
         <FadeIn key={tab} distance={0} style={{ flex: 1 }}>
           <Guard key={tab}>{page}</Guard>
         </FadeIn>

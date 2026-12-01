@@ -25,7 +25,7 @@ import { checkRecipes } from "../recipewatch";
 import { legalDoc, LEGAL_IDS } from "../legal";
 import { S } from "../view";
 import { haptic, ms } from "../motion";
-import { CONTACT_EMAIL, mailto, WEB } from "../config";
+import { CONTACT_EMAIL, mailto, WEB, APP_URL } from "../config";
 import { Logo } from "../components/Icon";
 import { useEdgeSwipe } from "../components/EdgeSwipe";
 import { Collapse, Chevron } from "../components/Reveal";
@@ -860,6 +860,7 @@ function AboutPage() {
 // Recommander l'app : partage (message + lien) et QR code à faire scanner par un proche
 // Partage de l'app : une image soignée (carte « Bayyin ») accompagne le message et le lien.
 // host : la carte, dessinée hors de l'écran le temps de la photographier.
+let promoShare = null; // partage de l'écran Réglages, utilisé aussi par la page « À propos »
 function usePromoShare() {
   const ref = useRef(null);
   const [on, setOn] = useState(false);
@@ -868,7 +869,7 @@ function usePromoShare() {
     if (busy.current) return;
     busy.current = true;
     haptic.tap();
-    const message = t("share_app.msg", { url: WEB });
+    const message = t("share_app.msg", { url: APP_URL });
     let ok = false;
     if (Platform.OS !== "web") {
       setOn(true);
@@ -880,16 +881,18 @@ function usePromoShare() {
     busy.current = false;
   };
   if (typeof window !== "undefined" && window.__bayyin) window.__bayyin.promoCard = setOn; // captures automatiques (web)
-  const host = on ? <View pointerEvents="none" style={Platform.OS === "web" ? { position: "absolute", top: 70, left: 0, right: 0, alignItems: "center", zIndex: 5 } : { position: "absolute", top: 0, left: 0, zIndex: -1, elevation: 0 }}><PromoCard ref={ref} /></View> : null;
+  // Natif : la carte est posée sous les pages (premier élément de l'écran, recouvert par le contenu opaque),
+  // jamais dans un bloc de la page, où elle apparaissait par-dessus le texte.
+  const host = on ? <View pointerEvents="none" style={Platform.OS === "web" ? { position: "absolute", top: 70, left: 0, right: 0, alignItems: "center", zIndex: 5 } : { position: "absolute", top: 120, left: 0 }}><PromoCard ref={ref} /></View> : null;
+  promoShare = share;
   return { share, host };
 }
 
 function RecommendBlock() {
   const [qr, setQr] = useState(false);
-  const { share, host } = usePromoShare();
+  const share = () => (promoShare ? promoShare() : Share.share({ message: t("share_app.msg", { url: APP_URL }) }).catch(() => {}));
   return (
     <Block title={t("share_app.t")} gap={12}>
-      {host}
       <Muted style={{ lineHeight: 20 }}>{t("share_app.p")}</Muted>
       <Pressable onPress={share} accessibilityRole="button"
         style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 14, borderRadius: R.md, backgroundColor: pressed ? C.brandDark : C.brand })}>
@@ -901,7 +904,7 @@ function RecommendBlock() {
       </Pressable>
       {qr ? (
         <View style={{ alignItems: "center", gap: 8 }}>
-          <View style={{ padding: 14, borderRadius: 18, backgroundColor: "#fff" }}><Qr text={WEB} size={190} /></View>
+          <View style={{ padding: 14, borderRadius: 18, backgroundColor: "#fff" }}><Qr text={APP_URL} size={190} /></View>
           <Muted style={{ fontSize: 13, textAlign: "center" }}>{t("share_app.qr_p")}</Muted>
         </View>
       ) : null}
@@ -1003,6 +1006,7 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
   const go = (id) => () => setPage(id);
   return (
     <View style={{ flex: 1 }}>
+    {Platform.OS === "web" ? null : promo.host}
     <Animated.View style={[{ flex: 1 }, menuStyle]} importantForAccessibility={page ? "no-hide-descendants" : "auto"} pointerEvents={page ? "none" : "auto"}>
     <ScrollView {...nav.scroll} style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={scroll}>
       <PageHead title={t("settings.title")} />
@@ -1051,7 +1055,7 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
     {<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: Animated.add(Animated.multiply(slide, 0.18), Animated.multiply(swipe.active, swipe.dx.interpolate({ inputRange: side > 0 ? [0, Wd] : [-Wd, 0], outputRange: side > 0 ? [0, -0.18] : [-0.18, 0], extrapolate: "clamp" }))) }]} />}
     </Animated.View>
     {pageEl}
-    {promo.host}
+    {Platform.OS === "web" ? promo.host : null}
     </View>
   );
 }
