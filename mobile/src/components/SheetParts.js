@@ -149,11 +149,18 @@ export function VerdictHero({ p, v, scanned }) {
   }, [p.code, v.status]);
   // Après un scan : le verdict s'allume (halo autour de la carte, onde de lumière depuis l'icône)
   const glow = useRef(new Animated.Value(scanned && ms(1) ? 0 : 1)).current;
-  const enter = useRef(new Animated.Value(scanned && ms(1) ? 0 : 1)).current; // la carte arrive avec un léger rebond
+  const enter = useRef(new Animated.Value(ms(1) ? 0 : 1)).current; // la carte arrive en douceur (avec un léger rebond après un scan)
   const wave = useRef(new Animated.Value(scanned && ms(1) ? 0 : 1)).current;
   const [cardW, setCardW] = useState(0);
   useEffect(() => {
-    if (!scanned || !ms(1)) return;
+    if (!ms(1)) return;
+    if (!scanned) {
+      // Fiche ouverte depuis une liste : la carte du verdict apparaît pendant que la page finit de glisser,
+      // au lieu d'être déjà là, d'un coup
+      enter.setValue(0);
+      Animated.timing(enter, { toValue: 1, duration: 420, delay: 140, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      return;
+    }
     Animated.timing(glow, { toValue: 1, duration: 1100, delay: 100, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     Animated.timing(wave, { toValue: 1, duration: 1000, delay: 120, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     enter.setValue(0);
@@ -169,7 +176,7 @@ export function VerdictHero({ p, v, scanned }) {
   }, [p.code, v.status]);
   const lineStyle = (i) => ({ opacity: lines[i], transform: [{ translateY: lines[i].interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] });
   return (
-    <Animated.View testID="verdict-hero" style={{ transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] }) }] }}>
+    <Animated.View testID="verdict-hero" style={{ opacity: scanned ? 1 : enter, transform: [{ scale: enter.interpolate({ inputRange: [0, 1], outputRange: [scanned ? 0.9 : 0.96, 1] }) }, { translateY: scanned ? 0 : enter.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
     {scanned ? (
       <Animated.View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, borderRadius: R.xl, borderWidth: 3, borderColor: vc,
         opacity: glow.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }), transform: [{ scaleX: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.07] }) }, { scaleY: glow.interpolate({ inputRange: [0, 1], outputRange: [1, 1.12] }) }] }} />

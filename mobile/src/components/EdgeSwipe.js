@@ -32,7 +32,8 @@ export function useEdgeSwipe(onBack, enabled = true, opts = {}) {
       if (!(typeof on.current === "function" ? on.current() : on.current)) return false;
       const W = Dimensions.get("window").width;
       const rtl = dir().rtl;
-      const fromEdge = rtl ? g.x0 > W - EDGE : g.x0 < EDGE;
+      const edge = opts.edge || EDGE;
+      const fromEdge = rtl ? g.x0 > W - edge : g.x0 < edge;
       const toward = rtl ? g.dx < -8 : g.dx > 8;
       return fromEdge && toward && Math.abs(g.dx) > Math.abs(g.dy) * 1.5;
     },
@@ -87,7 +88,8 @@ export function useInnerBack(handler) {
  * liste de l'historique → bilan) : la page suit le doigt puis revient à l'état précédent.
  */
 export function BackSwipe({ enabled, onBack, children }) {
-  const swipe = useEdgeSwipe(() => { onBack(); return true; }, enabled);
+  // bord plus large que pour les écrans empilés : rien d'autre ne glisse au bord de ces pages
+  const swipe = useEdgeSwipe(() => { onBack(); return true; }, enabled, { edge: 44 });
   return (
     <Animated.View {...swipe.panHandlers} style={{ flex: 1, transform: [{ translateX: swipe.dx }] }}>
       {children}
