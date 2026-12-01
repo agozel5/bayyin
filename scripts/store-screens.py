@@ -73,6 +73,14 @@ def capture(b, port, lang, prods):
         raise RuntimeError(f"élément {sel} introuvable ({lang})")
     ev("window.__bayyinSplash && window.__bayyinSplash(null)")
     for k in ("health", "doubt", "halal"):
+        ev(f"window.__bayyin.openProduct('{CODES[k]}')"); wait(2500)
+        # Attendre que la photo du produit soit vraiment affichée (sinon l'app montre le dessin du rayon)
+        try:
+            p.wait_for_function("""[...document.images].some((i) => i.src.includes('/images/products/') && i.complete && i.naturalWidth > 0)""", timeout=15000)
+        except Exception:
+            print("  photo non chargée :", k)
+        # 2e ouverture : la photo est connue de l'app, elle s'affiche sans le dessin d'attente
+        ev("window.__bayyin.pop()"); wait(900)
         ev(f"window.__bayyin.openProduct('{CODES[k]}')"); wait(3000)
         if k == "health":
             ev("window.__bayyin.sheetTab('health')"); wait(1200); snap(k); ev("window.__bayyin.sheetTab('halal')"); wait(500)
@@ -124,6 +132,12 @@ T = {
   },
   "en": {
     "hero": ("Halal", "or not?", "Scan it. Bayyin answers,<br>and tells you why.", ["Certified halal", "Doubtful", "Haram"]),
+    "kinds": ["Food", "Cosmetics", "Medicines"],
+    "premium": ("Premium", "Even more", "with Premium", "7-day free trial with the yearly plan.",
+                [("basket", "Shopping mode"), ("aisle", "Aisle mode"), ("menu", "Restaurant menu"), ("travel", "Travel mode"), ("family", "Family profiles"), ("recipe", "Recipe alert")]),
+    "alerts": ("Alerts", "Alerted when a", "product is recalled", "Official recalls of the products you have scanned.",
+               ("Product recalled", "A product in your history is subject to an official recall. Tap to see what to do."),
+               ("The recipe has changed", "A product you buy has a new recipe: its verdict has been updated."), "now", ""),
     "doubt": ("Explained", "Every doubt", "is explained", "The ingredient at issue is named."),
     "health": ("Health", "A health score,", "no jargon", "Nutrition, additives, allergens.", "Excellent"),
     "school": ("Your view", "A verdict that follows", "your school", "Adjust each point, one by one.", ["Mainstream view", "Hanafi", "Maliki", "Shafi'i", "Hanbali"]),
@@ -136,6 +150,12 @@ T = {
   },
   "tr": {
     "hero": ("Helal", "mi değil mi?", "Tarayın. Bayyin cevap verir<br>ve nedenini açıklar.", ["Helal sertifikalı", "Şüpheli", "Haram"]),
+    "kinds": ["Gıda", "Kozmetik", "İlaç"],
+    "premium": ("Premium", "Daha fazlası", "Premium ile", "Yıllık abonelikte 7 gün ücretsiz deneme.",
+                [("basket", "Alışveriş modu"), ("aisle", "Raf modu"), ("menu", "Restoran menüsü"), ("travel", "Seyahat modu"), ("family", "Aile profilleri"), ("recipe", "Tarif uyarısı")]),
+    "alerts": ("Uyarılar", "Geri çağırmalardan", "anında haberdar olun", "Taradığınız ürünlerin resmî geri çağırmaları.",
+               ("Geri çağrılan ürün", "Geçmişinizdeki bir ürün resmî olarak geri çağrıldı. Ne yapmanız gerektiğini görmek için dokunun."),
+               ("Tarif değişti", "Aldığınız bir ürünün içeriği değişti: hükmü güncellendi."), "şimdi", ""),
     "doubt": ("Açıklamalar", "Her şüphe", "açıklanır", "Sorunlu içerik adıyla belirtilir."),
     "health": ("Sağlık", "Sağlık puanı,", "jargonsuz", "Besin değeri, katkılar, alerjenler.", "Mükemmel"),
     "school": ("Görüşünüz", "Mezhebinize uyan", "bir hüküm", "Her konu tek tek ayarlanır.", ["Yaygın görüş", "Hanefi", "Maliki", "Şafii", "Hanbeli"]),
@@ -148,6 +168,12 @@ T = {
   },
   "ar": {
     "hero": ("حلال", "أم لا؟", "امسح المنتج. بيّن يجيبك<br>ويشرح لك السبب.", ["حلال معتمد", "مشكوك فيه", "حرام"]),
+    "kinds": ["أغذية", "مستحضرات تجميل", "أدوية"],
+    "premium": ("بريميوم", "المزيد", "مع بريميوم", "تجربة مجانية لمدة 7 أيام مع الاشتراك السنوي.",
+                [("basket", "وضع التسوق"), ("aisle", "وضع الرف"), ("menu", "قائمة المطعم"), ("travel", "وضع السفر"), ("family", "ملفات العائلة"), ("recipe", "تنبيه الوصفة")]),
+    "alerts": ("التنبيهات", "تنبيه فوري", "عند سحب منتج", "عمليات السحب الرسمية للمنتجات التي مسحتها.",
+               ("منتج مسحوب", "منتج من سجلك يخضع لسحب رسمي. اضغط لمعرفة ما يجب فعله."),
+               ("تغيّرت الوصفة", "تغيّرت مكونات منتج تشتريه: تم تحديث حكمه."), "الآن", ""),
     "doubt": ("الشرح", "كل شكّ", "له تفسير", "يُذكر المكوّن المعني باسمه."),
     "health": ("الصحة", "تقييم صحي", "بلا تعقيد", "التغذية، المضافات، مسببات الحساسية.", "ممتاز"),
     "school": ("رأيك", "حكم يتبع", "مذهبك", "اضبط كل مسألة على حدة.", ["الرأي الشائع", "الحنفي", "المالكي", "الشافعي", "الحنبلي"]),
@@ -288,27 +314,29 @@ def s_hero(lang, H, raw, t):
     kinds = t["kinds"]
     head = f'''<div style="position:absolute;top:34px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:10px;color:#fff;font:700 22px {BODY}" dir="ltr">
       <div style="width:38px;height:38px;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px rgb(255 255 255 / .3)">{logo(38, "h")}</div>Bayyin</div>'''
-    big = f'''<div style="position:absolute;left:16px;right:16px;top:84px;text-align:center;font:800 {80 if lang != "ar" else 72}px/0.98 {HEAD};letter-spacing:{"-.05em" if lang != "ar" else "0"};color:#fff">
+    and_ = DEVICE["os"] == "android"
+    big = f'''<div style="position:absolute;left:16px;right:16px;top:84px;text-align:center;font:800 {(66 if and_ else 80) if lang != "ar" else (60 if and_ else 72)}px/0.98 {HEAD};letter-spacing:{"-.05em" if lang != "ar" else "0"};color:#fff">
       <div data-fit style="white-space:nowrap">{a}<br><span style="color:{GOLD}">{b}</span></div>
       <div style="margin-top:16px;font:500 18.5px/1.35 {BODY};letter-spacing:0;color:rgb(255 255 255 / .9)">{sub}</div>
       <div style="margin-top:16px;display:flex;justify-content:center;gap:8px;letter-spacing:0">{"".join(f'<span style="display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;background:rgb(255 255 255 / .15);box-shadow:0 0 0 1px rgb(255 255 255 / .22) inset;font:700 14.5px/1 {BODY};color:#fff"><svg width="17" height="17" viewBox="0 0 24 24">{ICONS[k]}</svg>{n}</span>' for k, n in zip(("food", "beauty", "med"), kinds))}</div></div>'''
     # Écran du téléphone : la caméra vise un code-barres, le verdict monte du bas
     photo = "data:image/jpeg;base64," + base64.b64encode((STORE / "fixtures" / f"photo-{CODES['halal']}.jpg").read_bytes()).decode()
-    pw = 340
-    sw = pw - (14 if DEVICE["os"] == "android" else 20)
+    pw = 310 if and_ else 340
+    sw = pw - (14 if and_ else 20)
+    fy, ly, vy = (50, 72, 232) if and_ else (70, 92, 296)  # cadre de scan, étiquette, verdict
     x1, y1, x2, y2 = raw["box"]["hero"]
     hero_h = (y2 - y1) * (sw - 24) / (x2 - x1)
     cam = f'''<div style="position:absolute;inset:0;background:#10241a url({photo}) center/cover;filter:blur(7px) brightness(.55) saturate(1.1);transform:scale(1.15)"></div>
       <div style="position:absolute;left:0;right:0;top:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 30px 0 34px;font:600 15px 'IBM Plex Sans',sans-serif;color:#fff;z-index:2"><span>9:41</span></div>
-      <div style="position:absolute;left:{sw/2-118}px;top:92px;width:236px;height:150px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgb(0 0 0 / .35)">{ean13(CODES["halal"], 200, 112)}</div>
-      <div style="position:absolute;left:{sw/2-140}px;top:70px;width:280px;height:194px">
+      <div style="position:absolute;left:{sw/2-118}px;top:{ly}px;width:236px;height:150px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgb(0 0 0 / .35)">{ean13(CODES["halal"], 200, 112)}</div>
+      <div style="position:absolute;left:{sw/2-140}px;top:{fy}px;width:280px;height:194px">
         {"".join(f'<div style="position:absolute;{v}:0;{h_}:0;width:34px;height:34px;border-{v}:4px solid #fff;border-{h_}:4px solid #fff;border-{v}-{h_}-radius:14px"></div>' for v in ("top", "bottom") for h_ in ("left", "right"))}
         <div style="position:absolute;left:14px;right:14px;top:104px;height:3px;border-radius:2px;background:#5BF2AE;box-shadow:0 0 14px 4px rgb(91 242 174 / .7)"></div></div>
-      <div style="position:absolute;left:12px;right:12px;top:296px;border-radius:24px;overflow:hidden;box-shadow:0 -10px 40px rgb(0 0 0 / .35)">{crop(raw["halal"], x1, y1, x2, y2, sw - 24)}</div>
-      <div style="position:absolute;left:0;right:0;top:{296 + hero_h + 14}px;bottom:0;background:#F3F6F4;border-radius:24px 24px 0 0"></div>'''
-    py = 392
+      <div style="position:absolute;left:12px;right:12px;top:{vy}px;border-radius:24px;overflow:hidden;box-shadow:0 -10px 40px rgb(0 0 0 / .35)">{crop(raw["halal"], x1, y1, x2, y2, sw - 24)}</div>
+      <div style="position:absolute;left:0;right:0;top:{vy + hero_h + 14}px;bottom:0;background:#F3F6F4;border-radius:24px 24px 0 0"></div>'''
+    py = 335 if and_ else 392
     return page(lang, H, "green", head + big + phone(None, pw, 45, py, -5, inner=cam, status=False) +
-                pill(chips[1], "#E07B1F", "q", 268, py + 120, 8, 19) + pill(chips[2], "#D9423A", "x", 0, py + 262, -7, 19))
+                pill(chips[1], "#E07B1F", "q", 268, py + 120, 8, 19) + pill(chips[2], "#D9423A", "x", 0, py + (200 if and_ else 262), -7, 19))
 
 def s_doubt(lang, H, raw, t):
     ey, a, b, sub = t["doubt"]
@@ -329,8 +357,9 @@ def ring(score, label, size=190):
 
 def s_health(lang, H, raw, t):
     ey, a, b, sub, label = t["health"]
-    return page(lang, H, "deep", phone(raw["health"], 340, 24, H * 0.62 - 738, -6, scroll=180) +
-                card(ring(77, label), 222, H * 0.28, 7, 4) + heading(lang, ey, a, b, sub, "deep", H * 0.66))
+    py = max(H * 0.29, 255)
+    return page(lang, H, "deep", heading(lang, ey, a, b, sub, "deep", H * 0.05) + phone(raw["health"], 330, 22, py, -5) +
+                card(ring(77, label), 226, py + 150, 7, 4))
 
 def s_school(lang, H, raw, t):
     ey, a, b, sub, schools = t["school"]
@@ -438,10 +467,8 @@ def s_alerts(lang, H, raw, t, premium=True):
     ey, a, b, sub, (rt, rb), (ct, cb), now, date = t["alerts"]
     py = H * 0.34
     lock = f'''<div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 10%, #2FBF83 0%, #14805A 45%, #0A4A34 100%)"></div>
-      <div style="position:absolute;left:0;right:0;top:66px;text-align:center;color:#fff"><div style="font:600 17px/1 {BODY};opacity:.9">{date}</div>
-        <div style="font:700 86px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;margin-top:6px">9:41</div></div>''' if DEVICE["os"] == "ios" else f'''<div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 10%, #2FBF83 0%, #14805A 45%, #0A4A34 100%)"></div>
-      <div style="position:absolute;left:0;right:0;top:56px;text-align:center;color:#fff"><div style="font:400 92px/.95 'IBM Plex Sans',sans-serif;letter-spacing:-.01em">09<br>41</div>
-        <div style="font:500 16px/1 {BODY};opacity:.9;margin-top:10px">{date}</div></div>'''
+      <div style="position:absolute;left:0;right:0;top:66px;text-align:center;color:#fff">        <div style="font:700 86px/1 'IBM Plex Sans',sans-serif;letter-spacing:-.02em;margin-top:6px">9:41</div></div>''' if DEVICE["os"] == "ios" else f'''<div style="position:absolute;inset:0;background:radial-gradient(120% 70% at 30% 10%, #2FBF83 0%, #14805A 45%, #0A4A34 100%)"></div>
+      <div style="position:absolute;left:0;right:0;top:56px;text-align:center;color:#fff"><div style="font:400 92px/.95 'IBM Plex Sans',sans-serif;letter-spacing:-.01em">09<br>41</div></div>'''
     r = 22 if DEVICE["os"] == "ios" else 26
     top = py + (190 if DEVICE["os"] == "ios" else 240)
     cards = card(notif(rt, rb, now), 19, top, -1.5, 0, radius=r, extra="background:rgb(255 255 255 / .97)")
@@ -455,8 +482,26 @@ SCENES = {
     "android": [s_hero, s_doubt, s_health, s_school, s_premium, s_additives, s_places, s_privacy],
 }
 
+def banner(lang, raw, t):
+    a, b, sub, chips = t["hero"]
+    kinds = t["kinds"]
+    rtl = lang == "ar"
+    side = "right" if not rtl else "left"
+    other = "left" if not rtl else "right"
+    pills_ = "".join(f'<span style="display:flex;align-items:center;gap:7px;padding:8px 14px 8px 10px;border-radius:999px;background:rgb(255 255 255 / .15);box-shadow:0 0 0 1px rgb(255 255 255 / .22) inset;font:700 17px/1 {BODY};color:#fff"><svg width="19" height="19" viewBox="0 0 24 24">{ICONS[k]}</svg>{n}</span>' for k, n in zip(("food", "beauty", "med"), kinds))
+    return f'''<div dir="{"rtl" if rtl else "ltr"}" style="position:relative;width:1024px;height:500px;overflow:hidden">
+      <div style="position:absolute;inset:0;background:radial-gradient(90% 120% at 30% 0%, #1FA371 0%, #14805A 50%, #0B5A3F 100%)"></div>
+      <svg style="position:absolute;inset:0" width="1024" height="500"><circle cx="880" cy="250" r="330" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="2"/><circle cx="120" cy="620" r="360" fill="none" stroke="rgb(255 255 255 / .07)" stroke-width="2"/></svg>
+      <div style="position:absolute;{other}:64px;top:0;bottom:0;width:560px;display:flex;flex-direction:column;justify-content:center;color:#fff">
+        <div dir="ltr" style="display:flex;align-items:center;gap:12px;font:700 26px {BODY};{"justify-content:flex-end;" if rtl else ""}"><div style="width:48px;height:48px;border-radius:11px;overflow:hidden;box-shadow:0 0 0 1px rgb(255 255 255 / .3)">{logo(48, "fb")}</div>Bayyin</div>
+        <div data-fit style="margin-top:22px;font:800 84px/0.96 {HEAD};letter-spacing:{"-.05em" if not rtl else "0"};white-space:nowrap">{a} <span style="color:{GOLD}">{b}</span></div>
+        <div style="margin-top:18px;font:500 22px/1.3 {BODY};color:rgb(255 255 255 / .9)">{sub.replace("<br>", " ")}</div>
+        <div style="margin-top:22px;display:flex;gap:10px">{pills_}</div></div>
+      <div style="position:absolute;{side}:40px;top:60px;width:300px;height:640px">{phone(raw["halal"], 270, 15, 0, -8 if not rtl else 8)}
+        {pill(chips[0], "#16955F", "ok", -40 if not rtl else 150, 150, -7, 19)}{pill(chips[1], "#E07B1F", "q", 150 if not rtl else -40, 300, 6, 19)}</div></div>'''
+
 def render(pg, html, H, out_w, out_h, path, fonts):
-    pg.set_viewport_size({"width": W, "height": round(H)})
+    pg.set_viewport_size({"width": W if out_w != 1024 else 1024, "height": round(H)})
     pg.set_content(f'<!doctype html><html><head><meta charset="utf-8">{fonts}<style>html,body{{margin:0;overflow:hidden}}</style></head><body>{html}</body></html>')
     pg.evaluate("document.fonts.ready.then(() => true)")
     # Titres : réduits jusqu'à tenir sur la largeur, une ligne par moitié de titre
@@ -467,7 +512,7 @@ def render(pg, html, H, out_w, out_h, path, fonts):
     pg.wait_for_timeout(250)
     im = Image.open(io.BytesIO(pg.screenshot(timeout=90000))).convert("RGB")
     if im.size != (out_w, out_h): im = im.resize((out_w, out_h), Image.LANCZOS)
-    im.save(path, quality=88, optimize=True)
+    im.save(path, **({"quality": 88} if str(path).endswith(".jpg") else {}), optimize=True)
 
 def main():
     dist = Path(sys.argv[1]).resolve()
@@ -492,6 +537,10 @@ def main():
                 for i, scene in enumerate(SCENES[tag_]):
                     render(pg, scene(lang, H, raw, T[lang]), H, ow, oh, out / f"{i+1}-{tag_}.jpg", fonts)
                 pg.close()
+            DEVICE["os"] = "android"
+            pg = b.new_page(device_scale_factor=2)
+            render(pg, banner(lang, raw, T[lang]), 500, 1024, 500, STORE / f"play-feature-{lang}.png", fonts)
+            pg.close()
             print("captures", lang, "ok")
         b.close()
     srv.shutdown()
