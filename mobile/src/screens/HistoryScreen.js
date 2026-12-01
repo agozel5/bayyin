@@ -17,6 +17,7 @@ import { ChoiceSheet } from "../components/ToolKit";
 import { FavStrip, streaks } from "../components/HistoryInsights";
 import SwipeRow from "../components/SwipeRow";
 import EmptyState from "../components/Empty";
+import { BackSwipe } from "../components/EdgeSwipe";
 import { verdictOf, relTime, S, scoreOf, nameOf, kindOf } from "../view";
 import { shareCardImage } from "../components/ShareCard";
 import { APP_URL } from "../config";
@@ -304,6 +305,8 @@ export default function HistoryScreen({ onOpen, onScan, toast, onShopList, onCom
   const shown = matches.slice(0, limit);
 
   return (
+    // Liste des produits : glisser depuis le bord ramène au bilan
+    <BackSwipe enabled={view === "list"} onBack={() => setView("bilan")}>
     <Screen gap={16} title={t("history.title")}>
       <PageHead title={t("history.title")} sub={t("history.sub")} />
       <Segmented items={[["bilan", t("bilan.title")], ["list", `${t("history.v.list")} · ${all.length}`]]} value={view} onChange={setView} />
@@ -461,5 +464,6 @@ export default function HistoryScreen({ onOpen, onScan, toast, onShopList, onCom
       )}
       {menuSheet}
     </Screen>
+    </BackSwipe>
   );
 }

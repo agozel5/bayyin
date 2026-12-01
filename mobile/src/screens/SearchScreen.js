@@ -7,6 +7,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Muted, Message, Row, Txt, Btn, Skeleton, FadeIn } from "../components/ui";
 import Screen from "../components/Screen";
 import EmptyState from "../components/Empty";
+import { BackSwipe } from "../components/EdgeSwipe";
 import { PageHead, SearchBox, Chip, Segmented } from "../components/Controls";
 import { ListRow, ProductCard } from "../components/Cards";
 import { Art, Tile, Glyph } from "../components/Art";
@@ -204,7 +205,11 @@ export default function SearchScreen({ onOpen, onScan, onCompare, toast }) {
   const r = { local: (state.local || []).filter(keepF), food: (state.food || []).filter(keepF), beauty: (state.beauty || []).filter(keepF) };
   const total = r.local.length + r.food.length + r.beauty.length;
 
+  // Glisser depuis le bord quand des résultats sont affichés : retour aux rayons
+  const hasResults = !!(state.q || state.loading || state.error || state.notFound || state.short);
+  const backToAisles = () => { clearTimeout(timer.current); ticket.current++; setQ(""); setState({}); };
   return (
+    <BackSwipe enabled={hasResults} onBack={backToAisles}>
     <Screen gap={16} title={t("search.title")}>
       <PageHead title={t("search.title")} sub={t("search.sub")} />
       <SearchBox value={q} onChangeText={change} onSubmit={() => run(q)} placeholder={t("search.placeholder")} onScan={onScan} scanLabel={t("home.scan")} />
@@ -338,5 +343,6 @@ export default function SearchScreen({ onOpen, onScan, onCompare, toast }) {
       ) : null}
       {menuSheet}
     </Screen>
+    </BackSwipe>
   );
 }

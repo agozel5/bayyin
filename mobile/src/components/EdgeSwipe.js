@@ -81,3 +81,16 @@ export function useInnerBack(handler) {
     return () => { if (slot && slot.current === handler) slot.current = null; sub.remove(); };
   }, [handler]);
 }
+
+/**
+ * Retour par glissement depuis le bord, à l'intérieur d'un même onglet (résultats d'un rayon → rayons,
+ * liste de l'historique → bilan) : la page suit le doigt puis revient à l'état précédent.
+ */
+export function BackSwipe({ enabled, onBack, children }) {
+  const swipe = useEdgeSwipe(() => { onBack(); return true; }, enabled);
+  return (
+    <Animated.View {...swipe.panHandlers} style={{ flex: 1, transform: [{ translateX: swipe.dx }] }}>
+      {children}
+    </Animated.View>
+  );
+}
