@@ -13,6 +13,7 @@ Les produits montrés sont figés dans `fixtures/demo-products.json` ; titres en
 | `android-adaptive-foreground.png` | Icône adaptative Android (premier plan ; fond `#14805A`) |
 | `splash.png` | Écran de démarrage de l'app native (fond vert, icône, nom) |
 | `screenshots/<langue>/N-ios-6.9.jpg` | Captures App Store, iPhone 6,9" (1290 × 2796), 10 écrans dans l'ordre |
+| `screenshots/<langue>/N-ios-6.3.jpg` | Mêmes captures pour l'emplacement « iPhone avec Dynamic Island (écran moyen) » (1206 × 2622) |
 | `screenshots/<langue>/N-android.jpg` | Captures Google Play (1080 × 1920), 8 écrans (maximum de Google), téléphone Android ; langues : fr, en, ar, tr |
 | `play-feature-<langue>.png` | Bannière Google Play, obligatoire (1024 × 500) |
 | `social/post-<langue>.jpg` | Publication carrée Instagram, Facebook, LinkedIn (1080 × 1080) |

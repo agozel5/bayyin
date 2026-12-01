@@ -537,6 +537,13 @@ def main():
                 for i, scene in enumerate(SCENES[tag_]):
                     render(pg, scene(lang, H, raw, T[lang]), H, ow, oh, out / f"{i+1}-{tag_}.jpg", fonts)
                 pg.close()
+            # iPhone « écran moyen » (6,1"/6,3") : 1206 × 2622, réduit depuis le 6,9"
+            for i in range(1, len(SCENES["ios-6.9"]) + 1):
+                im = Image.open(out / f"{i}-ios-6.9.jpg")
+                w = round(im.width * 2622 / im.height)
+                im = im.resize((w, 2622), Image.LANCZOS)
+                x = (w - 1206) // 2
+                im.crop((x, 0, x + 1206, 2622)).save(out / f"{i}-ios-6.3.jpg", quality=88, optimize=True)
             DEVICE["os"] = "android"
             pg = b.new_page(device_scale_factor=2)
             render(pg, banner(lang, raw, T[lang]), 500, 1024, 500, STORE / f"play-feature-{lang}.png", fonts)
