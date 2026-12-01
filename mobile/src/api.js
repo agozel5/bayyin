@@ -42,6 +42,7 @@ function compact(raw) {
 }
 
 const show = (raw) => present(raw, getSettings());
+export const presentRaw = show; // fiche brute (Open Food Facts, classement) -> produit affichable
 const memo = new Map();
 
 // Médicament : petit fichier de la base publique (≈ 1/100), gardé en mémoire.

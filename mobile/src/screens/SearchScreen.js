@@ -12,7 +12,9 @@ import { ListRow, ProductCard } from "../components/Cards";
 import { Art, Tile, Glyph } from "../components/Art";
 import { C, R, dir, lift, isDark } from "../theme";
 import { t, tn, getLang } from "../i18n";
-import { fetchProduct, searchAll } from "../api";
+import { fetchProduct, searchAll, presentRaw } from "../api";
+import { rankProductsFast } from "../rankcache";
+import { RANK_CATEGORIES } from "../../../public/lib/rankings.js";
 import { getHistory, getSettings } from "../storage";
 import { errorText, verdictOf, profileOf, kindOf, nameOf } from "../view";
 import { ChoiceSheet } from "../components/ToolKit";
@@ -167,10 +169,34 @@ export default function SearchScreen({ onOpen, onScan, onCompare, toast }) {
     if (query.length >= 3) timer.current = setTimeout(() => run(query, { keep: false }), 700);
   };
   const pick = (s) => { setQ(s); run(s); };
+  // Rayon touché : la liste du rayon préparée sur le site (gardée sur le téléphone), affichée presque
+  // tout de suite, au lieu d'une recherche par nom chez Open Food Facts (lente, et parfois saturée).
+  const pickAisle = async (id) => {
+    const label = t(`rank.cat.${id}`);
+    setQ(label);
+    clearTimeout(timer.current);
+    const n = ++ticket.current;
+    const cat = RANK_CATEGORIES.find((c) => c.id === id);
+    const beauty = cat && cat.kind === "beauty";
+    setState({ loading: true, local: [] });
+    const show = (raws) => {
+      if (n !== ticket.current || !Array.isArray(raws) || !raws.length) return false;
+      const list = raws.map(presentRaw).filter((p) => p && p.code);
+      setFilter("all");
+      rememberPreview(list);
+      setState({ q: label, local: [], food: beauty ? [] : list, beauty: beauty ? list : [], aisle: id });
+      return true;
+    };
+    try {
+      const raws = await rankProductsFast(id, show);
+      if (show(raws)) { remember(label); return; }
+    } catch { /* rayon indisponible : recherche par nom */ }
+    if (n === ticket.current) run(label);
+  };
   const open = (code, opts) => { if (state.q) remember(state.q); onOpen(code, opts); }; // une recherche suivie d'un produit ouvert est gardée dans les récentes
   const tips = q.trim().length >= 2 ? suggestTerms(q, getLang()) : [];
   const seen = getHistory().filter((e) => kind === "all" || kindOf(e.p) === kind).slice(0, 8);
-  const changeKind = (k) => { setKind(k); if (q.trim()) run(q, { force: true, k }); };
+  const changeKind = (k) => { setKind(k); if (state.aisle) return; if (q.trim()) run(q, { force: true, k }); }; // un rayon reste un rayon
 
   const withProfile = hasProfile(getSettings().profile);
   const keepF = FILTERS[filter === "safe" && !withProfile ? "all" : filter];
@@ -241,7 +267,7 @@ export default function SearchScreen({ onOpen, onScan, onCompare, toast }) {
                 const tint = AISLE_TINT[id] || C.brand;
                 return (
                   <FadeIn key={id + kind} delay={i * 35} distance={12} style={{ flexBasis: "30%", flexGrow: 1, flexDirection: "row" }}>
-                    <Pressable onPress={() => pick(t(`rank.cat.${id}`))} accessibilityRole="button" accessibilityLabel={t(`rank.cat.${id}`)}
+                    <Pressable onPress={() => pickAisle(id)} accessibilityRole="button" accessibilityLabel={t(`rank.cat.${id}`)}
                       style={({ pressed }) => [{ flex: 1, alignItems: "center", gap: 9, paddingTop: 14, paddingBottom: 12, paddingHorizontal: 6, borderRadius: R.lg, backgroundColor: C.surface, overflow: "hidden", transform: [{ scale: pressed ? 0.96 : 1 }] }, lift()]}>
                       <View style={{ position: "absolute", top: -26, width: 120, height: 70, borderRadius: 60, backgroundColor: tint, opacity: isDark() ? 0.16 : 0.1 }} />
                       <View style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: tint + (isDark() ? "33" : "1F"), alignItems: "center", justifyContent: "center" }}><Art xml={artByKey(`r:${id}`)} size={38} /></View>
@@ -269,7 +295,7 @@ export default function SearchScreen({ onOpen, onScan, onCompare, toast }) {
 
       {state.short ? <Message title={t("search.short.t")} text={t("search.short.p")} /> : null}
       {state.notFound ? <EmptyState pose="search" title={t("msg.notfound.t")} text={t("msg.notfound.p", { code: state.notFound })} action={t("home.scan")} onAction={onScan} /> : null}
-      {state.error ? <Message title={t("msg.error.t")} text={errorText(state.error)}><Btn title={t("msg.retry")} onPress={() => run(q, { force: true })} /></Message> : null}
+      {state.error ? <EmptyState pose="search" title={t("msg.error.t")} text={errorText(state.error)} action={t("msg.retry")} onAction={() => run(q, { force: true })} /> : null}
       {state.single ? <Group list={state.single} onOpen={open} onMenu={setMenu} /> : null}
 
       {state.loading ? (
@@ -288,7 +314,9 @@ export default function SearchScreen({ onOpen, onScan, onCompare, toast }) {
               {Object.keys(FILTERS).filter((id) => id !== "safe" || withProfile).map((id) => <Chip key={id} text={t(`search.f.${id}`)} n={all0.filter(FILTERS[id]).length} on={filter === id} onPress={() => setFilter(id)} />)}
             </View>
           ) : null}
-          {state.foodFailed ? <Message title={t("search.food_failed.t")} text={t("search.food_failed.p")}><Btn title={t("msg.retry")} onPress={() => run(q, { force: true })} /></Message> : null}
+          {/* Open Food Facts n'a pas répondu : une simple carte s'il y a d'autres résultats, la mascotte sinon */}
+          {state.foodFailed && all0.length ? <Message title={t("search.food_failed.t")} text={t("search.food_failed.p")}><Btn title={t("msg.retry")} onPress={() => run(q, { force: true })} /></Message> : null}
+          {state.foodFailed && !all0.length ? <EmptyState pose="search" title={t("search.food_failed.t")} text={t("search.food_failed.p")} action={t("msg.retry")} onAction={() => run(q, { force: true })} /> : null}
           {total ? (
             <>
               <View style={{ gap: 2 }}>
