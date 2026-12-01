@@ -9,7 +9,7 @@ import { Khatam } from "../components/Cards";
 import { C, R, dir, lift, isDark, STATUS_COLORS } from "../theme";
 import { t, locale } from "../i18n";
 import { haptic } from "../motion";
-import { getPlans, buy, restore, isPremium, premiumState, onPremium, manageUrl } from "../premium";
+import { getPlans, buy, restore, isPremium, premiumState, onPremium, openManage } from "../premium";
 import { mascot } from "../../../public/lib/mascot.js";
 import { LegalDoc } from "./SettingsScreen";
 
@@ -94,7 +94,7 @@ export default function PremiumScreen({ onClose, feature, toast }) {
         {on ? (
           <View style={{ gap: 10 }}>
             {st.expires ? <Muted style={{ textAlign: "center" }}>{t("premium.until")} {new Date(st.expires).toLocaleDateString(locale(), { day: "numeric", month: "long", year: "numeric" })}</Muted> : null}
-            <Pressable onPress={async () => Linking.openURL(await manageUrl()).catch(() => {})} accessibilityRole="link" style={{ alignItems: "center", paddingVertical: 10 }}>
+            <Pressable onPress={() => openManage()} accessibilityRole="button" style={{ alignItems: "center", paddingVertical: 10 }}>
               <Text style={{ color: C.brand, fontWeight: "800", fontSize: 15 }}>{t("premium.manage_store")} ↗</Text>
             </Pressable>
           </View>

@@ -1,7 +1,7 @@
 // Bayyin Premium dans l'app : abonnement par les achats intégrés d'Apple et de Google (RevenueCat).
 // Les clés publiques RevenueCat se mettent dans app.json (expo.extra.revenuecat) par le propriétaire.
 // Sans clé, Premium est désactivé et tout reste accessible : rien ne se bloque avant la mise en vente.
-import { Platform } from "react-native";
+import { Platform, Linking } from "react-native";
 import Constants from "expo-constants";
 
 const RC = (Constants.expoConfig && Constants.expoConfig.extra && Constants.expoConfig.extra.revenuecat) || {};
@@ -102,6 +102,16 @@ export async function manageUrl() {
   const Purchases = P();
   try { const info = await Purchases.getCustomerInfo(); if (info.managementURL) return info.managementURL; } catch { /* rien */ }
   return Platform.OS === "ios" ? "https://apps.apple.com/account/subscriptions" : "https://play.google.com/store/account/subscriptions";
+}
+
+// « Gérer mon abonnement » : sur iPhone, la fenêtre d'Apple s'ouvre dans l'app (elle fonctionne aussi
+// pour les abonnements de test TestFlight, absents des Réglages) ; sinon la page du store.
+export async function openManage() {
+  const Purchases = P();
+  if (Platform.OS === "ios" && Purchases && Purchases.showManageSubscriptions) {
+    try { await Purchases.showManageSubscriptions(); return; } catch { /* page du store */ }
+  }
+  Linking.openURL(await manageUrl()).catch(() => {});
 }
 
 // Fonctions réservées : ouvre la page Premium si besoin (gestionnaire fourni par l'app)
