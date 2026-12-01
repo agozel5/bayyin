@@ -1,5 +1,6 @@
 // Briques des outils photo (mode voyage, carte de restaurant) et des pages d'outils :
 // en-tête avec retour, carte d'accueil illustrée, choix de la photo, lecture du texte.
+import { LockTag } from "./PremiumLock";
 import React, { useEffect, useRef, useState } from "react";
 import { View, ScrollView, Pressable, Platform, Modal, Animated, Easing, Image } from "react-native";
 import { Text } from "./Text";
@@ -289,7 +290,7 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
                 <Txt style={{ fontWeight: "800", fontSize: 16.5 }}>{it.title}</Txt>
                 {it.sub ? <Muted style={{ fontSize: 13.5, lineHeight: 18 }}>{it.sub}</Muted> : null}
               </View>
-              {selected === undefined ? <Glyph name="chev" size={17} color={C.faint} />
+              {it.locked ? <LockTag /> : selected === undefined ? <Glyph name="chev" size={17} color={C.faint} />
                 : selected === it.id ? <Glyph name="check" size={20} color={C.brand} width={2.6} /> : <View style={{ width: 20 }} />}
             </Pressable>
           ))}

@@ -24,7 +24,7 @@ import { APP_URL } from "../config";
 import { getShopList, onShopList as onShopList2, inShopList, toggleShopList } from "../shoplist";
 import { RANK_ART } from "../../../public/lib/rank-art.js";
 import { haptic, ms } from "../motion";
-import { isPremium, canUse, FREE_HISTORY_DAYS } from "../premium";
+import { isPremium, canUse, premiumEnabled, FREE_HISTORY_DAYS } from "../premium";
 
 const PAGE = 40; // produits affichés d'un coup (le reste arrive avec « Afficher plus »)
 const fold = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -251,7 +251,7 @@ export default function HistoryScreen({ onOpen, onScan, toast, onShopList, onCom
     <ChoiceSheet visible={!!menu} onClose={() => setMenu(null)} title={m ? nameOf(m.p) : ""} items={m ? [
       { id: "open", color: "#14805A", paths: '<path d="M9 5l7 7-7 7"/>', title: t("history.open"), onPress: () => onOpen(m.code) },
       { id: "fav", color: "#E9A100", paths: '<path d="M12 4l2.5 5 5.5.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8z"/>', title: t(m.fav ? "sheet.fav_remove" : "sheet.fav_add"), onPress: () => { toggleFav(m.code); toast && toast(t(m.fav ? "sheet.fav_removed" : "sheet.fav_added")); } },
-      ...(onCompare && kindOf(m.p) !== "medicine" ? [{ id: "cmp", color: "#4C64D6", paths: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', title: t("cmp.title"), onPress: () => onCompare(m.code, m.p) }] : []),
+      ...(onCompare && kindOf(m.p) !== "medicine" ? [{ id: "cmp", color: "#4C64D6", paths: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', title: t("cmp.title"), onPress: () => onCompare(m.code, m.p), locked: premiumEnabled() && !isPremium() }] : []),
       { id: "shop", color: "#E07B2E", paths: '<path d="M4 6h2l2 10h10l2-7H7"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17" cy="19.5" r="1.3"/>', title: t(inShopList(m.code) ? "shop.in" : "shop.add"),
         onPress: () => { const on = toggleShopList(m.p); toast && toast(t(on ? "shop.added" : "shop.removed")); } },
       { id: "del", color: "#E0423A", paths: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>', title: t("history.delete_one"), onPress: () => { removeFromHistory(m.code); toast && toast(t("history.deleted_one")); } },

@@ -1,5 +1,6 @@
 // Classements : les produits halal les mieux notés pour la santé, rayon par rayon (selon vos réglages).
 // Les listes sont préparées chaque semaine sur le site (data/rankings/<rayon>.json).
+import { LockTag } from "../components/PremiumLock";
 import EmptyState from "../components/Empty";
 import { Img, prefetchImages } from "../components/Img";
 import React, { useEffect, useState } from "react";
@@ -56,12 +57,7 @@ function CategoryList({ onPick, onBack }) {
             style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 14, paddingHorizontal: 14, paddingVertical: 11, backgroundColor: pressed ? C.tint : "transparent", borderTopWidth: i ? 0.5 : 0, borderTopColor: C.line })}>
             <ArtTile xml={RANK_ART[c.id]} size={48} />
             <Text style={{ flex: 1, fontSize: 16, fontWeight: "700", color: C.fg, textAlign: dir().ta }}>{t(`rank.cat.${c.id}`)}</Text>
-            {!c.free && premiumEnabled() && !isPremium() ? (
-              <View style={{ flexDirection: dir().row, alignItems: "center", gap: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: "#D9A21B22" }}>
-                <Glyph paths='<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>' size={12} color="#B8860F" width={2.4} />
-                <Text style={{ fontSize: 11.5, fontWeight: "800", color: "#B8860F" }}>{t("premium.locked")}</Text>
-              </View>
-            ) : <Glyph name="chev" size={17} color={C.faint} />}
+            {!c.free && premiumEnabled() && !isPremium() ? <LockTag /> : <Glyph name="chev" size={17} color={C.faint} />}
           </Pressable>
         ))}
       </View>

@@ -1,5 +1,6 @@
 // Réglages : un menu en tuiles colorées (comme iOS), puis une page par rubrique avec son illustration.
 // Même organisation que la version web.
+import { LockTag } from "../components/PremiumLock";
 import { rateApp } from "../review";
 import { useNavBar } from "../components/NavBar";
 import { Qr, PromoCard, shareCardImage } from "../components/ShareCard";
@@ -188,7 +189,7 @@ function FamilyBlock() {
     <Block gap={12}>
       <Row gap={8} style={{ justifyContent: "space-between" }}>
         <Text style={{ flex: 1, fontSize: 17, fontWeight: "800", color: C.fg, textAlign: dir().ta }}>{t("family.title")}</Text>
-        {locked ? <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: "#E0457B" }}><Text style={{ color: "#fff", fontWeight: "800", fontSize: 11.5 }}>{t("premium.locked")}</Text></View> : null}
+        {locked ? <LockTag /> : null}
       </Row>
       <Muted style={{ fontSize: 14, lineHeight: 20 }}>{t("family.intro")}</Muted>
       {st.members.map((m) => {
@@ -397,6 +398,7 @@ function OfflinePage() {
   };
   return (
     <Block>
+      {premiumEnabled() && !isPremium() ? <View style={{ alignSelf: dir().rtl ? "flex-end" : "flex-start" }}><LockTag /></View> : null}
       <Lead>{t("settings.offline_p")}</Lead>
       <Pressable onPress={pack} disabled={packing !== null} accessibilityRole="button"
         style={({ pressed }) => ({ paddingVertical: 15, borderRadius: R.md, backgroundColor: pressed ? C.brandDark : C.brand, alignItems: "center", opacity: packing !== null ? 0.6 : 1 })}>
@@ -614,6 +616,7 @@ function NotifPage() {
         <Muted>{t("recipe.set_p")}</Muted>
         <Row gap={12} style={{ paddingVertical: 6 }}>
           <Txt style={{ flex: 1, fontWeight: "700" }}>{t("recipe.switch")}</Txt>
+          {premiumEnabled() && !isPremium() && !st.recipeAlerts ? <LockTag /> : null}
           <Switch on={!!st.recipeAlerts} onPress={() => { if (!st.recipeAlerts && !canUse("recipe")) return; setSettings({ recipeAlerts: !st.recipeAlerts }); }} label={t("recipe.switch")} />
         </Row>
         <Pressable onPress={async () => { haptic.tap(); setRec(await checkRecipes({ force: true, max: 30 })); }} accessibilityRole="button"

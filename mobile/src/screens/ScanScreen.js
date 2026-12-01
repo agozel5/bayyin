@@ -1,5 +1,6 @@
 // Accueil : bandeau vert (bonjour et bilan de la semaine, ou présentation), scan en un geste,
 // derniers produits, réglage suivi, astuce du jour et ce que l'app vérifie.
+import { useLocked, LockDot } from "../components/PremiumLock";
 import Ramadan from "../components/Ramadan";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { View, TextInput, Pressable, ScrollView, Animated, Easing } from "react-native";
@@ -90,7 +91,9 @@ function HeroButton({ icon, text, onPress, on }) {
   );
 }
 
+const PREMIUM_TOOLS = ["aisle", "basket", "compare"]; // tuiles de l'accueil réservées à Premium
 export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
+  const locked = useLocked(); // cadenas sur les fonctions Premium
   const [code, setCode] = useState("");
   // Tirage vers le bas : le bandeau vert s'agrandit légèrement (effet élastique)
   const sy = useContext(ScrollY);
@@ -263,8 +266,8 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
           ["places", "#2F6FC0", '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', t("home.tool_places"), onPlaces],
           ["basket", "#E0457B", '<path d="M5 8h14l-1.5 11a1 1 0 0 1-1 .9H7.5a1 1 0 0 1-1-.9z"/><path d="M9 8l3-4 3 4"/>', t("basket.mode"), basketCount ? onOpenBasket : onBasketMode],
           ["compare", "#4C64D6", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', t("cmp.title"), onCompare],
-        ].map(([id, color, paths, label, go]) => (
-          <Pressable key={id} onPress={() => { haptic.tap(); go && go(); }} accessibilityRole="button" accessibilityLabel={id === "basket" && basketCount ? `${label}, ${basketCount}` : label}
+        ].map(([id, color, paths, label, go]) => { const lk = locked && PREMIUM_TOOLS.includes(id) && !(id === "basket" && basketCount); return (
+          <Pressable key={id} onPress={() => { haptic.tap(); go && go(); }} accessibilityRole="button" accessibilityLabel={(id === "basket" && basketCount ? `${label}, ${basketCount}` : label) + (lk ? `, ${t("premium.locked")}` : "")}
             style={({ pressed }) => [{ flex: 1, alignItems: "center", gap: 8, paddingVertical: 14, paddingHorizontal: 2, borderRadius: R.lg, backgroundColor: C.surface, transform: [{ scale: pressed ? 0.95 : 1 }] }, lift()]}>
             <View>
               <Tile color={color} paths={paths} size={42} />
@@ -273,10 +276,11 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
                   <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "900" }}>{basketCount}</Text>
                 </View>
               ) : null}
+              {lk ? <View style={{ position: "absolute", top: -6, [dir().rtl ? "left" : "right"]: -8 }}><LockDot size={20} border={C.surface} /></View> : null}
             </View>
             <Text numberOfLines={2} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontSize: 12, lineHeight: 15, fontWeight: "800", color: C.fg, textAlign: "center" }}>{label}</Text>
           </Pressable>
-        ))}
+        ); })}
       </View>
 
       {/* Classements : les meilleurs produits halal de chaque rayon */}
@@ -342,8 +346,8 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
 
       <ChoiceSheet visible={photoMenu} onClose={() => setPhotoMenu(false)} title={t("photo.choose_t")} items={[
         { id: "ing", color: TOOL_COLORS.ingredients, paths: TOOL_ICONS.ingredients, title: t("photo.ing_t"), sub: t("photo.ing_p"), onPress: () => onOcr(null) },
-        { id: "travel", color: TOOL_COLORS.travel, paths: TOOL_ICONS.travel, title: t("travel.title"), sub: t("photo.travel_p"), onPress: onTravel },
-        { id: "menu", color: TOOL_COLORS.menu, paths: TOOL_ICONS.menu, title: t("menu.title"), sub: t("photo.menu_p"), onPress: onMenu },
+        { id: "travel", color: TOOL_COLORS.travel, paths: TOOL_ICONS.travel, title: t("travel.title"), sub: t("photo.travel_p"), onPress: onTravel, locked },
+        { id: "menu", color: TOOL_COLORS.menu, paths: TOOL_ICONS.menu, title: t("menu.title"), sub: t("photo.menu_p"), onPress: onMenu, locked },
       ]} />
 
       <Row gap={8} style={{ justifyContent: "center" }}>

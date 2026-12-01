@@ -1,4 +1,5 @@
 // Fiche produit : verdict halal, note santé, additifs, alternatives… (même contenu que la version web)
+import { useLocked, LockDot } from "./PremiumLock";
 import { Img, prefetchImages } from "./Img";
 import { Burst } from "./Fx";
 import React, { useEffect, useRef, useState } from "react";
@@ -624,6 +625,7 @@ function FavStar({ fav }) {
 }
 
 export default function ProductSheet({ code, product, fromScan, revealed, onClose, onOpen, onScanAgain, onOcr, onGotoSettings, onGotoProfile, onCompare, toast }) {
+  const lockedCmp = useLocked(); // cadenas sur « Comparer » sans Premium
   const insets = useSafeAreaInsets();
   const todayN = (() => { const d0 = new Date().setHours(0, 0, 0, 0); return getHistory().filter((e) => e.at >= d0).length; })(); // compteur du jour, après un scan
   const [state, setState] = useState(() =>
@@ -747,6 +749,7 @@ export default function ProductSheet({ code, product, fromScan, revealed, onClos
         ) : p && onCompare && kindOf(p) !== "medicine" ? (
           <Pressable onPress={() => { haptic.tap(); onCompare(p.code, p); }} style={press} accessibilityRole="button" accessibilityLabel={t("cmp.title")} hitSlop={6}>
             <Glyph paths='<path d="M4 8h13l-3-3M20 16H7l3 3"/>' size={22} color={C.fg} width={2.1} />
+            {lockedCmp ? <View pointerEvents="none" style={{ position: "absolute", top: 1, right: 0 }}><LockDot size={14} border={C.bg} /></View> : null}
           </Pressable>
         ) : null}
         {p && isBarcode(p.code) ? (
