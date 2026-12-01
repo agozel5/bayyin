@@ -1,6 +1,7 @@
 // Bayyin — application native (iOS et Android).
 // Cinq onglets en bas, et une pile d'écrans par-dessus : caméra, fiche produit, lecture d'étiquette.
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { pingActive } from "./ping";
 import { View, Image, Pressable, BackHandler, Animated, Easing, Dimensions, StyleSheet, Platform, Appearance, AppState } from "react-native";
 import { Text, setTextSize, textScale } from "./components/Text";
 import { StatusBar } from "expo-status-bar";
@@ -311,7 +312,8 @@ function Main() {
     const off = onNotificationOpen((code) => openRef.current && openRef.current({ type: "product", code }));
     const offLinks = listenLinks((l) => openRef.current && openRef.current(l));
     setQuickActions();
-    const sub = AppState.addEventListener("change", (st) => { if (st === "active") refreshRecalls(); });
+    pingActive();
+    const sub = AppState.addEventListener("change", (st) => { if (st === "active") { refreshRecalls(); pingActive(); } });
     return () => { off(); offLinks(); sub.remove(); };
   }, []);
 
