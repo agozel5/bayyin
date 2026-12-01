@@ -11,7 +11,8 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "ota": "node scripts/with-ca.js npx --yes eas-cli@latest update --channel production --auto",
-    "build:ios": "node scripts/with-ca.js npx --yes eas-cli@latest build -p ios --profile production --auto-submit"
+    "build:ios": "node scripts/with-ca.js npx --yes eas-cli@latest build -p ios --profile production --auto-submit",
+    "build:android": "node scripts/with-ca.js npx --yes eas-cli@latest build -p android --profile production"
   },
   "dependencies": {
     "expo": "~57.0.23",
