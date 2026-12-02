@@ -3,7 +3,7 @@
 import { LockTag } from "../components/PremiumLock";
 import EmptyState from "../components/Empty";
 import { Img, prefetchImages } from "../components/Img";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import SubStack from "../components/SubStack";
 import { View, ScrollView, Pressable } from "react-native";
 import { Text } from "../components/Text";
@@ -78,12 +78,16 @@ function Ranking({ cat, onBack, onOpen }) {
     return () => { live = false; };
   }, [cat.id]);
   const st = getSettings();
-  const list = raws ? rankList(raws, {
-    present: (raw) => present(raw, st),
+  // Analyse (halal + santé) de chaque produit du rayon : faite une seule fois par jeu de données et par
+  // réglage, pas à chaque rendu. Refaite à chaque toucher, elle occupait le téléphone plusieurs secondes
+  // sur un Android modeste : « Certifiés », le retour et les onglets ne répondaient plus.
+  const presented = useMemo(() => (raws ? raws.map((raw) => present(raw, st)) : null), [raws, st]);
+  const list = useMemo(() => (presented ? rankList(presented, {
+    present: (p) => p,
     scoreOf: (p) => p.health && p.health.score,
     alertOf: (p) => profileOf(p).alert,
     certifiedOnly: certOnly,
-  }).slice(0, 50) : [];
+  }).slice(0, 50) : []), [presented, certOnly]);
   return (
     <View style={{ gap: 14 }}>
       <Header title={t(`rank.cat.${cat.id}`)} onBack={onBack} />

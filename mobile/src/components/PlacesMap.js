@@ -1,6 +1,6 @@
 // Carte OpenStreetMap (Leaflet) dans une WebView : aucune clé de service nécessaire.
 import React, { useMemo, useRef, useEffect } from "react";
-import { View } from "react-native";
+import { View, Platform } from "react-native";
 import SafeWebView, { safeJson, PAGE_BASE } from "./SafeWebView";
 import { C, R, isDark } from "../theme";
 
@@ -53,8 +53,11 @@ export default function PlacesMap({ center, places, selected, onSelect, height =
     if (selected && ref.current && ref.current.injectJavaScript) ref.current.injectJavaScript(`window.focusPlace&&window.focusPlace(${safeJson(String(selected))});true;`);
   }, [selected]);
   return (
-    <View style={{ height, borderRadius: R.lg, overflow: "hidden", backgroundColor: C.tint }}>
-      <SafeWebView ref={ref} source={{ html: doc, baseUrl: PAGE_BASE }} style={{ flex: 1 }}
+    // Android : une WebView découpée par des coins arrondis (overflow: hidden) peut faire planter l'app ou
+    // laisser un écran tout blanc ; on garde l'arrondi sur iPhone seulement, et la WebView sur son propre
+    // calque (opacité 0,99, contournement connu de react-native-webview).
+    <View style={Platform.OS === "android" ? { height, backgroundColor: C.tint } : { height, borderRadius: R.lg, overflow: "hidden", backgroundColor: C.tint }}>
+      <SafeWebView ref={ref} source={{ html: doc, baseUrl: PAGE_BASE }} style={Platform.OS === "android" ? { flex: 1, opacity: 0.99 } : { flex: 1 }}
         onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m && typeof m.id === "string" && places.some((p) => p.id === m.id)) onSelect && onSelect(m.id); } catch { /* message inconnu */ } }} />
     </View>
   );
