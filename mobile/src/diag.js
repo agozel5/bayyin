@@ -4,6 +4,11 @@
 // copie le journal lui-même s'il veut l'envoyer. Aucun contenu personnel (ni produit, ni position).
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
+import Constants from "expo-constants";
+
+// Activé seulement si app.json › extra.diag vaut true (à remettre le temps d'un diagnostic, puis envoyer
+// une mise à jour) : sinon rien n'est enregistré et le journal n'est pas accessible.
+export const DIAG_ON = !!(Constants.expoConfig && Constants.expoConfig.extra && Constants.expoConfig.extra.diag);
 
 const KEY = "bayyin:diag";
 const MAX = 400;
@@ -18,6 +23,7 @@ function stamp() {
 }
 
 export function dlog(kind, msg) {
+  if (!DIAG_ON) return;
   try {
     lines.push(`${stamp()} ${kind} ${String(msg).slice(0, 400)}`);
     if (lines.length > MAX) lines = lines.slice(-MAX);
@@ -36,6 +42,7 @@ export function diagClear() {
 
 let lastTouch = 0;
 export function diagTouch(e) {
+  if (!DIAG_ON) return false;
   const now = Date.now();
   if (now - lastTouch < 120) return false;
   lastTouch = now;
@@ -48,6 +55,7 @@ let installed = false;
 export function installDiag() {
   if (installed) return;
   installed = true;
+  if (!DIAG_ON) { AsyncStorage.removeItem(KEY).catch(() => {}); return; } // ancien journal effacé
   // journal de la session précédente (utile si l'app a été fermée de force pendant un blocage)
   AsyncStorage.getItem(KEY).then((raw) => {
     try {

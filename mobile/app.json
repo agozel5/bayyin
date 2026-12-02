@@ -229,6 +229,7 @@
       "contactEmail": "bayyin-pro@hotmail.com",
       "site": "",
       "pingUrl": "",
+      "diag": false,
       "legal": {
         "name": "",
         "siret": "",

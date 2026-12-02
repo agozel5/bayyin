@@ -10,7 +10,7 @@ import { Text } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
-import { diagText, diagClear } from "../diag";
+import { diagText, diagClear, DIAG_ON } from "../diag";
 
 function updateStamp() {
   try {
@@ -1068,7 +1068,7 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
         {CONTACT_EMAIL ? <MenuRow id="report" external title={t("link.report.t")} value={t("link.report.d")} onPress={() => open(mailto("Bayyin"))} /> : null}
       </Group>
       {/* 5 touchers sur cette ligne : journal technique (diagnostic d'un blocage, à copier et envoyer) */}
-      <Pressable onPress={() => { diagTaps.current += 1; if (diagTaps.current >= 5) { diagTaps.current = 0; setDiag((d) => (d == null ? diagText() : null)); } }} accessible={false}>
+      <Pressable disabled={!DIAG_ON} onPress={() => { diagTaps.current += 1; if (diagTaps.current >= 5) { diagTaps.current = 0; setDiag((d) => (d == null ? diagText() : null)); } }} accessible={false}>
         <Muted style={{ fontSize: 12, lineHeight: 18, textAlign: "center" }}>{t("fine.data")} Open Food Facts ({t("fine.license")}) · Bayyin {version}</Muted>
       </Pressable>
       {diag != null ? (
