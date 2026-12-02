@@ -1,5 +1,7 @@
 // Carte OpenStreetMap (Leaflet) dans une WebView : aucune clé de service nécessaire.
-import React, { useMemo, useRef, useEffect } from "react";
+import React, { useMemo, useRef, useEffect, useState } from "react";
+import { Text } from "./Text";
+import { t } from "../i18n";
 import { View, Platform } from "react-native";
 import SafeWebView, { safeJson, PAGE_BASE } from "./SafeWebView";
 import { C, R, isDark } from "../theme";
@@ -47,6 +49,10 @@ window.focusPlace=(id)=>{const p=P.find(x=>x.id===id);if(!p)return;if(cur&&marks
 
 export default function PlacesMap({ center, places, selected, onSelect, height = 260 }) {
   const ref = useRef(null);
+  // Moteur de la page arrêté par le système (mémoire, pilote graphique) : sans réponse, Android ferme
+  // toute l'app (écran blanc). On recrée la carte une fois, puis on laisse la liste seule.
+  const [gone, setGone] = useState(0);
+  const onGone = () => setGone((n) => n + 1);
   const doc = useMemo(() => html(center, places.slice(0, 120).map((p) => ({ id: p.id, lat: p.lat, lon: p.lon, n: p.name || "", c: PIN()[p.halal] || PIN().yes, i: ICON[p.cat] || ICON.other })), isDark()),
     [center.lat, center.lon, places.map((p) => p.id).join(","), isDark()]);
   useEffect(() => {
@@ -57,8 +63,15 @@ export default function PlacesMap({ center, places, selected, onSelect, height =
     // laisser un écran tout blanc ; on garde l'arrondi sur iPhone seulement, et la WebView sur son propre
     // calque (opacité 0,99, contournement connu de react-native-webview).
     <View style={Platform.OS === "android" ? { height, backgroundColor: C.tint } : { height, borderRadius: R.lg, overflow: "hidden", backgroundColor: C.tint }}>
-      <SafeWebView ref={ref} source={{ html: doc, baseUrl: PAGE_BASE }} style={Platform.OS === "android" ? { flex: 1, opacity: 0.99 } : { flex: 1 }}
+      {gone > 1 ? (
+        <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 20 }}>
+          <Text style={{ color: C.muted, fontWeight: "700", textAlign: "center" }}>{t("msg.load_error.t")}</Text>
+        </View>
+      ) : (
+      <SafeWebView key={gone} ref={ref} source={{ html: doc, baseUrl: PAGE_BASE }}
+        onRenderProcessGone={onGone} onContentProcessDidTerminate={onGone} style={Platform.OS === "android" ? { flex: 1, opacity: 0.99 } : { flex: 1 }}
         onMessage={(e) => { try { const m = JSON.parse(e.nativeEvent.data); if (m && typeof m.id === "string" && places.some((p) => p.id === m.id)) onSelect && onSelect(m.id); } catch { /* message inconnu */ } }} />
+      )}
     </View>
   );
 }

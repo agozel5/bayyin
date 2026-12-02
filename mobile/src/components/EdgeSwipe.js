@@ -1,7 +1,7 @@
 // Retour par glissement depuis le bord de l'écran (comme sur iPhone) : l'écran suit le doigt,
 // puis se ferme si on l'a tiré assez loin ou assez vite.
 import { createContext, useContext, useEffect as useEffect2, useRef } from "react";
-import { Animated, PanResponder, Dimensions, BackHandler, Easing } from "react-native";
+import { Animated, PanResponder, Dimensions, BackHandler, Easing, Platform } from "react-native";
 import { dir } from "../theme";
 import { haptic } from "../motion";
 
@@ -9,6 +9,10 @@ import { haptic } from "../motion";
 // suspendu. Sans lui, balayer vers la photo précédente depuis le bord fermait la fiche entière.
 export const swipeLock = { n: 0 };
 const EDGE = 22; // largeur du bord qui déclenche le retour (les listes horizontales commencent après)
+// Android : le glissement depuis le bord appartient au système (geste « retour », reçu par le bouton retour
+// de l'app). Un second geste maison sur le même bord se faisait voler le doigt par le système et pouvait
+// rester « accroché » : plus aucun bouton de l'app ne répondait. Sur Android, seul le geste du système reste.
+const OWN_GESTURE = Platform.OS !== "android";
 /**
  * opts.dx / opts.active : valeurs partagées (l'écran du dessous les lit pour glisser avec, comme sur iPhone).
  * onBack() : renvoie true si l'écran reste (retour « intérieur ») ; sinon l'écran est retiré tout de suite
@@ -28,7 +32,7 @@ export function useEdgeSwipe(onBack, enabled = true, opts = {}) {
   const reset = () => { vals.current.dx.setValue(0); vals.current.active.setValue(0); };
   const pan = useRef(PanResponder.create({
     onMoveShouldSetPanResponderCapture: (e, g) => {
-      if (swipeLock.n > 0) return false;
+      if (!OWN_GESTURE || swipeLock.n > 0) return false;
       if (!(typeof on.current === "function" ? on.current() : on.current)) return false;
       const W = Dimensions.get("window").width;
       const rtl = dir().rtl;
@@ -39,6 +43,7 @@ export function useEdgeSwipe(onBack, enabled = true, opts = {}) {
     },
     onPanResponderGrant: () => { vals.current.dx.setValue(0); vals.current.active.setValue(1); },
     onPanResponderMove: (e, g) => vals.current.dx.setValue(dir().rtl ? Math.min(0, g.dx) : Math.max(0, g.dx)),
+    // le geste garde le doigt jusqu'au bout (sinon la liste qui défile le reprend en cours de route)
     onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (e, g) => {
       const W = Dimensions.get("window").width;
@@ -96,6 +101,7 @@ export function useInnerBack(handler) {
 export function BackSwipe({ enabled, onBack, children }) {
   // bord plus large que pour les écrans empilés : rien d'autre ne glisse au bord de ces pages
   const swipe = useEdgeSwipe(() => { onBack(); return true; }, enabled, { edge: 44 });
+  useInnerBack(enabled ? onBack : null); // bouton / geste retour d'Android : même retour
   return (
     <Animated.View {...swipe.panHandlers} style={{ flex: 1, transform: [{ translateX: swipe.dx }] }}>
       {children}

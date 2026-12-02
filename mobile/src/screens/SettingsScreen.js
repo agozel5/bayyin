@@ -28,7 +28,7 @@ import { S } from "../view";
 import { haptic, ms } from "../motion";
 import { CONTACT_EMAIL, mailto, WEB, APP_URL } from "../config";
 import { Logo } from "../components/Icon";
-import { useEdgeSwipe } from "../components/EdgeSwipe";
+import { useEdgeSwipe, useInnerBack } from "../components/EdgeSwipe";
 import { Collapse, Chevron } from "../components/Reveal";
 import { getBasket } from "../basket";
 import { PAGE_ART } from "../../../public/lib/page-art.js";
@@ -940,11 +940,8 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
   useEffect(() => {
     if (focus && focus.n > handledFocus) { handledFocus = focus.n; setPage(focus.target === "profile" ? "profile" : "religion"); }
   }, [focus && focus.n]);
-  useEffect(() => {
-    if (!page) return;
-    const sub = BackHandler.addEventListener("hardwareBackPress", () => { closePage(); return true; });
-    return () => sub.remove();
-  }, [page]);
+  // bouton / geste retour d'Android : ferme la page (appelé par le retour central de l'app)
+  useInnerBack(page ? () => closePage() : null);
   if (typeof window !== "undefined" && window.__bayyin) window.__bayyin.settingsPage = setPage; // captures automatiques (web)
   // Page qui arrive en glissant depuis le bord ; retour par glissement du doigt depuis le bord
   // La page s'ouvre par-dessus le menu (qui reste dessous) ; le glissement depuis le bord la fait suivre

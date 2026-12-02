@@ -342,6 +342,7 @@ function Main() {
   };
   // Retour intérieur de chaque écran de la pile (clé → { current: fonction | null })
   const innerRefs = useRef({});
+  const tabInner = useRef(null); // retour intérieur de l'onglet affiché
   const innerOf = (key) => innerRefs.current[key] || (innerRefs.current[key] = { current: null });
   const removeTop = (key) => {
     delete innerRefs.current[key];
@@ -372,6 +373,11 @@ function Main() {
         const innerBack = top && innerRefs.current[top.key] && innerRefs.current[top.key].current;
         if (innerBack && leaving !== top.key) innerBack();
         else pop();
+        return true;
+      }
+      // onglet avec une page intérieure ouverte (page des Réglages, liste de l'historique, résultats d'un rayon)
+      if (tabInner.current) {
+        tabInner.current();
         return true;
       }
       if (tab !== "scan") {
@@ -579,7 +585,7 @@ function Main() {
         // et ouvrait la caméra ou la saisie du code.
         pointerEvents={stack.length ? "none" : "auto"}>
         <FadeIn key={tab} distance={0} style={{ flex: 1 }}>
-          <Guard key={tab}>{page}</Guard>
+          <InnerBackContext.Provider value={tabInner}><Guard key={tab}>{page}</Guard></InnerBackContext.Provider>
         </FadeIn>
         <TabBar tab={tab} onTab={(id) => { if (id === "scan" && tab === "scan") openCamera(); else changeTab(id); }} />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }, underShade(swipeShared.dx, tabActive)]} />
