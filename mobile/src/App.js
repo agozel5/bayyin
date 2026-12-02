@@ -325,8 +325,15 @@ function Main() {
 
   const top = stack[stack.length - 1];
   const push = (screen, { replace = false } = {}) => {
+    // Un écran en train de sortir quitte la pile tout de suite : sinon, il y restait invisible sous le
+    // nouvel écran, puis réapparaissait « en dessus » hors de l'écran et bloquait tous les touchers.
+    const out = leaving;
     setLeaving(null);
-    setStack((s) => [...(replace ? s.slice(0, -1) : s), { ...screen, key: ++nonce.current }]);
+    setStack((s) => {
+      const kept = out ? s.filter((it) => it.key !== out) : s;
+      const topOut = out && s.length && s[s.length - 1].key === out; // l'écran remplacé est déjà parti
+      return [...(replace && !topOut ? kept.slice(0, -1) : kept), { ...screen, key: ++nonce.current }];
+    });
   };
   // Fermeture animée : l'écran glisse, puis il est retiré de la pile.
   const pop = () => {
@@ -338,8 +345,8 @@ function Main() {
   const innerOf = (key) => innerRefs.current[key] || (innerRefs.current[key] = { current: null });
   const removeTop = (key) => {
     delete innerRefs.current[key];
-    setStack((s) => (s.length && s[s.length - 1].key === key ? s.slice(0, -1) : s));
-    setLeaving(null);
+    setStack((s) => s.filter((it) => it.key !== key)); // retiré où qu'il soit dans la pile
+    setLeaving((l) => (l === key ? null : l));
   };
   const removeSwiped = (key) => { swipedAway.current = true; removeTop(key); };
   // Après chaque changement de la pile, avant l'affichage : position du glissement remise à zéro
