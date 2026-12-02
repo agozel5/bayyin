@@ -2,8 +2,10 @@
 import React, { useMemo, useRef, useEffect, useState } from "react";
 import { Text } from "./Text";
 import { t } from "../i18n";
-import { View, Platform, Image, Pressable, PanResponder, StyleSheet } from "react-native";
+import { View, Platform, Pressable, PanResponder, StyleSheet, Animated, Easing } from "react-native";
+import { Image as TileImage } from "expo-image";
 import { Glyph } from "./Art";
+import { ms, haptic } from "../motion";
 import SafeWebView, { safeJson, PAGE_BASE } from "./SafeWebView";
 import { C, R, isDark } from "../theme";
 
@@ -52,7 +54,9 @@ window.focusPlace=(id)=>{const p=P.find(x=>x.id===id);if(!p)return;if(cur&&marks
 // Sur Android, la carte Leaflet dans une WebView laissait toute la page blanche sur certains téléphones.
 // Ici, la même carte OpenStreetMap est composée de tuiles d'image et d'épingles natives : aucun moteur web.
 const TILE = 256;
-const UA = { "User-Agent": "Bayyin/1.0 (+https://agozel5.github.io/bayyin/)" }; // exigé par OpenStreetMap
+// En-têtes exigés par OpenStreetMap : une app doit se nommer (sans eux, les serveurs renvoient « Access blocked »).
+// expo-image les envoie vraiment sur Android (le composant Image de React Native ne les transmettait pas).
+const OSM_HEADERS = { "User-Agent": "Bayyin/1.0 (+https://agozel5.github.io/bayyin/; contact via site)", Referer: "https://agozel5.github.io/bayyin/" };
 const worldX = (lon, z) => ((lon + 180) / 360) * TILE * 2 ** z;
 const worldY = (lat, z) => {
   const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);
@@ -76,15 +80,36 @@ function NativeMap({ center, places, selected, onSelect, height }) {
     const xs = pts.map((p) => worldX(p.lon, z)), ys = pts.map((p) => worldY(p.lat, z));
     setView({ z, cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2 });
   }, [w, pts]);
-  useEffect(() => { // commerce choisi dans la liste : la carte se centre dessus
+  const viewRef = useRef(view); viewRef.current = view;
+  const tween = useRef(0);
+  // Déplacement en douceur vers un point (comme la carte de l'iPhone) : zoom ajusté, puis glissement du centre
+  const flyTo = (lat, lon, minZ) => {
+    const v0 = viewRef.current;
+    if (!v0) return;
+    const z = Math.max(v0.z, minZ);
+    const k = 2 ** (z - v0.z);
+    const from = { cx: v0.cx * k, cy: v0.cy * k }, to = { cx: worldX(lon, z), cy: worldY(lat, z) };
+    const id = ++tween.current, t0 = Date.now(), dur = ms(420);
+    const step = () => {
+      if (id !== tween.current) return; // un autre déplacement (ou le doigt) a pris la main
+      const p = dur ? Math.min(1, (Date.now() - t0) / dur) : 1, e = 1 - (1 - p) ** 3;
+      setView({ z, cx: from.cx + (to.cx - from.cx) * e, cy: from.cy + (to.cy - from.cy) * e });
+      if (p < 1) requestAnimationFrame(step);
+    };
+    step();
+  };
+  const pop = useRef(new Animated.Value(1)).current; // l'épingle choisie grossit avec un petit rebond
+  useEffect(() => { // commerce choisi dans la liste ou sur la carte : la carte s'y rend
     const p = places.find((x) => x.id === selected);
-    if (p) setView((v) => { const z = Math.max(v ? v.z : 15, 15); return { z, cx: worldX(p.lon, z), cy: worldY(p.lat, z) }; });
+    if (!p) return;
+    flyTo(p.lat, p.lon, 15);
+    pop.setValue(0.6);
+    Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }).start();
   }, [selected]);
   const drag = useRef(null);
-  const viewRef = useRef(view); viewRef.current = view;
   const pan = useRef(PanResponder.create({
     onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
-    onPanResponderGrant: () => { drag.current = viewRef.current; },
+    onPanResponderGrant: () => { tween.current++; drag.current = viewRef.current; },
     onPanResponderMove: (_, g) => { const v = drag.current; if (v) setView({ ...v, cx: v.cx - g.dx, cy: v.cy - g.dy }); },
     onPanResponderTerminationRequest: () => false,
   })).current;
@@ -96,8 +121,9 @@ function NativeMap({ center, places, selected, onSelect, height }) {
       if (ty < 0 || ty >= n) continue;
       for (let tx = Math.floor(left / TILE); tx <= Math.floor((left + w) / TILE); tx++) {
         const x = ((tx % n) + n) % n;
-        tiles.push(<Image key={`${view.z}/${tx}/${ty}`} source={{ uri: `https://tile.openstreetmap.org/${view.z}/${x}/${ty}.png`, headers: UA }}
-          style={{ position: "absolute", left: tx * TILE - left, top: ty * TILE - top, width: TILE, height: TILE }} fadeDuration={0} />);
+        tiles.push(<TileImage key={`${view.z}/${tx}/${ty}`} source={{ uri: `https://tile.openstreetmap.org/${view.z}/${x}/${ty}.png`, headers: OSM_HEADERS }}
+          cachePolicy="disk" transition={120} recyclingKey={`${view.z}/${x}/${ty}`}
+          style={{ position: "absolute", left: tx * TILE - left, top: ty * TILE - top, width: TILE, height: TILE }} />);
       }
     }
   }
@@ -112,11 +138,13 @@ function NativeMap({ center, places, selected, onSelect, height }) {
         const q = at(p), sel = p.id === selected, sz = sel ? 40 : 34;
         if (q.x < -40 || q.y < -40 || q.x > w + 40 || q.y > height + 40) return null;
         return (
-          <Pressable key={p.id} onPress={() => onSelect && onSelect(p.id)} hitSlop={6} accessibilityRole="button" accessibilityLabel={p.name || ""}
-            style={{ position: "absolute", left: q.x - sz / 2, top: q.y - sz, width: sz, height: sz, borderRadius: sz / 2, borderBottomLeftRadius: 6, transform: [{ rotate: "-45deg" }],
-              backgroundColor: sel ? "#0B5139" : pin[p.halal] || pin.yes, borderWidth: 2.5, borderColor: "#fff", alignItems: "center", justifyContent: "center", zIndex: sel ? 2 : 1, elevation: sel ? 6 : 3 }}>
-            <View style={{ transform: [{ rotate: "45deg" }] }}><Glyph paths={ICON[p.cat] || ICON.other} size={sel ? 19 : 16} color="#fff" width={2.2} /></View>
-          </Pressable>
+          <Animated.View key={p.id} style={{ position: "absolute", left: q.x - sz / 2, top: q.y - sz, width: sz, height: sz, zIndex: sel ? 2 : 1, elevation: sel ? 6 : 3, transform: sel ? [{ translateY: sz / 2 }, { scale: pop }, { translateY: -sz / 2 }] : [] }}>
+            <Pressable onPress={() => { haptic.tap(); onSelect && onSelect(p.id); }} hitSlop={6} accessibilityRole="button" accessibilityLabel={p.name || ""}
+              style={({ pressed }) => ({ flex: 1, borderRadius: sz / 2, borderBottomLeftRadius: 6, transform: [{ rotate: "-45deg" }, { scale: pressed ? 0.88 : 1 }],
+                backgroundColor: sel ? "#0B5139" : pin[p.halal] || pin.yes, borderWidth: 2.5, borderColor: "#fff", alignItems: "center", justifyContent: "center" })}>
+              <View style={{ transform: [{ rotate: "45deg" }] }}><Glyph paths={ICON[p.cat] || ICON.other} size={sel ? 19 : 16} color="#fff" width={2.2} /></View>
+            </Pressable>
+          </Animated.View>
         );
       }) : null}
       <View style={{ position: "absolute", right: 10, bottom: 22, borderRadius: 10, overflow: "hidden", backgroundColor: C.surface, elevation: 3 }}>
