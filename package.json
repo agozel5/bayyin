@@ -10,6 +10,10 @@
   "scripts": {
     "start": "node src/server.js",
     "demo": "node src/server.js --offline",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "setup": "npm --prefix mobile run setup",
+    "ota": "npm --prefix mobile run ota",
+    "build:ios": "npm --prefix mobile run build:ios",
+    "build:android": "npm --prefix mobile run build:android"
   }
 }
