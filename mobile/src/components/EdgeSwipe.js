@@ -77,9 +77,15 @@ export function useInnerBack(handler) {
   const slot = useContext(InnerBackContext);
   useEffect2(() => {
     if (!handler) return undefined;
-    if (slot) slot.current = handler;
+    // Dans un écran empilé, c'est le bouton retour central de l'app qui appelle ce retour intérieur,
+    // et seulement si l'écran est au-dessus. (Un écouteur Android ici se réinscrivait à chaque rendu et
+    // passait devant : le retour fermait le rayon caché sous une fiche au lieu de la fiche.)
+    if (slot) {
+      slot.current = handler;
+      return () => { if (slot.current === handler) slot.current = null; };
+    }
     const sub = BackHandler.addEventListener("hardwareBackPress", () => { handler(); return true; });
-    return () => { if (slot && slot.current === handler) slot.current = null; sub.remove(); };
+    return () => sub.remove();
   }, [handler]);
 }
 

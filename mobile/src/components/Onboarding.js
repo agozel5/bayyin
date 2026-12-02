@@ -51,9 +51,10 @@ export default function Onboarding({ onDone }) {
     body = (
       <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 10 }}>
         {LANGS.map((l) => (
-          <Choice key={l} on={st.lang === l} onPress={() => setSettings({ lang: l })} style={{ flexBasis: "46%", flexGrow: 1, padding: 12 }}>
-            <View style={{ width: 42, height: 30, borderRadius: 8, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.18)" }}><Art xml={LANG_FLAG[l]} width={42} height={30} /></View>
-            <Text numberOfLines={2} style={{ flex: 1, fontWeight: "800", fontSize: 15, color: st.lang === l ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
+          <Choice key={l} on={st.lang === l} onPress={() => setSettings({ lang: l })} style={{ flexBasis: "46%", flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 9, paddingVertical: 12, paddingHorizontal: 10 }}>
+            <View style={{ width: 34, height: 24, borderRadius: 6, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.18)" }}><Art xml={LANG_FLAG[l]} width={34} height={24} /></View>
+            {/* une seule ligne : le nom rétrécit un peu s'il est long (Nederlands, Bahasa Indonesia) */}
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} maxFontSizeMultiplier={1.2} style={{ flex: 1, minWidth: 0, fontWeight: "800", fontSize: 15, color: st.lang === l ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
           </Choice>
         ))}
       </View>

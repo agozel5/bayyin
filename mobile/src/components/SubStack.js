@@ -43,7 +43,7 @@ export default function SubStack({ base, top, onBack, topKey }) {
   const shade = Animated.add(Animated.multiply(slide, 0.18), Animated.multiply(swipe.active, swipe.dx.interpolate({ inputRange: side > 0 ? [0, W] : [-W, 0], outputRange: side > 0 ? [0, -0.18] : [-0.18, 0], extrapolate: "clamp" })));
   return (
     <View style={{ flex: 1 }}>
-      <Animated.View style={[{ flex: 1 }, baseStyle]} pointerEvents={shown ? "none" : "auto"} importantForAccessibility={shown ? "no-hide-descendants" : "auto"}>
+      <Animated.View style={[{ flex: 1 }, baseStyle]} pointerEvents={top ? "none" : "auto"} importantForAccessibility={shown ? "no-hide-descendants" : "auto"}>
         {base}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: shade }]} />
       </Animated.View>

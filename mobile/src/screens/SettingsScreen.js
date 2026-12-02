@@ -134,10 +134,10 @@ function LangPage() {
           const on = st.lang === l;
           return (
             <Pressable key={l} onPress={() => { haptic.tap(); setSettings({ lang: l }); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
-              style={{ flexBasis: "46%", flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: dir().row, alignItems: "center", gap: 10, padding: 12, borderRadius: R.md, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
-              <View style={{ width: 42, height: 30, borderRadius: 8, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.18)" }}><Art xml={LANG_FLAG[l]} width={42} height={30} /></View>
-              {/* flex: 1 + minWidth: 0 : le nom reste dans sa case (retour à la ligne, puis réduction légère) */}
-              <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={1.2}
+              style={{ flexBasis: "46%", flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: dir().row, alignItems: "center", gap: 9, paddingVertical: 12, paddingHorizontal: 10, borderRadius: R.md, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
+              <View style={{ width: 34, height: 24, borderRadius: 6, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.18)" }}><Art xml={LANG_FLAG[l]} width={34} height={24} /></View>
+              {/* flex: 1 + minWidth: 0 : le nom reste dans sa case, sur une ligne (réduction légère s'il est long) */}
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} maxFontSizeMultiplier={1.2}
                 style={{ flex: 1, minWidth: 0, fontWeight: "800", fontSize: 15.5, lineHeight: 19, color: on ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
             </Pressable>
           );
@@ -342,7 +342,7 @@ function AppearancePage() {
                 {previewBg ? <View style={{ flex: 1, backgroundColor: previewBg, padding: 5, gap: 3 }}><View style={{ height: 6, borderRadius: 3, backgroundColor: m === "dark" ? "#26302B" : "#EEF1F4" }} /><View style={{ height: 8, borderRadius: 3, backgroundColor: "#1A9C68" }} /></View>
                   : <><View style={{ flex: 1, backgroundColor: "#fff", padding: 5 }}><View style={{ height: 8, borderRadius: 3, backgroundColor: "#1A9C68", marginTop: 9 }} /></View><View style={{ flex: 1, backgroundColor: "#141B17", padding: 5 }}><View style={{ height: 8, borderRadius: 3, backgroundColor: "#1A9C68", marginTop: 9 }} /></View></>}
               </View>
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontWeight: "800", fontSize: 14, color: on ? C.brandDark : C.fg }}>{t(`theme.${m}`)}</Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} style={{ fontWeight: "800", fontSize: 14, color: on ? C.brandDark : C.fg }}>{t(`theme.${m}`)}</Text>
               {m === "auto" ? <Text style={{ fontSize: 11, color: C.muted, textAlign: "center" }}>{t("theme.auto_d")}</Text> : null}
             </Pressable>
           );

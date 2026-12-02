@@ -198,9 +198,9 @@ function Toast({ text }) {
 // Un écran posé par-dessus les onglets, qui entre et sort en glissant.
 // fiche produit : glisse depuis le bord (sens de lecture) ; lecture d'étiquette : monte ; caméra : fondu.
 const SLIDE = ["sheet", "rankings", "basket", "shoplist", "premium", "places", "compare", "travel", "menu"];
-function Layer({ kind, instant, leaving, onGone, hidden, onBack, onSwipeGone, shared, under, children }) {
+function Layer({ kind, instant, leaving, onGone, hidden, onBack, onSwipeGone, shared, under, inner, children }) {
   const v = useRef(new Animated.Value(instant || !ms(1) ? 1 : 0)).current;
-  const inner = useRef(null); // retour intérieur de l'écran (voir useInnerBack)
+  // inner : retour intérieur de l'écran (voir useInnerBack), lu aussi par le bouton retour d'Android
   // Glissement depuis le bord : l'écran est déjà sorti quand le doigt lâche, on le retire sans autre animation
   const back = () => { if (inner.current) { inner.current(); return true; } if (onSwipeGone) { onSwipeGone(); return "manual"; } onBack(); return false; };
   const canSwipe = (SLIDE.includes(kind) || kind === "ocr") && !hidden;
@@ -333,7 +333,11 @@ function Main() {
     if (!top || leaving) return;
     setLeaving(top.key);
   };
+  // Retour intérieur de chaque écran de la pile (clé → { current: fonction | null })
+  const innerRefs = useRef({});
+  const innerOf = (key) => innerRefs.current[key] || (innerRefs.current[key] = { current: null });
   const removeTop = (key) => {
+    delete innerRefs.current[key];
     setStack((s) => (s.length && s[s.length - 1].key === key ? s.slice(0, -1) : s));
     setLeaving(null);
   };
@@ -357,7 +361,10 @@ function Main() {
         return true;
       }
       if (stack.length) {
-        pop();
+        // l'écran du dessus a une sous-page ouverte (rayon des classements…) : c'est elle qui se ferme
+        const innerBack = top && innerRefs.current[top.key] && innerRefs.current[top.key].current;
+        if (innerBack && leaving !== top.key) innerBack();
+        else pop();
         return true;
       }
       if (tab !== "scan") {
@@ -581,6 +588,7 @@ function Main() {
             hidden={!isTop}
             under={!isTop && SLIDE.includes(top.type)}
             shared={swipeShared}
+            inner={innerOf(item.key)}
             leaving={leaving === item.key}
             onGone={() => removeTop(item.key)}
             onBack={pop}
