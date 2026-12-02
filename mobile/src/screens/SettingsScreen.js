@@ -10,6 +10,7 @@ import { Text } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
+import { diagText, diagClear } from "../diag";
 
 function updateStamp() {
   try {
@@ -938,6 +939,8 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
   const nav = useNavBar(t("settings.title"));
   const promo = usePromoShare();
   const [page, setPage] = useState(null);
+  const [diag, setDiag] = useState(null); // journal technique affiché
+  const diagTaps = useRef(0);
   // Barre en verre dépoli de la sous-page : le titre passe en haut au défilement au lieu de glisser sous l'heure
   const pageNav = useNavBar(page ? t(`settings.menu.${page}`) : "");
   useEffect(() => { pageNav.y.setValue(0); }, [page]); // la sous-page repart du haut : la barre aussi
@@ -1061,7 +1064,25 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
         <MenuRow id="off" first={!CONTACT_EMAIL} external title={t("link.off.t")} value={t("link.off.d")} onPress={() => open("https://fr.openfoodfacts.org")} />
         {CONTACT_EMAIL ? <MenuRow id="report" external title={t("link.report.t")} value={t("link.report.d")} onPress={() => open(mailto("Bayyin"))} /> : null}
       </Group>
-      <Muted style={{ fontSize: 12, lineHeight: 18, textAlign: "center" }}>{t("fine.data")} Open Food Facts ({t("fine.license")}) · Bayyin {version}</Muted>
+      {/* 5 touchers sur cette ligne : journal technique (diagnostic d'un blocage, à copier et envoyer) */}
+      <Pressable onPress={() => { diagTaps.current += 1; if (diagTaps.current >= 5) { diagTaps.current = 0; setDiag((d) => (d == null ? diagText() : null)); } }} accessible={false}>
+        <Muted style={{ fontSize: 12, lineHeight: 18, textAlign: "center" }}>{t("fine.data")} Open Food Facts ({t("fine.license")}) · Bayyin {version}</Muted>
+      </Pressable>
+      {diag != null ? (
+        <View style={{ backgroundColor: C.surface, borderRadius: R.md, padding: 12, gap: 10, borderWidth: 1, borderColor: C.line }}>
+          <Text style={{ fontWeight: "800", color: C.fg }}>Journal technique</Text>
+          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
+            {[["Copier", () => { try { require("expo-clipboard").setStringAsync(diagText()); toast && toast("✓"); } catch { /* indisponible */ } }],
+              ["Actualiser", () => setDiag(diagText())],
+              ["Effacer", () => { diagClear(); setDiag(diagText()); }]].map(([l, f]) => (
+              <Pressable key={l} onPress={f} accessibilityRole="button" style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999, backgroundColor: C.brand }}>
+                <Text style={{ color: "#fff", fontWeight: "800" }}>{l}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text selectable style={{ fontSize: 10.5, lineHeight: 14, color: C.muted, fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace" }}>{diag.split("\n").slice(-120).join("\n")}</Text>
+        </View>
+      ) : null}
     </ScrollView>
     {nav.bar}
     {<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: Animated.add(Animated.multiply(slide, 0.18), Animated.multiply(swipe.active, swipe.dx.interpolate({ inputRange: side > 0 ? [0, Wd] : [-Wd, 0], outputRange: side > 0 ? [0, -0.18] : [-0.18, 0], extrapolate: "clamp" }))) }]} />}

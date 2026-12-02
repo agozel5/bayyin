@@ -2,6 +2,8 @@
 // Cinq onglets en bas, et une pile d'écrans par-dessus : caméra, fiche produit, lecture d'étiquette.
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { pingActive } from "./ping";
+import { installDiag, dlog, diagTouch } from "./diag";
+installDiag();
 import { View, Image, Pressable, BackHandler, Animated, Easing, Dimensions, StyleSheet, Platform, Appearance, AppState } from "react-native";
 import { Text, setTextSize, textScale } from "./components/Text";
 import { StatusBar } from "expo-status-bar";
@@ -328,6 +330,9 @@ function Main() {
   }, []);
 
   const top = stack[stack.length - 1];
+  useEffect(() => { // journal technique : écrans ouverts
+    dlog("écran", `onglet=${tab} pile=[${stack.map((it) => it.type).join(",")}]${leaving ? " sortie=" + (stack.find((it) => it.key === leaving) || {}).type : ""}`);
+  }, [stack, leaving, tab]);
   const push = (screen, { replace = false } = {}) => {
     // Un écran en train de sortir quitte la pile tout de suite : sinon, il y restait invisible sous le
     // nouvel écran, puis réapparaissait « en dessus » hors de l'écran et bloquait tous les touchers.
@@ -794,8 +799,11 @@ export default function App() {
   const ok = ready && getSettings();
   return (
     <SafeAreaProvider>
+      {/* le journal technique note chaque toucher reçu (sans jamais le prendre) */}
+      <View style={{ flex: 1 }} onStartShouldSetResponderCapture={diagTouch}>
       {ok ? <Main /> : <Splash />}
       {ok && splash ? <SplashFade key={String(freeze)} freeze={freeze} onDone={() => setSplash(false)} /> : null}
+      </View>
     </SafeAreaProvider>
   );
 }

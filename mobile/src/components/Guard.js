@@ -5,11 +5,13 @@ import { View, Pressable } from "react-native";
 import { Text } from "./Text";
 import { C, R } from "../theme";
 import { t } from "../i18n";
+import { dlog } from "../diag";
 
 export default class Guard extends React.Component {
   constructor(props) { super(props); this.state = { error: null }; }
   static getDerivedStateFromError(error) { return { error }; }
   componentDidCatch(error, info) {
+    dlog("plantage", String((error && (error.stack || error.message)) || error).slice(0, 300) + " | " + ((info && info.componentStack) || "").replace(/\s+/g, " ").slice(0, 250));
     try { if (typeof window !== "undefined") (window.__bayyinErrors = window.__bayyinErrors || []).push(String((error && error.stack) || error) + "\n" + ((info && info.componentStack) || "").slice(0, 600)); } catch { /* rien */ }
   }
   render() {
