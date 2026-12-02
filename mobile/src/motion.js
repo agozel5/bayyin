@@ -12,6 +12,13 @@ AccessibilityInfo.addEventListener?.("reduceMotionChanged", (v) => (reduceMotion
 export const ms = (n) => (reduceMotion ? 0 : n);
 export const isReduceMotion = () => reduceMotion;
 
+// Android (nouvelle architecture) : une vue déplacée par une animation du moteur natif reste, pour
+// React Native, à sa position de départ (souvent hors de l'écran). Les boutons qu'elle contient ne
+// réagissent alors plus (le toucher est jugé « en dehors » du bouton) et du contenu ajouté ensuite peut
+// ne pas s'afficher (page blanche). Une fois l'animation finie, ces vues reprennent donc une position
+// fixe écrite par React : `SETTLE` dit s'il faut le faire.
+export const SETTLE = Platform.OS === "android";
+
 const safe = (p) => p && p.catch && p.catch(() => {});
 export const haptic = {
   tap: () => safe(Haptics.selectionAsync()), // choix d'un onglet, d'un réglage

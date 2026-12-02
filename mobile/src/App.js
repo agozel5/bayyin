@@ -3,7 +3,9 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { pingActive } from "./ping";
 import { installDiag, dlog, diagTouch } from "./diag";
+import { installPressFix } from "./pressfix";
 installDiag();
+installPressFix();
 import { View, Image, Pressable, BackHandler, Animated, Easing, Dimensions, StyleSheet, Platform, Appearance, AppState } from "react-native";
 import { Text, setTextSize, textScale } from "./components/Text";
 import { StatusBar } from "expo-status-bar";
@@ -50,7 +52,7 @@ import { updateWidgets } from "./widget";
 import { loadChanges, onChanges, unseenChanges, checkRecipes, markSeen, injectChange } from "./recipewatch";
 import { normalizeScan } from "./core";
 import { FadeIn } from "./components/ui";
-import { haptic, ms, announce } from "./motion";
+import { haptic, ms, announce, SETTLE } from "./motion";
 
 // Même ordre que la version web : le scanner au centre, en relief
 const TABS = [
@@ -208,16 +210,19 @@ function Layer({ kind, instant, leaving, onGone, hidden, onBack, onSwipeGone, sh
   const canSwipe = (SLIDE.includes(kind) || kind === "ocr") && !hidden;
   // sous-page intérieure ouverte (rayon des classements…) : c'est elle qui gère le glissement
   const swipe = useEdgeSwipe(back, () => canSwipe && !inner.current, hidden ? {} : shared);
+  const [settled, setSettled] = useState(false); // entrée finie : position fixe (voir SETTLE)
   useEffect(() => {
-    Animated.timing(v, { toValue: 1, duration: ms(kind === "camera" ? 180 : SLIDE.includes(kind) ? 320 : 260), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: 1, duration: ms(kind === "camera" ? 180 : SLIDE.includes(kind) ? 320 : 260), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setSettled(true));
   }, []);
   useEffect(() => {
     if (!leaving) return;
+    setSettled(false);
     Animated.timing(v, { toValue: 0, duration: ms(SLIDE.includes(kind) ? 260 : 200), easing: SLIDE.includes(kind) ? Easing.out(Easing.cubic) : Easing.in(Easing.cubic), useNativeDriver: true }).start(() => onGone && onGone());
   }, [leaving]);
   const side = dir().rtl ? -1 : 1;
   const moving = SLIDE.includes(kind) || kind === "ocr";
-  const transform = under && shared
+  const fixed = SETTLE && settled && !leaving;
+  const transform = fixed ? [] : under && shared
     ? underStyle(shared.dx, shared.active).transform // écran du dessous : il glisse avec le doigt
     : SLIDE.includes(kind)
       // arrive depuis le bord, opaque, comme sur iPhone (plus de fondu qui laisse voir l'écran du dessous)
@@ -235,7 +240,7 @@ function Layer({ kind, instant, leaving, onGone, hidden, onBack, onSwipeGone, sh
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
       accessibilityElementsHidden={!!hidden}
       accessibilityViewIsModal={!hidden}
-      style={[StyleSheet.absoluteFill, { backgroundColor: kind === "camera" || kind === "aisle" ? "#000" : C.bg, opacity: under || SLIDE.includes(kind) ? 1 : v, transform },
+      style={[StyleSheet.absoluteFill, { backgroundColor: kind === "camera" || kind === "aisle" ? "#000" : C.bg, opacity: fixed || under || SLIDE.includes(kind) ? 1 : v, transform },
         !hidden && moving ? { shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: -side * 4, height: 0 } } : null]}
     >
       <InnerBackContext.Provider value={inner}><Guard onBack={onBack}>{children}</Guard></InnerBackContext.Provider>

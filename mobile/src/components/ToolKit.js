@@ -10,7 +10,7 @@ import { Tile, Glyph } from "./Art";
 import { Txt, Muted } from "./ui";
 import { C, R, dir, lift } from "../theme";
 import { t } from "../i18n";
-import { haptic, ms } from "../motion";
+import { haptic, ms, SETTLE } from "../motion";
 import { nativeText, ocrHtml } from "./OcrFlow";
 import { NavScroll } from "./NavBar";
 
@@ -260,12 +260,15 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
   const insets = useSafeAreaInsets();
   const y = useRef(new Animated.Value(1)).current;
   const [shown, setShown] = useState(visible);
+  const [settled, setSettled] = useState(false); // arrivée finie : position fixe (voir SETTLE)
   useEffect(() => {
     if (visible) {
       setShown(true);
+      setSettled(false);
       y.setValue(1);
-      Animated.timing(y, { toValue: 0, duration: ms(280), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+      Animated.timing(y, { toValue: 0, duration: ms(280), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setSettled(true));
     } else if (shown) {
+      setSettled(false);
       Animated.timing(y, { toValue: 1, duration: ms(200), easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => setShown(false));
     }
   }, [visible]);
@@ -276,7 +279,7 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />
       </Animated.View>
       <Animated.View accessibilityViewIsModal style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
-        paddingHorizontal: 18, paddingTop: 10, paddingBottom: insets.bottom + 18, gap: 12, transform: [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, 760] }) }] }}>
+        paddingHorizontal: 18, paddingTop: 10, paddingBottom: insets.bottom + 18, gap: 12, transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, 760] }) }] }}>
         <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
         <Txt accessibilityRole="header" style={{ fontSize: 20, fontWeight: "800", paddingHorizontal: 4 }}>{title}</Txt>
         <ScrollView style={[{ backgroundColor: C.surface, borderRadius: R.xl, maxHeight: 520 }, lift()]} bounces={false}>

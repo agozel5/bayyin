@@ -36,7 +36,7 @@ import { premiumEnabled, isPremium, premiumState, canUse } from "../premium";
 import { checkRecipes } from "../recipewatch";
 import { legalDoc, LEGAL_IDS } from "../legal";
 import { S } from "../view";
-import { haptic, ms } from "../motion";
+import { haptic, ms, SETTLE } from "../motion";
 import { CONTACT_EMAIL, mailto, WEB, APP_URL } from "../config";
 import { Logo } from "../components/Icon";
 import { useEdgeSwipe, useInnerBack } from "../components/EdgeSwipe";
@@ -966,22 +966,25 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
   }, []);
   // Fin du geste : la page est sortie de l'écran ; tout revient à zéro d'un coup (menu en place)
   const swipe = useEdgeSwipe(() => { slide.setValue(0); setPage(null); return true; }, !!page);
+  const [pageSettled, setPageSettled] = useState(false); // arrivée finie : position fixe (voir SETTLE)
   useEffect(() => {
     if (!page) return;
-    if (skipSlide.current) { skipSlide.current = false; return; } // page retrouvée après un changement de langue ou de thème
+    if (skipSlide.current) { skipSlide.current = false; setPageSettled(true); return; } // page retrouvée après un changement de langue ou de thème
+    setPageSettled(false);
     slide.setValue(ms(1) ? 0 : 1);
-    Animated.timing(slide, { toValue: 1, duration: ms(280), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(slide, { toValue: 1, duration: ms(280), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setPageSettled(true));
   }, [page]);
   const side = dir().rtl ? -1 : 1;
   const Wd = Dimensions.get("window").width;
   const closePage = () => {
     if (!ms(1)) { slide.setValue(0); return setPage(null); }
+    setPageSettled(false);
     swipe.active.setValue(1);
     Animated.timing(swipe.dx, { toValue: side * Wd, duration: 240, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => {
       slide.setValue(0); swipe.dx.setValue(0); swipe.active.setValue(0); setPage(null);
     });
   };
-  const pageStyle = { transform: [{ translateX: Animated.add(slide.interpolate({ inputRange: [0, 1], outputRange: [side * Wd, 0] }), swipe.dx) }] };
+  const pageStyle = SETTLE && pageSettled ? { transform: [] } : { transform: [{ translateX: Animated.add(slide.interpolate({ inputRange: [0, 1], outputRange: [side * Wd, 0] }), swipe.dx) }] };
   // menu dessous : décalé vers la gauche pendant l'ouverture, revient avec le doigt
   // toujours attaché (un style animé retiré laisse le menu décalé) ; slide vaut 0 quand aucune page n'est ouverte
   const menuStyle = { transform: [{ translateX: Animated.add(Animated.multiply(slide, -side * Wd * 0.3), Animated.multiply(swipe.active, swipe.dx.interpolate({ inputRange: side > 0 ? [0, Wd] : [-Wd, 0], outputRange: side > 0 ? [0, Wd * 0.3] : [-Wd * 0.3, 0], extrapolate: "clamp" }))) }] };
