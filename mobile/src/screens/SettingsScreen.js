@@ -9,6 +9,16 @@ import { View, Text as RNText, ScrollView, Pressable, Linking, BackHandler, Plat
 import { Text } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
+import * as Updates from "expo-updates";
+
+function updateStamp() {
+  try {
+    const d = Updates.createdAt;
+    if (!d || Updates.isEmbeddedLaunch) return "";
+    const p = (n) => String(n).padStart(2, "0");
+    return ` (${p(d.getDate())}/${p(d.getMonth() + 1)} ${p(d.getHours())}:${p(d.getMinutes())})`;
+  } catch { return ""; }
+}
 import { Txt, Muted, Row, FadeIn } from "../components/ui";
 import { PageHead, Segmented, Chip, ChipRow } from "../components/Controls";
 import { Tile, Art, Glyph } from "../components/Art";
@@ -1002,12 +1012,14 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
 
   const profText = [st.profile.diet ? t(`diet.${st.profile.diet}`) : null, st.profile.allergens.length ? tn("settings.allergy_count", st.profile.allergens.length) : null].filter(Boolean).join(" · ") || t("settings.profile_none");
   const offText = st.packAt ? t("settings.offline_ready", { n: st.packCount }) : t("settings.offline_not");
-  const version = (Constants.expoConfig && Constants.expoConfig.version) || "";
+  // version + date de la mise à jour reçue (pour vérifier qu'une mise à jour est bien arrivée sur le téléphone)
+  const version = ((Constants.expoConfig && Constants.expoConfig.version) || "") + updateStamp();
   const go = (id) => () => setPage(id);
   return (
     <View style={{ flex: 1 }}>
     {Platform.OS === "web" ? null : promo.host}
-    <Animated.View style={[{ flex: 1 }, menuStyle]} importantForAccessibility={page ? "no-hide-descendants" : "auto"} pointerEvents={page ? "none" : "auto"}>
+    <View style={{ flex: 1 }} pointerEvents={page ? "none" : "auto"}>{/* View simple : voir SubStack */}
+    <Animated.View style={[{ flex: 1 }, menuStyle]} importantForAccessibility={page ? "no-hide-descendants" : "auto"}>
     <ScrollView {...nav.scroll} style={{ flex: 1, backgroundColor: C.bg }} contentContainerStyle={scroll}>
       <PageHead title={t("settings.title")} />
       <View style={[{ backgroundColor: C.surface, borderRadius: R.lg, padding: 14, gap: 8 }, lift()]}>
@@ -1054,6 +1066,7 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
     {nav.bar}
     {<Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: Animated.add(Animated.multiply(slide, 0.18), Animated.multiply(swipe.active, swipe.dx.interpolate({ inputRange: side > 0 ? [0, Wd] : [-Wd, 0], outputRange: side > 0 ? [0, -0.18] : [-0.18, 0], extrapolate: "clamp" }))) }]} />}
     </Animated.View>
+    </View>
     {pageEl}
     {Platform.OS === "web" ? promo.host : null}
     </View>

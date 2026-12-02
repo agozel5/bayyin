@@ -2,7 +2,8 @@
 import React, { useMemo, useRef, useEffect, useState } from "react";
 import { Text } from "./Text";
 import { t } from "../i18n";
-import { View, Platform } from "react-native";
+import { View, Platform, Image, Pressable, PanResponder, StyleSheet } from "react-native";
+import { Glyph } from "./Art";
 import SafeWebView, { safeJson, PAGE_BASE } from "./SafeWebView";
 import { C, R, isDark } from "../theme";
 
@@ -47,7 +48,94 @@ if(pts.length>1)m.fitBounds(pts.slice(0,40),{padding:[28,28],maxZoom:16});
 window.focusPlace=(id)=>{const p=P.find(x=>x.id===id);if(!p)return;if(cur&&marks[cur])marks[cur].setIcon(pin(P.find(x=>x.id===cur),false));cur=id;marks[id].setIcon(pin(p,true));marks[id].setZIndexOffset(1000);m.flyTo([p.lat,p.lon],Math.max(m.getZoom(),16),{duration:0.9});m.once("moveend",()=>{const el=marks[id].getElement&&marks[id].getElement();if(el){el.classList.remove("hop");void el.offsetWidth;el.classList.add("hop");}});};
 </script></body></html>`;
 
-export default function PlacesMap({ center, places, selected, onSelect, height = 260 }) {
+// ——— Android : carte dessinée sans WebView ———
+// Sur Android, la carte Leaflet dans une WebView laissait toute la page blanche sur certains téléphones.
+// Ici, la même carte OpenStreetMap est composée de tuiles d'image et d'épingles natives : aucun moteur web.
+const TILE = 256;
+const UA = { "User-Agent": "Bayyin/1.0 (+https://agozel5.github.io/bayyin/)" }; // exigé par OpenStreetMap
+const worldX = (lon, z) => ((lon + 180) / 360) * TILE * 2 ** z;
+const worldY = (lat, z) => {
+  const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);
+  return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * TILE * 2 ** z;
+};
+function fitZoom(pts, w, h) {
+  for (let z = 16; z >= 3; z--) {
+    const xs = pts.map((p) => worldX(p.lon, z)), ys = pts.map((p) => worldY(p.lat, z));
+    if (Math.max(...xs) - Math.min(...xs) <= w - 70 && Math.max(...ys) - Math.min(...ys) <= h - 80) return z;
+  }
+  return 3;
+}
+
+function NativeMap({ center, places, selected, onSelect, height }) {
+  const [w, setW] = useState(0);
+  const pts = useMemo(() => [center, ...places.slice(0, 40)], [center.lat, center.lon, places.map((p) => p.id).join(",")]);
+  const [view, setView] = useState(null); // { z, cx, cy } : centre en pixels du monde au zoom z
+  useEffect(() => {
+    if (!w) return;
+    const z = fitZoom(pts, w, height);
+    const xs = pts.map((p) => worldX(p.lon, z)), ys = pts.map((p) => worldY(p.lat, z));
+    setView({ z, cx: (Math.min(...xs) + Math.max(...xs)) / 2, cy: (Math.min(...ys) + Math.max(...ys)) / 2 });
+  }, [w, pts]);
+  useEffect(() => { // commerce choisi dans la liste : la carte se centre dessus
+    const p = places.find((x) => x.id === selected);
+    if (p) setView((v) => { const z = Math.max(v ? v.z : 15, 15); return { z, cx: worldX(p.lon, z), cy: worldY(p.lat, z) }; });
+  }, [selected]);
+  const drag = useRef(null);
+  const viewRef = useRef(view); viewRef.current = view;
+  const pan = useRef(PanResponder.create({
+    onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 6,
+    onPanResponderGrant: () => { drag.current = viewRef.current; },
+    onPanResponderMove: (_, g) => { const v = drag.current; if (v) setView({ ...v, cx: v.cx - g.dx, cy: v.cy - g.dy }); },
+    onPanResponderTerminationRequest: () => false,
+  })).current;
+  const zoom = (d) => setView((v) => { if (!v) return v; const z = Math.max(3, Math.min(18, v.z + d)); const k = 2 ** (z - v.z); return { z, cx: v.cx * k, cy: v.cy * k }; });
+  const tiles = [];
+  if (view && w) {
+    const left = view.cx - w / 2, top = view.cy - height / 2, n = 2 ** view.z;
+    for (let ty = Math.floor(top / TILE); ty <= Math.floor((top + height) / TILE); ty++) {
+      if (ty < 0 || ty >= n) continue;
+      for (let tx = Math.floor(left / TILE); tx <= Math.floor((left + w) / TILE); tx++) {
+        const x = ((tx % n) + n) % n;
+        tiles.push(<Image key={`${view.z}/${tx}/${ty}`} source={{ uri: `https://tile.openstreetmap.org/${view.z}/${x}/${ty}.png`, headers: UA }}
+          style={{ position: "absolute", left: tx * TILE - left, top: ty * TILE - top, width: TILE, height: TILE }} fadeDuration={0} />);
+      }
+    }
+  }
+  const at = (p) => ({ x: worldX(p.lon, view.z) - (view.cx - w / 2), y: worldY(p.lat, view.z) - (view.cy - height / 2) });
+  const pin = PIN();
+  return (
+    <View style={{ height, backgroundColor: isDark() ? "#1B231E" : "#E8EEE9", overflow: "hidden" }} onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))} {...pan.panHandlers}>
+      {tiles}
+      {isDark() ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }]} /> : null}
+      {view && w ? (() => { const me = at(center); return <View pointerEvents="none" style={{ position: "absolute", left: me.x - 9, top: me.y - 9, width: 18, height: 18, borderRadius: 9, backgroundColor: "#2F7BF5", borderWidth: 3, borderColor: "#fff" }} />; })() : null}
+      {view && w ? places.slice(0, 120).map((p) => {
+        const q = at(p), sel = p.id === selected, sz = sel ? 40 : 34;
+        if (q.x < -40 || q.y < -40 || q.x > w + 40 || q.y > height + 40) return null;
+        return (
+          <Pressable key={p.id} onPress={() => onSelect && onSelect(p.id)} hitSlop={6} accessibilityRole="button" accessibilityLabel={p.name || ""}
+            style={{ position: "absolute", left: q.x - sz / 2, top: q.y - sz, width: sz, height: sz, borderRadius: sz / 2, borderBottomLeftRadius: 6, transform: [{ rotate: "-45deg" }],
+              backgroundColor: sel ? "#0B5139" : pin[p.halal] || pin.yes, borderWidth: 2.5, borderColor: "#fff", alignItems: "center", justifyContent: "center", zIndex: sel ? 2 : 1, elevation: sel ? 6 : 3 }}>
+            <View style={{ transform: [{ rotate: "45deg" }] }}><Glyph paths={ICON[p.cat] || ICON.other} size={sel ? 19 : 16} color="#fff" width={2.2} /></View>
+          </Pressable>
+        );
+      }) : null}
+      <View style={{ position: "absolute", right: 10, bottom: 22, borderRadius: 10, overflow: "hidden", backgroundColor: C.surface, elevation: 3 }}>
+        {[[1, "+"], [-1, "−"]].map(([d, l]) => (
+          <Pressable key={l} onPress={() => zoom(d)} accessibilityRole="button" accessibilityLabel={l} style={{ width: 38, height: 38, alignItems: "center", justifyContent: "center", borderTopWidth: d < 0 ? StyleSheet.hairlineWidth : 0, borderTopColor: C.line }}>
+            <Text style={{ fontSize: 22, fontWeight: "700", color: C.fg }}>{l}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={{ position: "absolute", right: 4, bottom: 2, fontSize: 9.5, color: "#333", backgroundColor: "rgba(255,255,255,0.75)", paddingHorizontal: 4 }}>© OpenStreetMap</Text>
+    </View>
+  );
+}
+
+export default function PlacesMap(props) {
+  return Platform.OS === "android" ? <NativeMap height={260} {...props} /> : <WebMap {...props} />;
+}
+
+function WebMap({ center, places, selected, onSelect, height = 260 }) {
   const ref = useRef(null);
   // Moteur de la page arrêté par le système (mémoire, pilote graphique) : sans réponse, Android ferme
   // toute l'app (écran blanc). On recrée la carte une fois, puis on laisse la liste seule.

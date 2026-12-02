@@ -43,10 +43,13 @@ export default function SubStack({ base, top, onBack, topKey }) {
   const shade = Animated.add(Animated.multiply(slide, 0.18), Animated.multiply(swipe.active, swipe.dx.interpolate({ inputRange: side > 0 ? [0, W] : [-W, 0], outputRange: side > 0 ? [0, -0.18] : [-0.18, 0], extrapolate: "clamp" })));
   return (
     <View style={{ flex: 1 }}>
-      <Animated.View style={[{ flex: 1 }, baseStyle]} pointerEvents={top ? "none" : "auto"} importantForAccessibility={shown ? "no-hide-descendants" : "auto"}>
+      {/* pointerEvents sur une View simple : posé sur la vue animée, Android ne le mettait pas toujours à jour */}
+      <View style={{ flex: 1 }} pointerEvents={top ? "none" : "auto"}>
+      <Animated.View style={[{ flex: 1 }, baseStyle]} importantForAccessibility={shown ? "no-hide-descendants" : "auto"}>
         {base}
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000", opacity: shade }]} />
       </Animated.View>
+      </View>
       {shown ? (
         <Animated.View {...swipe.panHandlers} style={[StyleSheet.absoluteFill, { backgroundColor: C.bg, shadowColor: "#000", shadowOpacity: 0.22, shadowRadius: 18, shadowOffset: { width: -side * 4, height: 0 },
           transform: [{ translateX: Animated.add(slide.interpolate({ inputRange: [0, 1], outputRange: [side * W, 0] }), swipe.dx) }] }]}>

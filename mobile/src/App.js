@@ -224,9 +224,12 @@ function Layer({ kind, instant, leaving, onGone, hidden, onBack, onSwipeGone, sh
         ? [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [80, 0] }) }, { translateX: swipe.dx }]
         : [];
   return (
+    // pointerEvents sur une View simple qui enveloppe la vue animée : sur Android (nouvelle architecture), ce
+    // réglage posé sur une vue animée par le moteur natif n'était pas toujours mis à jour, et l'écran revenu
+    // au premier plan restait sourd aux touchers (classements après une fiche, boutons, retour).
+    <View style={StyleSheet.absoluteFill} pointerEvents={hidden || leaving ? "none" : "auto"}>
     <Animated.View
       {...swipe.panHandlers}
-      pointerEvents={hidden || leaving ? "none" : "auto"}
       importantForAccessibility={hidden ? "no-hide-descendants" : "auto"}
       accessibilityElementsHidden={!!hidden}
       accessibilityViewIsModal={!hidden}
@@ -236,6 +239,7 @@ function Layer({ kind, instant, leaving, onGone, hidden, onBack, onSwipeGone, sh
       <InnerBackContext.Provider value={inner}><Guard onBack={onBack}>{children}</Guard></InnerBackContext.Provider>
       {under && shared ? <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }, underShade(shared.dx, shared.active)]} /> : null}
     </Animated.View>
+    </View>
   );
 }
 
@@ -579,17 +583,18 @@ function Main() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <StatusBar style={(top && (top.type === "camera" || top.type === "aisle") && leaving !== top.key) || isDark() ? "light" : "dark"} />
-      <Animated.View key={getLang() + (isDark() ? "d" : "l") + textScale()} style={[{ flex: 1 }, underStyle(swipeShared.dx, tabActive)]} importantForAccessibility={stack.length ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={stack.length > 0}
-        // Un écran est ouvert par-dessus : l'accueil ne reçoit plus aucun toucher. Sans cela, un toucher pendant
-        // le retour d'une fiche (l'écran du dessous n'est pas encore actif) traversait jusqu'à l'accueil
-        // et ouvrait la caméra ou la saisie du code.
-        pointerEvents={stack.length ? "none" : "auto"}>
+      {/* Un écran est ouvert par-dessus : l'accueil ne reçoit plus aucun toucher. Sans cela, un toucher pendant
+          le retour d'une fiche (l'écran du dessous n'est pas encore actif) traversait jusqu'à l'accueil et ouvrait
+          la caméra ou la saisie du code. Réglage posé sur une View simple (voir Layer). */}
+      <View key={getLang() + (isDark() ? "d" : "l") + textScale()} style={{ flex: 1 }} pointerEvents={stack.length ? "none" : "auto"}>
+      <Animated.View style={[{ flex: 1 }, underStyle(swipeShared.dx, tabActive)]} importantForAccessibility={stack.length ? "no-hide-descendants" : "auto"} accessibilityElementsHidden={stack.length > 0}>
         <FadeIn key={tab} distance={0} style={{ flex: 1 }}>
           <InnerBackContext.Provider value={tabInner}><Guard key={tab}>{page}</Guard></InnerBackContext.Provider>
         </FadeIn>
         <TabBar tab={tab} onTab={(id) => { if (id === "scan" && tab === "scan") openCamera(); else changeTab(id); }} />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: "#000" }, underShade(swipeShared.dx, tabActive)]} />
       </Animated.View>
+      </View>
       <ThemeVeil k={getLang() + (isDark() ? "d" : "l") + textScale()} />
       {visible.map((item) => {
         const isTop = item === top;
