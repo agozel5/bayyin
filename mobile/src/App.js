@@ -274,7 +274,7 @@ function Main() {
   useEffect(
     () =>
       subscribe((what) => {
-        if (what === "settings") { setLang(getSettings().lang); applyTheme(getSettings().theme); setTextSize(getSettings().textSize); setQuickActions(); }
+        if (what === "settings") { setLang(getSettings().lang); applyTheme(getSettings().theme); rootBg(); setTextSize(getSettings().textSize); setQuickActions(); }
         // Alertes de rappel : autorisation demandée une fois, quand l'historique a quelques produits
         if (what === "history" || what === "settings") updateWidgets(getHistory());
         if (what === "history" && getHistory().length >= 2 && !getSettings().notifAsked && Platform.OS !== "web") setTimeout(() => askNotifications(), 1200);
@@ -635,6 +635,12 @@ function Main() {
 
 // Même vert que l'écran de démarrage du système (app.json → splash.backgroundColor), en clair comme en sombre
 const SPLASH_GREEN = "#14805A";
+// Fond de la fenêtre : vert au démarrage (app.json › backgroundColor, même vert que l'écran de démarrage,
+// sinon Android montrait un flash blanc entre le démarrage système et l'animation), puis couleur du thème
+// une fois l'animation finie (visible un instant quand le clavier s'ouvre, par exemple).
+function rootBg() {
+  try { require("expo-system-ui").setBackgroundColorAsync(C.bg); } catch { /* module absent : sans effet */ }
+}
 const SPLASH_ICON = require("../assets/splash-icon.png");
 const SPLASH_BOX = 200; // taille de l'image du démarrage système (imageWidth par défaut)
 const TILE = 120; // carré du logo une fois en place
@@ -807,7 +813,7 @@ export default function App() {
       {/* le journal technique note chaque toucher reçu (sans jamais le prendre) */}
       <View style={{ flex: 1 }} onStartShouldSetResponderCapture={diagTouch}>
       {ok ? <Main /> : <Splash />}
-      {ok && splash ? <SplashFade key={String(freeze)} freeze={freeze} onDone={() => setSplash(false)} /> : null}
+      {ok && splash ? <SplashFade key={String(freeze)} freeze={freeze} onDone={() => { setSplash(false); rootBg(); }} /> : null}
       </View>
     </SafeAreaProvider>
   );

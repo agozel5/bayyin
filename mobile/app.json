@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#FFFFFF",
+    "backgroundColor": "#14805A",
     "primaryColor": "#14805A",
     "splash": {
       "image": "./assets/splash-icon.png",
