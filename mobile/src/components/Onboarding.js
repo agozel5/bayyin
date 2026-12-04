@@ -8,6 +8,7 @@ import { Art } from "./Art";
 import { Btn, Muted } from "./ui";
 import { C, R, dir } from "../theme";
 import { t, LANGS } from "../i18n";
+import { langNameFit, langNameSize } from "../langname";
 import { SCHOOLS, LANG_NAMES, PROFILE_ALLERGENS, DIETS } from "../core";
 import { getSettings, setSettings, setSchool, toggleAllergen, setDiet } from "../storage";
 import { mascot } from "../../../public/lib/mascot.js";
@@ -53,8 +54,8 @@ export default function Onboarding({ onDone }) {
         {LANGS.map((l) => (
           <Choice key={l} on={st.lang === l} onPress={() => setSettings({ lang: l })} style={{ flexBasis: "46%", flexGrow: 1, flexShrink: 1, minWidth: 0, gap: 9, paddingVertical: 12, paddingHorizontal: 10 }}>
             <View style={{ width: 34, height: 24, borderRadius: 6, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.18)" }}><Art xml={LANG_FLAG[l]} width={34} height={24} /></View>
-            {/* une seule ligne : le nom rétrécit un peu s'il est long (Nederlands, Bahasa Indonesia) */}
-            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} maxFontSizeMultiplier={1.2} style={{ flex: 1, minWidth: 0, fontWeight: "800", fontSize: 15, color: st.lang === l ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
+            {/* taille fixe selon la longueur du nom ; deux lignes au plus pour « Bahasa Indonesia » */}
+            <Text {...langNameFit(l, 15)} style={{ flex: 1, minWidth: 0, fontWeight: "800", fontSize: langNameSize(l, 15), lineHeight: langNameSize(l, 15) + 4, color: st.lang === l ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
           </Choice>
         ))}
       </View>

@@ -25,6 +25,7 @@ import { PageHead, Segmented, Chip, ChipRow } from "../components/Controls";
 import { Tile, Art, Glyph } from "../components/Art";
 import { C, R, STATUS_COLORS, GRADE_COLORS, SEV_COLORS, RISK_COLORS, dir, lift, isDark } from "../theme";
 import { t, tn, locale, LANGS } from "../i18n";
+import { langNameFit, langNameSize } from "../langname";
 import { SCHOOLS, TOPICS, DECISIONS, SOURCES, LANG_NAMES, HEALTH_GRADES, PROFILE_ALLERGENS, DIETS, FLAG_SOURCES, RISK_SOURCES } from "../core";
 import { COSMETIC_RULES } from "../../../public/lib/cosmetic.js";
 import { mascot } from "../../../public/lib/mascot.js";
@@ -147,9 +148,8 @@ function LangPage() {
             <Pressable key={l} onPress={() => { haptic.tap(); setSettings({ lang: l }); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
               style={{ flexBasis: "46%", flexGrow: 1, flexShrink: 1, minWidth: 0, flexDirection: dir().row, alignItems: "center", gap: 9, paddingVertical: 12, paddingHorizontal: 10, borderRadius: R.md, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
               <View style={{ width: 34, height: 24, borderRadius: 6, overflow: "hidden", borderWidth: 0.5, borderColor: "rgba(0,0,0,0.18)" }}><Art xml={LANG_FLAG[l]} width={34} height={24} /></View>
-              {/* flex: 1 + minWidth: 0 : le nom reste dans sa case, sur une ligne (réduction légère s'il est long) */}
-              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.65} maxFontSizeMultiplier={1.2}
-                style={{ flex: 1, minWidth: 0, fontWeight: "800", fontSize: 15.5, lineHeight: 19, color: on ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
+              {/* le nom reste dans sa case : taille fixe selon sa longueur (iOS réduisait trop « اردو » avec adjustsFontSizeToFit) */}
+              <Text {...langNameFit(l, 15.5)} style={{ flex: 1, minWidth: 0, fontWeight: "800", fontSize: langNameSize(l, 15.5), lineHeight: langNameSize(l, 15.5) + 4, color: on ? C.brandDark : C.fg, textAlign: dir().ta }}>{LANG_NAMES[l]}</Text>
             </Pressable>
           );
         })}
