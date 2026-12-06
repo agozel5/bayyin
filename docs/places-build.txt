@@ -1,7 +1,6 @@
-FR : 2929 commerces (2340 s)
-BE : 251 commerces (364 s)
-LU : 4 commerces (42 s)
-CH : 59 commerces (277 s)
-NL : 254 commerces (696 s)
-DE : 1606 commerces (164 s)
-GB : 1054 commerces (1038 s)
+FR indisponible : spawnSync /bin/bash ETIMEDOUT
+BE : 251 commerces (614 s)
+LU : 4 commerces (46 s)
+CH : 59 commerces (350 s)
+NL : 265 commerces (762 s)
+DE : 1613 commerces (170 s)
