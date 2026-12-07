@@ -1,2 +1,2 @@
-Données : Base de données publique des médicaments (ANSM, HAS, CNAM), 2026-11-30.
+Données : Base de données publique des médicaments (ANSM, HAS, CNAM), 2026-12-07.
 Généré par scripts/build-medicaments.mjs. Ne pas modifier à la main.
