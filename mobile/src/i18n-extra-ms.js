@@ -237,7 +237,7 @@ export default {
   "widget.week": "minggu ini",
   "widget.scan": "Imbas",
   "cam.err.denied.p": "Bayyin memerlukan kamera untuk membaca kod bar. Benarkannya dalam tetapan telefon Anda.",
-  "cam.allow": "Benarkan kamera",
+  "cam.allow": "Teruskan",
   "cam.open_settings": "Buka tetapan",
   "settings.offline_p": "Produk yang telah Anda lihat kekal tersedia di luar talian. Anda juga boleh memuat turun 1,000 produk yang paling banyak diimbas di Perancis dan semua kedudukan (kira-kira 10 MB, sebaiknya melalui Wi-Fi).",
 };

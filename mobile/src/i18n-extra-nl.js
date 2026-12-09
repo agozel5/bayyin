@@ -237,7 +237,7 @@ export default {
   "widget.week": "deze week",
   "widget.scan": "Scannen",
   "cam.err.denied.p": "Bayyin heeft de camera nodig om barcodes te lezen. Sta die toe in de instellingen van uw telefoon.",
-  "cam.allow": "Camera toestaan",
+  "cam.allow": "Doorgaan",
   "cam.open_settings": "Instellingen openen",
   "settings.offline_p": "Producten die u al hebt bekeken, blijven offline beschikbaar. U kunt ook de 1.000 meest gescande producten in Frankrijk en alle ranglijsten downloaden (ongeveer 10 MB, bij voorkeur via wifi).",
 };

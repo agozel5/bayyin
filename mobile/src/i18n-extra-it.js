@@ -237,7 +237,7 @@ export default {
   "widget.week": "questa settimana",
   "widget.scan": "Scansiona",
   "cam.err.denied.p": "Bayyin ha bisogno della fotocamera per leggere i codici a barre. La consenta nelle impostazioni del telefono.",
-  "cam.allow": "Consenti la fotocamera",
+  "cam.allow": "Continua",
   "cam.open_settings": "Apri le impostazioni",
   "settings.offline_p": "I prodotti che ha già consultato restano disponibili offline. Può anche scaricare i 1.000 prodotti più scansionati in Francia e tutte le classifiche (circa 10 MB, preferibilmente in Wi-Fi).",
 };

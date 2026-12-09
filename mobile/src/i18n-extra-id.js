@@ -237,7 +237,7 @@ export default {
   "widget.week": "minggu ini",
   "widget.scan": "Pindai",
   "cam.err.denied.p": "Bayyin memerlukan kamera untuk membaca kode batang. Izinkan di pengaturan ponsel Anda.",
-  "cam.allow": "Izinkan kamera",
+  "cam.allow": "Lanjutkan",
   "cam.open_settings": "Buka pengaturan",
   "settings.offline_p": "Produk yang sudah Anda lihat tetap tersedia saat luring. Anda juga dapat mengunduh 1.000 produk yang paling sering dipindai di Prancis dan semua peringkat (sekitar 10 MB, sebaiknya melalui Wi-Fi).",
 };

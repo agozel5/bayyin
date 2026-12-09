@@ -237,7 +237,7 @@ export default {
   "widget.week": "diese Woche",
   "widget.scan": "Scannen",
   "cam.err.denied.p": "Bayyin braucht die Kamera, um Barcodes zu lesen. Erlauben Sie sie in den Einstellungen Ihres Handys.",
-  "cam.allow": "Kamera erlauben",
+  "cam.allow": "Weiter",
   "cam.open_settings": "Einstellungen öffnen",
   "settings.offline_p": "Bereits angesehene Produkte bleiben offline verfügbar. Sie können auch die 1.000 meistgescannten Produkte in Frankreich und alle Ranglisten herunterladen (ca. 10 MB, am besten über WLAN).",
 };
