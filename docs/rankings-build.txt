@@ -1,33 +1,39 @@
 mueslis : 300 lus, 80 gardés
-cereal_bars : 300 lus, 80 gardés
+  cereal_bars en:cereal-bars p1 : HTTP 503
+cereal_bars : 0 lus, 0 gardés
+  cereal_bars : version précédente gardée
 choco_biscuits : 300 lus, 80 gardés
 candies : 301 lus, 80 gardés
 biscuits : 567 lus, 80 gardés
 breakfast_cereals : 300 lus, 80 gardés
 chocolates : 300 lus, 80 gardés
-spreads : 334 lus, 80 gardés
+  spreads en:hazelnut-spreads p3 : HTTP 503
+spreads : 319 lus, 80 gardés
 jams : 300 lus, 80 gardés
-yogurts : 300 lus, 80 gardés
+  yogurts en:yogurts p2 : HTTP 503
+yogurts : 100 lus, 80 gardés
 desserts : 99 lus, 80 gardés
 cheeses : 300 lus, 80 gardés
 ice_creams : 300 lus, 80 gardés
 crisps : 598 lus, 80 gardés
 sodas : 300 lus, 80 gardés
 juices : 300 lus, 80 gardés
-breads : 490 lus, 80 gardés
+  breads en:sandwich-breads p2 : HTTP 503
+  breads en:breads p2 : HTTP 503
+breads : 157 lus, 78 gardés
 meals : 300 lus, 80 gardés
 pizzas : 300 lus, 80 gardés
 sausages : 552 lus, 19 gardés
 sauces : 831 lus, 80 gardés
 toothpastes : 266 lus, 80 gardés
-deodorants : 271 lus, 80 gardés
+deodorants : 270 lus, 80 gardés
 shower_gels : 275 lus, 80 gardés
-shampoos : 285 lus, 80 gardés
+shampoos : 281 lus, 80 gardés
 conditioners : 108 lus, 78 gardés
 body_creams : 263 lus, 80 gardés
-face_creams : 185 lus, 80 gardés
+face_creams : 186 lus, 80 gardés
 cleansers : 137 lus, 80 gardés
-lip_balms : 229 lus, 80 gardés
+lip_balms : 228 lus, 80 gardés
 hand_creams : 96 lus, 67 gardés
 sunscreens : 144 lus, 80 gardés
 lipsticks : 60 lus, 41 gardés
@@ -36,4 +42,4 @@ nail_polishes : 147 lus, 80 gardés
 eye_makeup : 52 lus, 29 gardés
 complexion : 90 lus, 73 gardés
 makeup_other : 269 lus, 80 gardés
-{"updated":"2026-12-03","categories":{"mueslis":80,"cereal_bars":80,"choco_biscuits":80,"candies":80,"biscuits":80,"breakfast_cereals":80,"chocolates":80,"spreads":80,"jams":80,"yogurts":80,"desserts":80,"cheeses":80,"ice_creams":80,"crisps":80,"sodas":80,"juices":80,"breads":80,"meals":80,"pizzas":80,"sausages":19,"sauces":80,"toothpastes":80,"deodorants":80,"shower_gels":80,"shampoos":80,"conditioners":78,"body_creams":80,"face_creams":80,"cleansers":80,"lip_balms":80,"hand_creams":67,"sunscreens":80,"lipsticks":41,"mascaras":43,"nail_polishes":80,"eye_makeup":29,"complexion":73,"makeup_other":80}}
+{"updated":"2026-12-09","categories":{"mueslis":80,"cereal_bars":80,"choco_biscuits":80,"candies":80,"biscuits":80,"breakfast_cereals":80,"chocolates":80,"spreads":80,"jams":80,"yogurts":80,"desserts":80,"cheeses":80,"ice_creams":80,"crisps":80,"sodas":80,"juices":80,"breads":78,"meals":80,"pizzas":80,"sausages":19,"sauces":80,"toothpastes":80,"deodorants":80,"shower_gels":80,"shampoos":80,"conditioners":78,"body_creams":80,"face_creams":80,"cleansers":80,"lip_balms":80,"hand_creams":67,"sunscreens":80,"lipsticks":41,"mascaras":43,"nail_polishes":80,"eye_makeup":29,"complexion":73,"makeup_other":80}}
