@@ -18,8 +18,11 @@
       "bundleIdentifier": "io.github.agozel5.bayyin",
       "supportsTablet": false,
       "infoPlist": {
-        "NSCameraUsageDescription": "Bayyin utilise la caméra pour lire le code-barres des produits et photographier les listes d'ingrédients.",
-        "ITSAppUsesNonExemptEncryption": false
+        "NSCameraUsageDescription": "Bayyin uses the camera to read product barcodes and photograph ingredient lists.",
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocationWhenInUseUsageDescription": "Bayyin uses your location to find halal shops near you and, during Ramadan, to calculate today's times. It is never sent to Bayyin; for the times, a rounded position stays on your phone.",
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -47,14 +50,14 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Bayyin utilise la caméra pour lire le code-barres des produits et photographier les listes d'ingrédients.",
+          "cameraPermission": "Bayyin uses the camera to read product barcodes and photograph ingredient lists.",
           "recordAudioAndroid": false
         }
       ],
       [
         "expo-image-picker",
         {
-          "cameraPermission": "Bayyin utilise la caméra pour photographier les listes d'ingrédients.",
+          "cameraPermission": "Bayyin uses the camera to read product barcodes and photograph ingredient lists.",
           "photosPermission": false,
           "microphonePermission": false
         }
@@ -180,7 +183,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Bayyin utilise votre position pour trouver les commerces halal autour de vous et, pendant le Ramadan, calculer les horaires du jour. Elle n'est jamais envoyée à Bayyin ; pour les horaires, une position arrondie reste sur votre téléphone."
+          "locationWhenInUsePermission": "Bayyin uses your location to find halal shops near you and, during Ramadan, to calculate today's times. It is never sent to Bayyin; for the times, a rounded position stays on your phone."
         }
       ]
     ],
@@ -225,6 +228,20 @@
           "url": ""
         }
       }
+    },
+    "locales": {
+      "en": "./locales/en.json",
+      "fr": "./locales/fr.json",
+      "ar": "./locales/ar.json",
+      "tr": "./locales/tr.json",
+      "de": "./locales/de.json",
+      "es": "./locales/es.json",
+      "it": "./locales/it.json",
+      "nl": "./locales/nl.json",
+      "id": "./locales/id.json",
+      "ms": "./locales/ms.json",
+      "bn": "./locales/bn.json",
+      "ur": "./locales/ur.json"
     }
   }
 }

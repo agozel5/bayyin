@@ -1,0 +1,4 @@
+{
+  "NSCameraUsageDescription": "Bayyin uses the camera to read product barcodes and photograph ingredient lists.",
+  "NSLocationWhenInUseUsageDescription": "Bayyin uses your location to find halal shops near you and, during Ramadan, to calculate today's times. It is never sent to Bayyin; for the times, a rounded position stays on your phone."
+}

@@ -1,0 +1,4 @@
+{
+  "NSCameraUsageDescription": "Bayyin, ürün barkodlarını okumak ve içindekiler listelerini fotoğraflamak için kamerayı kullanır.",
+  "NSLocationWhenInUseUsageDescription": "Bayyin, yakınınızdaki helal işletmeleri bulmak ve Ramazan'da günün vakitlerini hesaplamak için konumunuzu kullanır. Konumunuz asla Bayyin'e gönderilmez; vakitler için yuvarlanmış bir konum telefonunuzda kalır."
+}
