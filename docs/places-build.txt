@@ -1,6 +1,22 @@
-FR indisponible : spawnSync /bin/bash ETIMEDOUT
-BE : 251 commerces (614 s)
-LU : 4 commerces (46 s)
-CH : 59 commerces (350 s)
-NL : 265 commerces (762 s)
-DE : 1613 commerces (170 s)
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 737 ms: Could not connect to server
+FR indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/FR-src.pbf "https://download.geofabrik.de/europe/france-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/FR-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/FR.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/FR-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 693 ms: Could not connect to server
+BE indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/BE-src.pbf "https://download.geofabrik.de/europe/belgium-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/BE-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/BE.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/BE-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 710 ms: Could not connect to server
+LU indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/LU-src.pbf "https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/LU-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/LU.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/LU-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 707 ms: Could not connect to server
+CH indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/CH-src.pbf "https://download.geofabrik.de/europe/switzerland-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/CH-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/CH.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/CH-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 687 ms: Could not connect to server
+NL indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/NL-src.pbf "https://download.geofabrik.de/europe/netherlands-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/NL-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/NL.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/NL-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 681 ms: Could not connect to server
+DE indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/DE-src.pbf "https://download.geofabrik.de/europe/germany-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/DE-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/DE.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/DE-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 683 ms: Could not connect to server
+GB indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/GB-src.pbf "https://download.geofabrik.de/europe/great-britain-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/GB-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/GB.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/GB-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 705 ms: Could not connect to server
+ES indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/ES-src.pbf "https://download.geofabrik.de/europe/spain-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/ES-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/ES.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/ES-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 708 ms: Could not connect to server
+IT indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/IT-src.pbf "https://download.geofabrik.de/europe/italy-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/IT-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/IT.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/IT-src.pbf; exit $status
+curl: (7) Failed to connect to download.geofabrik.de port 443 after 712 ms: Could not connect to server
+AT indisponible : Command failed: curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o /tmp/bayyin-places/AT-src.pbf "https://download.geofabrik.de/europe/austria-latest.osm.pbf" && osmium tags-filter /tmp/bayyin-places/AT-src.pbf nwr/diet:halal nwr/cuisine -o /tmp/bayyin-places/AT.pbf --overwrite; status=$?; rm -f /tmp/bayyin-places/AT-src.pbf; exit $status
+gardés de la semaine précédente : FR, BE, LU, CH, NL, DE, GB, ES, IT, AT
+{"updated":"2026-12-13","count":6753,"tiles":246,"countries":{"FR":2902,"BE":251,"LU":3,"CH":59,"NL":253,"DE":1600,"GB":1052,"ES":237,"IT":245,"AT":155}}
