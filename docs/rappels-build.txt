@@ -8,4 +8,4 @@
   … 16000 lignes
   … 18000 lignes
 19243 lignes lues depuis tabular-api.data.gouv.fr
-{"updated":"2026-12-17","source":"tabular-api.data.gouv.fr","recalls":5007,"gtins":7380,"recent":379}
+{"updated":"2026-12-18","source":"tabular-api.data.gouv.fr","recalls":5000,"gtins":7373,"recent":379}
