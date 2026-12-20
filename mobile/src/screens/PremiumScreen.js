@@ -9,7 +9,7 @@ import { Khatam } from "../components/Cards";
 import { C, R, dir, lift, isDark, STATUS_COLORS } from "../theme";
 import { t, locale } from "../i18n";
 import { haptic } from "../motion";
-import { getPlans, buy, restore, isPremium, premiumState, onPremium, openManage, appUserId } from "../premium";
+import { getPlans, buy, restore, isPremium, premiumState, onPremium, openManage } from "../premium";
 import { mascot } from "../../../public/lib/mascot.js";
 import { LegalDoc } from "./SettingsScreen";
 
@@ -159,20 +159,7 @@ export default function PremiumScreen({ onClose, feature, toast }) {
           ))}
         </Row>
         {doc ? <LegalDoc key={doc} id={doc} open /> : null}
-        <UserId toast={toast} />
       </View>
     </ScrollView>
-  );
-}
-
-// Identifiant d'abonnement (petit, en bas) : un appui le copie, pour le support ou un accès offert
-function UserId({ toast }) {
-  const [id, setId] = useState(null);
-  useEffect(() => { appUserId().then(setId); }, []);
-  if (!id) return null;
-  return (
-    <Pressable onPress={() => { try { require("expo-clipboard").setStringAsync(id); haptic.tap(); toast && toast("✓"); } catch { /* indisponible */ } }} accessibilityRole="button" hitSlop={8} style={{ alignItems: "center", paddingTop: 4 }}>
-      <Text selectable style={{ color: C.muted, fontSize: 11, opacity: 0.7 }}>ID : {id}</Text>
-    </Pressable>
   );
 }
