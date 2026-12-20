@@ -98,6 +98,12 @@ export async function restore() {
   apply(await Purchases.restorePurchases());
   return active;
 }
+/** Identifiant RevenueCat de cet appareil : sert à offrir Premium (droit promotionnel) depuis le tableau de bord */
+export async function appUserId() {
+  const Purchases = P();
+  if (!Purchases || !premiumEnabled() || preview) return null;
+  try { return await Purchases.getAppUserID(); } catch { return null; }
+}
 export async function manageUrl() {
   const Purchases = P();
   try { const info = await Purchases.getCustomerInfo(); if (info.managementURL) return info.managementURL; } catch { /* rien */ }
