@@ -163,7 +163,7 @@ export async function fetchAlternatives(product, onFast) {
 export const fetchTwins = (product) => offClient.twins(product).catch(() => []);
 
 // Les produits les plus scannés en France, gardés pour le hors connexion.
-export const POPULAR_URL = "https://agozel5.github.io/bayyin/data/popular.json";
+export const POPULAR_URL = "https://bayyinapp.com/data/popular.json";
 export async function downloadPack(onProgress, pages = 5, pageSize = 100) {
   const all = {};
   // 1) Fichier préparé chaque semaine sur le site (un seul téléchargement, rapide et fiable)
@@ -209,7 +209,7 @@ let cosingLoading = null;
 export function loadCosing() {
   if (cosmeticDbVersion()) return Promise.resolve(true);
   if (!cosingLoading) {
-    cosingLoading = getJson("https://agozel5.github.io/bayyin/data/cosing.json", 30000)
+    cosingLoading = getJson("https://bayyinapp.com/data/cosing.json", 30000)
       .then((d) => { if (!d || !d.i) throw new Error("cosing"); setCosmeticDb(d); return true; })
       .catch(() => { cosingLoading = null; return false; });
   }

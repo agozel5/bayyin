@@ -277,7 +277,7 @@ async function getJson(url, timeout = 12000, { tries = 1, signal } = {}) {
 
 // Cache partagé avec le service worker (sw.js) : fiches produits disponibles hors connexion.
 export const PRODUCT_CACHE = "hs-products-v1";
-const POPULAR_URL = typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/popular.json", location.href).href : "https://agozel5.github.io/bayyin/data/popular.json";
+const POPULAR_URL = typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/popular.json", location.href).href : "https://bayyinapp.com/data/popular.json";
 export const MED_CACHE = "hs-med-v1"; // base des médicaments (voir sw.js)
 
 const rawCache = new Map(); // fiches brutes : le verdict est recalculé selon les réglages

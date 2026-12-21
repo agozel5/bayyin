@@ -2,7 +2,7 @@
 // La base est rangée par GitHub Actions dans data/rappels/ (100 petits fichiers + les rappels récents) :
 // l'app ne télécharge que le fichier du code-barres scanné.
 
-const ABS_BASE = "https://agozel5.github.io/bayyin/data/rappels/";
+const ABS_BASE = "https://bayyinapp.com/data/rappels/";
 export const RECALL_BASE =
   typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/rappels/", location.href).href : ABS_BASE;
 

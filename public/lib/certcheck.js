@@ -6,7 +6,7 @@
 //  - « missing » : l'organisme publie une liste, mais le produit n'y est pas retrouvé ;
 //  - null : l'organisme ne publie pas de liste exploitable.
 
-const ABS = "https://agozel5.github.io/bayyin/data/certified.json";
+const ABS = "https://bayyinapp.com/data/certified.json";
 export const CERTIFIED_URL =
   typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/certified.json", location.href).href : ABS;
 

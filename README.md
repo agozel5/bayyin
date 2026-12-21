@@ -91,7 +91,7 @@ Le workflow vérifie aussi à chaque modification que l'app iOS compile.
 
 ## Version web (GitHub Pages, gratuit, HTTPS)
 
-Adresse : **https://agozel5.github.io/bayyin/**
+Adresse : **https://bayyinapp.com/**
 
 La caméra du téléphone n'est autorisée qu'en HTTPS, d'où l'hébergement sur
 GitHub Pages. Le workflow `.github/workflows/pages.yml` lance les tests puis

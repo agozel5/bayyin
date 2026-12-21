@@ -56,7 +56,7 @@ window.focusPlace=(id)=>{const p=P.find(x=>x.id===id);if(!p)return;if(cur&&marks
 const TILE = 256;
 // En-têtes exigés par OpenStreetMap : une app doit se nommer (sans eux, les serveurs renvoient « Access blocked »).
 // expo-image les envoie vraiment sur Android (le composant Image de React Native ne les transmettait pas).
-const OSM_HEADERS = { "User-Agent": "Bayyin/1.0 (+https://agozel5.github.io/bayyin/; contact via site)", Referer: "https://agozel5.github.io/bayyin/" };
+const OSM_HEADERS = { "User-Agent": "Bayyin/1.0 (+https://bayyinapp.com/; contact via site)", Referer: "https://bayyinapp.com/" };
 const worldX = (lon, z) => ((lon + 180) / 360) * TILE * 2 ** z;
 const worldY = (lat, z) => {
   const s = Math.sin((Math.max(-85, Math.min(85, lat)) * Math.PI) / 180);

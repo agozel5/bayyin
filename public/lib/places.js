@@ -84,7 +84,7 @@ export function parsePlaces(json, lat, lon) {
 // ---------------------------------------------------------------------------
 // 1) Données pré-téléchargées (data/places/, mises à jour chaque semaine) : instantané
 // ---------------------------------------------------------------------------
-const ABS = "https://agozel5.github.io/bayyin/data/places/";
+const ABS = "https://bayyinapp.com/data/places/";
 export const PLACES_BASE =
   typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/places/", location.href).href : ABS;
 // AbortSignal.timeout n'existe pas partout (moteur de l'app mobile) : délai seulement s'il est disponible

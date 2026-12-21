@@ -6,7 +6,7 @@ import React, { forwardRef } from "react";
 import { Linking } from "react-native";
 import { WebView } from "react-native-webview";
 
-export const PAGE_BASE = "https://agozel5.github.io/bayyin/";
+export const PAGE_BASE = "https://bayyinapp.com/";
 
 /** JSON qu'on peut placer dans un <script> sans risque (« </script> » ne peut pas fermer la balise) */
 export const safeJson = (v) => JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026")

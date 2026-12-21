@@ -15,7 +15,7 @@ import LetterScale from "./LetterScale";
 import { ENV_ART, FAMILY_ART, RANK_ART, NUT_ART } from "../../../public/lib/rank-art.js";
 import { loadWorld, resolveOrigin, flagOf, countryName } from "../../../public/lib/world.js";
 
-const WORLD_URL = "https://agozel5.github.io/bayyin/data/world.json";
+const WORLD_URL = "https://bayyinapp.com/data/world.json";
 const GS = [["a-plus", "A+", "#00703A"], ["a", "A", "#1E8F4E"], ["b", "B", "#4E9A0E"], ["c", "C", "#B98400"], ["d", "D", "#D9601A"], ["e", "E", "#D3261F"], ["f", "F", "#9E1A1A"]];
 const PROD_SEGS = ["#E2533F", "#F0A23A", "#F2CF3B", "#7CC36B", "#2E9E57"];
 // Repères sous la jauge de production : où se situent quelques aliments connus (ordre de grandeur)
