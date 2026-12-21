@@ -2,54 +2,147 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#14805A">
-<meta name="description" content="Bayyin : scannez un aliment, un cosmétique ou un médicament. Halal, santé et additifs en un scan. Application gratuite, sans publicité.">
+<meta name="theme-color" content="#0E3B2C">
+<meta name="description" content="Bayyin : scannez un aliment, un cosmétique ou un médicament. Halal selon votre école, note santé et additifs en un scan. Gratuit, sans publicité.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Bayyin">
-<meta property="og:title" content="Bayyin — Halal, santé, additifs. Tout en un scan.">
+<meta property="og:title" content="Bayyin — Halal, santé, additifs. Un scan suffit.">
 <meta property="og:description" content="Scannez un produit : halal, douteux ou haram selon votre école, note santé et additifs. Gratuit, sans publicité.">
 <meta property="og:url" content="https://bayyinapp.com/">
 <meta property="og:image" content="https://bayyinapp.com/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<title>Bayyin — Halal & santé</title>
+<link rel="canonical" href="https://bayyinapp.com/">
+<title>Bayyin — Halal, santé, additifs. Un scan suffit.</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="landing.css">
 <script type="module" src="landing.js"></script>
 </head>
 <body>
-<header class="hero">
-  <div class="wrap">
-    <a class="brand" href="./"><img src="icon-192.png" alt="" width="44" height="44">Bayyin <span lang="ar" dir="rtl">بيّن</span></a>
-    <h1 data-i="title">Halal, santé, additifs. Tout en un scan.</h1>
-    <p class="lead" data-i="lead">Scannez un aliment, un cosmétique ou un médicament : Bayyin vous dit s'il est halal selon votre école, sa note santé et ses additifs. Gratuit, sans publicité.</p>
-    <div class="stores">
-      <a class="store" data-i="ios" href="https://apps.apple.com/app/id6828549276">Télécharger sur l'App Store</a>
-      <a class="store" data-i="android" href="https://play.google.com/store/apps/details?id=io.github.agozel5.bayyin">Disponible sur Google Play</a>
-    </div>
-    <p class="open" id="open" hidden><a class="btn" id="openLink" href="#" data-i="open">Ouvrir ce produit dans l'app</a></p>
+<svg class="defs" aria-hidden="true" width="0" height="0">
+  <defs>
+    <!-- Étoile à huit branches (khatam), le motif de l'app -->
+    <pattern id="khatam" width="56" height="56" patternUnits="userSpaceOnUse">
+      <path d="M28 6l6.4 15.6L50 28l-15.6 6.4L28 50l-6.4-15.6L6 28l15.6-6.4z" fill="none" stroke="currentColor" stroke-width="1"/>
+      <rect x="16" y="16" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1" transform="rotate(45 28 28)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="./"><img src="icon-192.png" alt="" width="36" height="36"><span>Bayyin</span><span class="ar" lang="ar" dir="rtl">بيّن</span></a>
+    <a class="top-cta" href="#get" data-i="get">Télécharger</a>
   </div>
 </header>
-<main class="wrap">
-  <section class="shots" aria-label="Aperçu">
-    <img src="screenshots/home.jpg" alt="Accueil" width="260" height="563" loading="lazy">
-    <img src="screenshots/halal.jpg" alt="Verdict halal" width="260" height="563" loading="lazy">
-    <img src="screenshots/health.jpg" alt="Note santé" width="260" height="563" loading="lazy">
+
+<section class="hero">
+  <svg class="hero-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#khatam)"/></svg>
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <h1 data-i="title">Halal, santé, additifs. Un scan suffit.</h1>
+      <p class="lead" data-i="lead">Scannez un aliment, un cosmétique ou un médicament. Bayyin lit les ingrédients à votre place et vous dit s'il est halal selon votre école, ce qu'il vaut pour votre santé et quels additifs il contient.</p>
+      <div class="stores" id="get">
+        <a class="store" href="https://apps.apple.com/app/id6828549276">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.9 2.3 1.2-.1 1.6-.8 3-.8s1.8.8 3 .8c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6 0 0-2.6-1-2.6-3.6zM14.1 5.5c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2-.5 2.7-1.3z" fill="currentColor"/></svg>
+          <span><small data-i="ios_s">Télécharger dans</small><b>App Store</b></span>
+        </a>
+        <a class="store" href="https://play.google.com/store/apps/details?id=io.github.agozel5.bayyin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3.2l9.3 9.3-9.3 9.3c-.4-.2-.6-.6-.6-1.1V4.3c0-.5.2-.9.6-1.1zm10.4 10.4l2.6 2.6-11 6.3 8.4-8.9zm3.8-3.7l2.5 1.4c.8.5.8 1.3 0 1.8l-2.6 1.5-2.8-2.8 2.9-1.9zM6.5 1.8l11 6.3-2.6 2.6-8.4-8.9z" fill="currentColor"/></svg>
+          <span><small data-i="android_s">Disponible sur</small><b>Google Play</b></span>
+        </a>
+      </div>
+      <p class="fine" data-i="fine">Gratuit, sans publicité, sans compte obligatoire.</p>
+      <p class="open" id="open" hidden><a class="btn-open" id="openLink" href="#" data-i="open">Ouvrir ce produit dans l'app</a></p>
+    </div>
+
+    <!-- Démonstration : on choisit un produit, le téléphone le « scanne » et affiche le verdict -->
+    <div class="demo">
+      <div class="phone">
+        <img src="screenshots/home.jpg" alt="" width="260" height="563">
+        <div class="laser" aria-hidden="true"></div>
+        <div class="verdict" id="verdict" aria-live="polite">
+          <div class="v-top"><span class="v-dot"></span><b id="vLabel">Haram</b></div>
+          <p id="vWhy">Gélatine de porc</p>
+          <div class="v-health"><span class="ring" id="vRing">38</span><span id="vHealth">Santé : médiocre</span></div>
+        </div>
+      </div>
+      <div class="picks" role="radiogroup" aria-label="Exemples de produits" data-i-aria="picks">
+        <button type="button" role="radio" aria-checked="true" data-p="0" data-i="p0">Bonbons gélifiés</button>
+        <button type="button" role="radio" aria-checked="false" data-p="1" data-i="p1">Biscuits fourrés</button>
+        <button type="button" role="radio" aria-checked="false" data-p="2" data-i="p2">Yaourt nature</button>
+        <button type="button" role="radio" aria-checked="false" data-p="3" data-i="p3">Gel douche</button>
+      </div>
+      <p class="demo-note" data-i="demo_note">Exemples à titre d'illustration.</p>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="how wrap" aria-labelledby="howT">
+    <h2 id="howT" data-i="how_t">En trois gestes</h2>
+    <ol class="steps">
+      <li><img src="screenshots/home.jpg" alt="" width="260" height="563" loading="lazy"><h3 data-i="s1t">Scannez le code-barres</h3><p data-i="s1p">Ou cherchez le produit par son nom. Ça marche aussi en rayon, sans tenir le téléphone droit.</p></li>
+      <li><img src="screenshots/halal.jpg" alt="" width="260" height="563" loading="lazy"><h3 data-i="s2t">Lisez le verdict</h3><p data-i="s2p">Halal, douteux ou haram selon votre école, avec l'ingrédient ou l'additif en cause expliqué.</p></li>
+      <li><img src="screenshots/health.jpg" alt="" width="260" height="563" loading="lazy"><h3 data-i="s3t">Choisissez mieux</h3><p data-i="s3p">Note santé sur 100, Nutri-Score, additifs à éviter et alternatives plus saines dans le même rayon.</p></li>
+    </ol>
   </section>
-  <section class="cards">
-    <article><h2 data-i="f1t">Halal selon votre école</h2><p data-i="f1p">Un verdict clair, avec les ingrédients et additifs en cause expliqués.</p></article>
-    <article><h2 data-i="f2t">Santé et additifs</h2><p data-i="f2p">Une note santé, les additifs décryptés et des alternatives plus sûres.</p></article>
-    <article><h2 data-i="f3t">Aliments, cosmétiques, médicaments</h2><p data-i="f3p">Un seul scan pour tout vérifier, y compris les rappels de produits.</p></article>
-    <article><h2 data-i="f4t">Respect de votre vie privée</h2><p data-i="f4p">Pas de publicité, pas de compte obligatoire, historique gardé sur votre téléphone.</p></article>
+
+  <section class="feats wrap" aria-labelledby="featT">
+    <h2 id="featT" data-i="feat_t">Tout ce que dit l'étiquette, en clair</h2>
+    <div class="feat-grid">
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><div><h3 data-i="f1t">Votre école, votre verdict</h3><p data-i="f1p">Hanafite, malékite, chaféite, hanbalite ou avis majoritaire : les règles changent pour les produits de la mer ou certains additifs, Bayyin suit la vôtre.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7.5 15h9"/></svg><div><h3 data-i="f2t">Plus de 500 additifs décryptés</h3><p data-i="f2p">Origine animale ou végétale, risques connus, ce que dit la science : chaque E-numéro expliqué en une phrase.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v4H7z"/><path d="M6 7h12v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M10 12h4M12 10v4"/></svg><div><h3 data-i="f3t">Aliments, cosmétiques, médicaments</h3><p data-i="f3p">Dentifrice, shampooing, gélules : la gélatine, l'alcool et les ingrédients d'origine animale sont repérés partout.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><div><h3 data-i="f4t">Alerte rappels</h3><p data-i="f4p">Si un produit que vous avez scanné est rappelé en France, Bayyin vous prévient.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><div><h3 data-i="f5t">Commerces halal autour de vous</h3><p data-i="f5p">Boucheries, restaurants et épiceries sur une carte, avec l'itinéraire et les horaires.</p></div></div>
+      <div class="feat"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><div><h3 data-i="f6t">Votre vie privée d'abord</h3><p data-i="f6p">Pas de publicité, pas de compte obligatoire. Votre historique reste sur votre téléphone.</p></div></div>
+    </div>
+  </section>
+
+  <section class="everyone" aria-labelledby="evT">
+    <div class="wrap ev-in">
+      <div>
+        <h2 id="evT" data-i="ev_t">Pas concerné par le halal ?</h2>
+        <p data-i="ev_p">Désactivez le verdict halal en un geste : Bayyin devient un scanner santé. Nutri-Score, additifs, allergènes et, autour de vous, les magasins bio et les restaurants végétariens.</p>
+      </div>
+      <div class="toggle" aria-hidden="true">
+        <span data-i="ev_toggle">Verdict halal</span><i class="sw"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq wrap" aria-labelledby="faqT">
+    <h2 id="faqT" data-i="faq_t">Questions fréquentes</h2>
+    <details><summary data-i="q1">Bayyin est-il vraiment gratuit ?</summary><p data-i="a1">Oui. Le scan, le verdict halal, la note santé et les additifs sont gratuits et sans publicité. Un abonnement Premium facultatif ajoute des outils comme le mode rayon et le comparateur.</p></details>
+    <details><summary data-i="q2">Comment Bayyin décide-t-il qu'un produit est halal ?</summary><p data-i="a2">Bayyin lit la liste d'ingrédients et les additifs, repère ceux d'origine animale ou alcoolisée, et applique les règles de votre école. Il signale aussi les labels halal présents sur le produit. C'est une aide à la décision, pas un avis religieux : en cas de doute, fiez-vous au label d'un organisme et à l'avis d'un savant.</p></details>
+    <details><summary data-i="q3">D'où viennent les données ?</summary><p data-i="a3">Des bases ouvertes Open Food Facts, Open Beauty Facts, de la base publique des médicaments et de RappelConso pour les rappels. Si un produit manque, vous pouvez photographier ses ingrédients pour l'analyser.</p></details>
+    <details><summary data-i="q4">Dans quelles langues ?</summary><p data-i="a4">Français, anglais, arabe, turc, allemand, espagnol, néerlandais, italien, ourdou, indonésien, malais et bengali.</p></details>
+  </section>
+
+  <section class="final" aria-labelledby="finT">
+    <svg class="hero-bg" aria-hidden="true"><rect width="100%" height="100%" fill="url(#khatam)"/></svg>
+    <div class="wrap final-in">
+      <h2 id="finT" data-i="fin_t">Le prochain produit, vous saurez.</h2>
+      <div class="stores">
+        <a class="store" href="https://apps.apple.com/app/id6828549276"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.8-.8-3-.8C7 7.3 5.6 8.2 4.8 9.6c-1.6 2.8-.4 6.9 1.2 9.1.8 1.1 1.7 2.3 2.9 2.3 1.2-.1 1.6-.8 3-.8s1.8.8 3 .8c1.3 0 2.1-1.1 2.8-2.2.9-1.3 1.3-2.5 1.3-2.6 0 0-2.6-1-2.6-3.6zM14.1 5.5c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.7-1 2.8 1 .1 2-.5 2.7-1.3z" fill="currentColor"/></svg><span><small data-i="ios_s">Télécharger dans</small><b>App Store</b></span></a>
+        <a class="store" href="https://play.google.com/store/apps/details?id=io.github.agozel5.bayyin"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 3.2l9.3 9.3-9.3 9.3c-.4-.2-.6-.6-.6-1.1V4.3c0-.5.2-.9.6-1.1zm10.4 10.4l2.6 2.6-11 6.3 8.4-8.9zm3.8-3.7l2.5 1.4c.8.5.8 1.3 0 1.8l-2.6 1.5-2.8-2.8 2.9-1.9zM6.5 1.8l11 6.3-2.6 2.6-8.4-8.9z" fill="currentColor"/></svg><span><small data-i="android_s">Disponible sur</small><b>Google Play</b></span></a>
+      </div>
+    </div>
   </section>
 </main>
+
 <footer>
-  <nav aria-label="Liens"><a href="legal/confidentialite.html" data-i="privacy">Confidentialité</a><a href="legal/conditions.html" data-i="terms">Conditions</a><a href="legal/mentions.html" data-i="legal">Mentions légales</a><a href="legal/contact.html" data-i="contact">Contact</a></nav>
-  <p>Bayyin · <a href="mailto:contact@bayyinapp.com">contact@bayyinapp.com</a></p>
+  <div class="wrap foot-in">
+    <a class="brand foot-brand" href="./"><img src="icon-192.png" alt="" width="28" height="28"><span>Bayyin</span></a>
+    <nav aria-label="Liens" data-i-aria="links"><a href="legal/confidentialite.html" data-i="privacy">Confidentialité</a><a href="legal/conditions.html" data-i="terms">Conditions</a><a href="legal/mentions.html" data-i="legal">Mentions légales</a><a href="legal/contact.html" data-i="contact">Contact</a><a href="mailto:contact@bayyinapp.com">contact@bayyinapp.com</a></nav>
+  </div>
 </footer>
 </body>
 </html>
