@@ -13,7 +13,8 @@ import { C } from "../theme";
 import { t } from "../i18n";
 import { normalizeScan } from "../core";
 import { STATUS_COLORS, dir } from "../theme";
-import { nameOf, verdictOf, profileOf, S } from "../view";
+import { nameOf, verdictOf, profileOf, S, healthTag } from "../view";
+import { halalOn } from "../storage";
 import { fetchProduct } from "../api";
 import { haptic, ms } from "../motion";
 import { playScan } from "../sound";
@@ -59,6 +60,13 @@ export function lookOf(p) {
   const al = profileOf(p).alert;
   const [haram] = STATUS_COLORS.haram, [doubt] = STATUS_COLORS.mashbouh;
   if (al === "no") return ["no", haram, t(`alert.${al}`)];
+  if (!halalOn()) {
+    // Mode santé : le symbole suit la note santé (pas de verdict halal)
+    const h = healthTag(p);
+    if (al === "maybe") return ["warn", doubt, t(`alert.${al}`)];
+    if (!h.grade) return ["dash", "#8A9790", h.label];
+    return [h.grade === "mauvais" ? "no" : h.grade === "mediocre" ? "warn" : "ok", h.color, h.label];
+  }
   if (st === "haram") return ["no", haram, S(st, "label")];
   if (st === "mashbouh") return ["question", doubt, S(st, "label")];
   if (al === "maybe") return ["warn", doubt, t(`alert.${al}`)];
@@ -153,7 +161,7 @@ export default function CameraScanner({ onCode, onClose, onManual, onPhoto, onAi
       res.product && res.product.then((p) => {
         if (!p) return;
         setFlash((f) => (f && f.code === code ? { ...f, p } : f));
-        const st = verdictOf(p).status; // vibration différente si le produit est douteux ou haram
+        const st = halalOn() ? verdictOf(p).status : null; // vibration différente si le produit est douteux ou haram
         if (st === "haram") haptic.error && haptic.error(); else if (st === "mashbouh") haptic.warn && haptic.warn();
       }).catch(() => {});
       setTimeout(() => { done.current = false; setFound(false); }, 1100);
@@ -240,16 +248,17 @@ export default function CameraScanner({ onCode, onClose, onManual, onPhoto, onAi
       </View>
 
       {basket && flash ? (() => {
-        const st = flash.p ? verdictOf(flash.p).status : null;
-        const [fg, bg] = st ? STATUS_COLORS[st] : ["#fff", "rgba(255,255,255,0.2)"];
+        const hm = !halalOn() && flash.p ? healthTag(flash.p) : null; // mode santé : la note au lieu du verdict
+        const st = flash.p && !hm ? verdictOf(flash.p).status : null;
+        const [fg, bg] = hm ? [hm.color, "rgba(255,255,255,0.92)"] : st ? STATUS_COLORS[st] : ["#fff", "rgba(255,255,255,0.2)"];
         return (
           <Pressable onPress={() => { haptic.tap(); onCode(flash.code); }} key={flash.code + (flash.p ? "p" : "")} style={{ position: "absolute", top: insets.top + 70, left: 16, right: 16, flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 16, backgroundColor: "rgba(12,20,16,0.82)" }} accessibilityLiveRegion="polite">
-            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: st ? fg : "#9AA59F" }} />
+            <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: st || hm ? fg : "#9AA59F" }} />
             <View style={{ flex: 1 }}>
               <Text numberOfLines={1} style={{ color: "#fff", fontWeight: "800", fontSize: 15 }}>{flash.p ? nameOf(flash.p) : flash.code}</Text>
               <Text style={{ color: "rgba(255,255,255,0.75)", fontSize: 12.5 }}>{t(flash.again ? "basket.again" : "basket.scanned")}</Text>
             </View>
-            {st ? <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99, backgroundColor: bg }}><Text style={{ color: fg, fontWeight: "800", fontSize: 12 }}>{S(st, "short")}</Text></View> : null}
+            {st || hm ? <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99, backgroundColor: bg }}><Text style={{ color: fg, fontWeight: "800", fontSize: 12 }}>{hm ? hm.short : S(st, "short")}</Text></View> : null}
             <View style={{ transform: [{ scaleX: dir().rtl ? -1 : 1 }] }}><Glyph name="chev" size={16} color="rgba(255,255,255,0.7)" /></View>
           </Pressable>
         );

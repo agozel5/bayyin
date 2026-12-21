@@ -9,6 +9,7 @@ import { Logo } from "./Icon";
 import { Khatam } from "./Cards";
 import { t, getLang, isRTL } from "../i18n";
 import { verdictOf, nameOf, scoreOf, S, kindOf } from "../view";
+import { halalOn } from "../storage";
 import { qrMatrix } from "../../../public/lib/qr.js";
 
 export const SHARE_W = 360, SHARE_H = 640;
@@ -90,6 +91,7 @@ const ShareCard = forwardRef(function ShareCard({ p, onReady }, ref) {
           <Text allowFontScaling={false} numberOfLines={2} style={{ fontSize: 22, fontWeight: "800", color: INK, lineHeight: 27, letterSpacing: -0.3, textAlign: ta }}>{nameOf(p)}</Text>
           {p.brand ? <Text allowFontScaling={false} numberOfLines={1} style={{ fontSize: 14.5, color: SOFT, textAlign: ta }}>{p.brand}</Text> : null}
         </View>
+        {halalOn() ? (
         <View style={{ borderRadius: 18, backgroundColor: vc, padding: 16, gap: 10, overflow: "hidden" }}>
           <Khatam opacity={0.13} />
           <View style={{ flexDirection: row, alignItems: "center", gap: 14 }}>
@@ -101,6 +103,7 @@ const ShareCard = forwardRef(function ShareCard({ p, onReady }, ref) {
           </View>
           <Text allowFontScaling={false} numberOfLines={2} style={{ color: "rgba(255,255,255,0.92)", fontSize: 12.5, lineHeight: 17, textAlign: ta }}>{S(v.status, "lead")}</Text>
         </View>
+        ) : null /* mode santé : pas de verdict halal sur la carte */}
         {s ? (
           <View style={{ flexDirection: row, alignItems: "center", gap: 14, borderRadius: 16, backgroundColor: "#fff", borderWidth: 0.7, borderColor: "#E3E8E2", padding: 12 }}>
             <Svg width={40} height={40} viewBox="0 0 40 40" style={{ transform: [{ rotate: "-90deg" }] }}>

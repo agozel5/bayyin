@@ -56,6 +56,7 @@ export async function initStorage() {
     toured: !!s.toured,
     notif: s.notif !== false, // alertes de rappel (si le téléphone les autorise)
     scanSound: s.scanSound === true, // son à la lecture d'un code (coupé par défaut)
+    halal: s.halal !== false, // faux = mode santé seul (pour qui ne cherche pas le halal) : aucun verdict halal affiché
     recipeAlerts: s.recipeAlerts !== false, // alerte quand la recette d'un produit suivi change
     notifAsked: !!s.notifAsked,
     scans: s.scans || 0, // nombre de fiches ouvertes (demande d'avis)
@@ -104,6 +105,8 @@ export const subscribe = (fn) => {
 
 // ---------- réglages ----------
 export const getSettings = () => settings;
+// Vérification halal active ? (désactivée = mode santé : Nutri-Score, additifs, allergènes, rappels)
+export const halalOn = () => !settings || settings.halal !== false;
 export function setSettings(patch) {
   settings = { ...settings, ...patch };
   save(K.settings, settings);

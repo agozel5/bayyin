@@ -63,7 +63,16 @@ export default function Onboarding({ onDone }) {
   } else if (step === 1) {
     body = (
       <View style={{ gap: 10 }}>
-        {Object.keys(SCHOOLS).map((s) => {
+        {/* Halal + santé, ou santé seule (non-musulmans) */}
+        <Text style={{ fontSize: 13, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.6, textAlign: dir().ta }}>{t("mode.onb_q")}</Text>
+        <View style={{ flexDirection: dir().row, gap: 8 }}>
+          {[true, false].map((h) => (
+            <Choice key={String(h)} on={(st.halal !== false) === h} onPress={() => setSettings({ halal: h })} style={{ flex: 1, paddingVertical: 12, paddingHorizontal: 10 }}>
+              <Text style={{ flex: 1, fontWeight: "800", fontSize: 14.5, color: C.fg, textAlign: "center" }}>{t(h ? "mode.onb_yes" : "mode.onb_no")}</Text>
+            </Choice>
+          ))}
+        </View>
+        {st.halal !== false ? Object.keys(SCHOOLS).map((s) => {
           const on = st.school === s;
           return (
             <Choice key={s} on={on} onPress={() => setSchool(s)}>
@@ -76,7 +85,7 @@ export default function Onboarding({ onDone }) {
               </View>
             </Choice>
           );
-        })}
+        }) : null}
       </View>
     );
   } else {

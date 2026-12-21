@@ -15,8 +15,8 @@ import { isDark, C, R, ALERT_COLORS, RISK_COLORS, GRADE_COLORS, LEVEL_COLORS, NO
 import { t, tn } from "../i18n";
 import { SOURCE_BY_ID, RISK_SOURCES, isMedicineCode } from "../core";
 import { fetchProduct, fetchAlternatives } from "../api";
-import { getSettings, getEntry, addToHistory, toggleFav, subscribe, getHistory } from "../storage";
-import { verdictOf, nameOf, scoreOf, S, isBarcode, noteText, fmt, errorText, kindOf, profileOf } from "../view";
+import { getSettings, getEntry, addToHistory, toggleFav, subscribe, getHistory, halalOn } from "../storage";
+import { verdictOf, nameOf, scoreOf, S, isBarcode, noteText, fmt, errorText, kindOf, profileOf, healthTag } from "../view";
 import { Top as Top2, VerdictHero, Confidence, SheetTabs, Chain, Reader, CertCard, Disclaimer, Panel, FlagCard as FlagCard2 } from "./SheetParts";
 import { Glyph, Art, Tile } from "./Art";
 import { ProductCard, Thumb } from "./Cards";
@@ -494,14 +494,15 @@ function productBlocks({ p, scanned, onOpen, onGotoSettings, onGotoProfile, onOc
       {p.ingredients && !food && kind !== "beauty" ? <Panel><Section title={t("detail.ingredients")}><Muted>{p.ingredients.replace(/_/g, "")}</Muted></Section></Panel> : null}
     </View>
   );
+  const hOn = halalOn(); // désactivé = mode santé : ni verdict ni onglet halal
   const tabs = [
-    { id: "halal", label: t("detail.halal"), mark: <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: VERDICT_DOT(v.status) }} />, el: halal },
+    hOn ? { id: "halal", label: t("detail.halal"), mark: <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: VERDICT_DOT(v.status) }} />, el: halal } : null,
     health ? { id: "health", label: t(food ? "detail.health" : kind === "beauty" ? "detail.cosmetic_tab" : "kind.medicine"), mark: s ? <View style={{ paddingHorizontal: 7, paddingVertical: 1, borderRadius: 99, backgroundColor: GRADE_COLORS[s.grade] }}><Text style={{ color: "#fff", fontSize: 12, fontWeight: "800" }}>{s.score}</Text></View> : null, el: health } : null,
     food || (kind === "beauty" && p.ingredients) ? { id: "compo", label: t("detail.compo_tab"), mark: null, el: compo } : null,
     // Environnement : chargé à l'ouverture de l'onglet (aliments d'Open Food Facts seulement)
     food && !p.local && isBarcode(p.code) ? { id: "planet", label: t("env.tab"), mark: null, el: <Panel><PlanetSection p={p} /></Panel> } : null,
   ].filter(Boolean);
-  const cur = tabs.some((x) => x.id === tab) ? tab : "halal";
+  const cur = tabs.some((x) => x.id === tab) ? tab : hOn ? "halal" : (tabs[0] || {}).id;
   // Les onglets restent collés en haut quand on fait défiler (comme la version web) :
   // la fiche est rendue en blocs séparés, directement dans la liste qui défile.
   return [
@@ -510,14 +511,14 @@ function productBlocks({ p, scanned, onOpen, onGotoSettings, onGotoProfile, onOc
       <FadeIn delay={40}><ProfileAlert p={p} onGotoProfile={onGotoProfile} /></FadeIn>
       <RecallBox p={p} />
       {isBarcode(p.code) ? <RecipeBox code={p.code} where="top" /> : null}
-      <FadeIn delay={60}><VerdictHero p={p} v={v} scanned={scanned} /></FadeIn>
+      <FadeIn delay={60}>{hOn ? <VerdictHero p={p} v={v} scanned={scanned} /> : <HealthHero p={p} />}</FadeIn>
       {isBarcode(p.code) ? <RecipeBox code={p.code} where="below" /> : null}
     </View>,
     <View key="tabs" style={{ backgroundColor: C.bg, paddingBottom: 12, paddingTop: 2 }}>
       <SheetTabs tabs={tabs} cur={cur} onTab={(x) => { setTab(x); onTabChange && onTabChange(); }} />
     </View>,
     <View key="body" style={{ gap: 14 }}>
-      <FadeIn key={cur} distance={6}>{tabs.find((x) => x.id === cur).el}</FadeIn>
+      {cur ? <FadeIn key={cur} distance={6}>{tabs.find((x) => x.id === cur).el}</FadeIn> : <Panel><Disclaimer /></Panel>}
       {!p.local && food ? <AlternativesSection p={p} onOpen={onOpen} /> : null}
       {report ? <ReportCard url={report} /> : null}
       <Panel gap={6}>
@@ -530,12 +531,27 @@ function productBlocks({ p, scanned, onOpen, onGotoSettings, onGotoProfile, onOc
     </View>,
   ];
 }
+// Mode santé : carte en tête de fiche à la couleur de la note (à la place du verdict halal)
+function HealthHero({ p }) {
+  const h = healthTag(p);
+  const s = scoreOf(p);
+  return (
+    <View style={[{ borderRadius: R.lg, backgroundColor: h.color, padding: 18, gap: 6 }, lift()]} accessibilityRole="summary" accessibilityLabel={h.label}>
+      <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, textAlign: dir().ta }}>{t("mode.health_kicker")}</Text>
+      <View style={{ flexDirection: dir().row, alignItems: "flex-end", gap: 10 }}>
+        <Text style={{ flex: 1, color: "#fff", fontSize: 28, fontWeight: "900", letterSpacing: -0.4, textAlign: dir().ta }}>{s ? t(`grade.${s.grade}`) : t("mode.no_score")}</Text>
+        {s ? <Text style={{ color: "#fff", fontSize: 30, fontWeight: "900" }}>{s.score}<Text style={{ fontSize: 15, fontWeight: "700", color: "rgba(255,255,255,0.85)" }}>/100</Text></Text> : null}
+      </View>
+      {s && s.nutriscore ? <Text style={{ color: "rgba(255,255,255,0.92)", fontSize: 14, fontWeight: "600", textAlign: dir().ta }}>{"Nutri-Score " + String(s.nutriscore).toUpperCase()}</Text> : null}
+    </View>
+  );
+}
 const VERDICT_DOT = (st) => ({ halal_certifie: "#169B57", halal_probable: "#3E8A49", mashbouh: "#EE8A1F", haram: "#E0423A", inconnu: "#97A39C" })[st];
 
 // Après un scan : un voile de la couleur du verdict descend du haut de l'écran et s'efface,
 // en même temps que la vibration (réussite, attention ou erreur)
 const FLASH = { halal_certifie: "#169B57", halal_probable: "#3E8A49", mashbouh: "#EE8A1F", haram: "#E0423A", inconnu: "#97A39C" };
-function VerdictFlash({ status }) {
+function VerdictFlash({ status, color: forced }) {
   const v = useRef(new Animated.Value(0)).current;
   const [done, setDone] = useState(!ms(1));
   useEffect(() => {
@@ -547,7 +563,7 @@ function VerdictFlash({ status }) {
     ]).start(() => setDone(true));
   }, []);
   if (done) return null;
-  const color = FLASH[status] || FLASH.inconnu;
+  const color = forced || FLASH[status] || FLASH.inconnu;
   return (
     <Animated.View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: "75%", opacity: v.interpolate({ inputRange: [0, 1, 2], outputRange: [0, 1, 0] }),
       transform: [{ translateY: v.interpolate({ inputRange: [0, 1, 2], outputRange: [-30, 0, 40] }) }] }}>
@@ -695,7 +711,7 @@ export default function ProductSheet({ code, product, fromScan, revealed, onClos
     if (!p) return;
     haptic.light();
     const s = scoreOf(p);
-    const text = t("sheet.share_text", { name: nameOf(p), status: S(verdictOf(p).status, "label"), health: s ? t(kindOf(p) === "beauty" ? "sheet.share_cosmetic" : "sheet.share_health", { n: s.score }) : "" });
+    const text = t("sheet.share_text", { name: nameOf(p), status: halalOn() ? S(verdictOf(p).status, "label") : healthTag(p).label, health: s ? t(kindOf(p) === "beauty" ? "sheet.share_cosmetic" : "sheet.share_health", { n: s.score }) : "" });
     const link = isBarcode(p.code) && shareUrl(p.code) ? `\n${shareUrl(p.code)}` : "";
     if (Platform.OS !== "web") {
       // La carte est dessinée hors de l'écran ; on attend que la photo du produit soit affichée (3,5 s au plus)
@@ -788,7 +804,7 @@ export default function ProductSheet({ code, product, fromScan, revealed, onClos
         ) : null}
       </Animated.ScrollView>
       </RevealProvider>
-      {fromScan && p && !state.loading ? <VerdictFlash key={p.code} status={verdictOf(p).status} /> : null}
+      {fromScan && p && !state.loading ? <VerdictFlash key={p.code} status={verdictOf(p).status} color={halalOn() ? null : healthTag(p).color} /> : null}
 
       {card && p ? (
         // hors de l'écran pour le partage ; au centre pour les captures de contrôle (web)

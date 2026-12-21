@@ -1,5 +1,14 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.title": "হালাল রায়",
+  "mode.halal_switch": "হালাল রায় দেখান",
+  "mode.halal_p": "বন্ধ থাকলে বাইয়িন শুধু স্বাস্থ্য দেখায়: Nutri-Score, স্কোর, সংযোজক, অ্যালার্জেন।",
+  "mode.onb_q": "আপনি কি হালাল রায় চান?",
+  "mode.onb_yes": "হ্যাঁ, হালাল ও স্বাস্থ্য",
+  "mode.onb_no": "না, শুধু স্বাস্থ্য",
+  "mode.no_score": "স্বাস্থ্য স্কোর নেই",
+  "mode.no_score_short": "স্কোর নেই",
+  "mode.health_kicker": "স্বাস্থ্য",
   "cos.watch_none": "তালিকায় নজর রাখার মতো কোনো উপাদান নেই।",
   "cos.watch_t": "যেসব উপাদানে নজর রাখবেন",
   "sound.p": "দোকানে স্ক্রিনের দিকে না তাকালে কাজে লাগে। ফোনের সাইলেন্ট মোড মানা হয়।",

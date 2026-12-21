@@ -8,7 +8,8 @@ import { Art, Glyph } from "./Art";
 import { C, R, VERDICT, GRADE_COLORS, ALERT_COLORS, STATUS_COLORS, dir, lift } from "../theme";
 const STATUS_PILL = (st) => STATUS_COLORS[st];
 import { t } from "../i18n";
-import { S, nameOf, verdictOf, scoreOf, kindOf, profileOf, alertLabel } from "../view";
+import { S, nameOf, verdictOf, scoreOf, kindOf, profileOf, alertLabel, healthTag } from "../view";
+import { halalOn } from "../storage";
 import { productArtKey, artByKey } from "../../../public/lib/product-art.js";
 import { RANK_ART, PLACE_ART } from "../../../public/lib/rank-art.js";
 import { haptic } from "../motion";
@@ -81,16 +82,17 @@ export function ScoreDot({ p, size = 13 }) {
 export function ProductCard({ p, onPress, fav, width = 214 }) {
   const st = verdictOf(p).status;
   const alert = profileOf(p).alert;
+  const hm = !halalOn() && healthTag(p); // mode santé : bandeau à la couleur de la note
   return (
     <Pressable
       onPress={() => { haptic.tap(); onPress(); }}
       accessibilityRole="button"
-      accessibilityLabel={`${nameOf(p)}, ${S(st, "label")}`}
+      accessibilityLabel={`${nameOf(p)}, ${hm ? hm.label : S(st, "label")}`}
       style={({ pressed }) => [{ width, borderRadius: R.lg, backgroundColor: C.surface, overflow: "hidden", transform: [{ scale: pressed ? 0.98 : 1 }] }, lift()]}
     >
-      <View style={{ flexDirection: dir().row, alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: VERDICT[st] }}>
-        <Glyph paths={STATUS_GLYPH[st]} size={15} color="#fff" width={2.6} />
-        <Text numberOfLines={1} style={{ color: "#fff", fontWeight: "700", fontSize: 13, flex: 1 }}>{S(st, "label")}</Text>
+      <View style={{ flexDirection: dir().row, alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: hm ? hm.color : VERDICT[st] }}>
+        {hm ? null : <Glyph paths={STATUS_GLYPH[st]} size={15} color="#fff" width={2.6} />}
+        <Text numberOfLines={1} style={{ color: "#fff", fontWeight: "700", fontSize: 13, flex: 1 }}>{hm ? hm.label : S(st, "label")}</Text>
         {fav ? <Glyph name="star" size={14} color="#FFD27A" /> : null}
       </View>
       <View style={{ flexDirection: dir().row, gap: 12, padding: 12, alignItems: "center" }}>
@@ -114,9 +116,10 @@ export function ListRow({ p, onPress, onLongPress, fav, when, first }) {
   const alert = profileOf(p).alert;
   const meta = [kindOf(p) !== "food" ? t(`kind.${kindOf(p)}`) : "", p.brand, when].filter(Boolean).join(" · ");
   const [fg, bg] = STATUS_PILL(st);
+  const hm = !halalOn(); // mode santé : pas de pastille halal, la note santé reste
   return (
     <Pressable onPress={() => { haptic.tap(); onPress(); }} onLongPress={onLongPress ? () => { haptic.light(); onLongPress(); } : undefined} delayLongPress={320}
-      accessibilityRole="button" accessibilityLabel={`${nameOf(p)}, ${S(st, "label")}`}
+      accessibilityRole="button" accessibilityLabel={`${nameOf(p)}, ${hm ? healthTag(p).label : S(st, "label")}`}
       style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 12, paddingVertical: 12, paddingHorizontal: 14, backgroundColor: pressed ? C.tint : "transparent",
         borderTopWidth: first ? 0 : 0.5, borderTopColor: C.line })}>
       <Thumb p={p} size={54} />
@@ -124,10 +127,12 @@ export function ListRow({ p, onPress, onLongPress, fav, when, first }) {
         <Text numberOfLines={2} style={{ color: C.fg, fontWeight: "700", fontSize: 15.5, lineHeight: 20, textAlign: dir().ta }}>{nameOf(p)}</Text>
         {meta ? <Text numberOfLines={1} style={{ color: C.muted, fontSize: 13, textAlign: dir().ta }}>{meta}</Text> : null}
         <View style={{ flexDirection: dir().row, alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <View style={{ flexDirection: dir().row, alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: bg }}>
-            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: fg }} />
-            <Text style={{ color: fg, fontSize: 12, fontWeight: "800" }}>{S(st, "short")}</Text>
-          </View>
+          {hm ? null : (
+            <View style={{ flexDirection: dir().row, alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 99, backgroundColor: bg }}>
+              <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: fg }} />
+              <Text style={{ color: fg, fontSize: 12, fontWeight: "800" }}>{S(st, "short")}</Text>
+            </View>
+          )}
           <ScoreDot p={p} size={12.5} />
           {alert ? <Text style={{ color: ALERT_COLORS[alert][0], fontSize: 12, fontWeight: "800" }}>{alertLabel(p)}</Text> : null}
           {fav ? <Glyph name="star" size={14} color="#E9A100" /> : null}

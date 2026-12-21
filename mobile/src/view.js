@@ -3,6 +3,7 @@ import { classifyAny, checkProfile } from "./core";
 import { getSettings } from "./storage";
 import { isPremium } from "./premium";
 import { t, getLang, locale } from "./i18n";
+import { GRADE_COLORS } from "./theme";
 
 // Le verdict est recalculé à l'affichage pour suivre les réglages actuels.
 export const verdictOf = (p) => (p.raw ? classifyAny(p.raw, getSettings()) : p.verdict);
@@ -25,6 +26,12 @@ export const nameOf = (p) => {
   return n[getLang()] || p.name || n.any || n.en || t("product.unnamed");
 };
 export const scoreOf = (p) => (p.health && p.health.score) || null;
+// Mode santé (vérification halal désactivée) : l'étiquette du produit est sa note santé
+export function healthTag(p) {
+  const s = scoreOf(p);
+  if (!s) return { color: "#8A9790", label: t("mode.no_score"), short: t("mode.no_score_short"), grade: null };
+  return { color: GRADE_COLORS[s.grade], label: `${t(`grade.${s.grade}`)} · ${s.score}/100`, short: t(`grade.${s.grade}`), grade: s.grade, score: s.score };
+}
 export const S = (st, part) => t(`status.${st}.${part}`);
 export const isBarcode = (code) => /^\d+$/.test(String(code));
 

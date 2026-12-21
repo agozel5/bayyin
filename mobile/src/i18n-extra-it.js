@@ -1,5 +1,14 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.title": "Verdetto halal",
+  "mode.halal_switch": "Mostra il verdetto halal",
+  "mode.halal_p": "Disattivato, Bayyin mostra solo la salute: Nutri-Score, voto, additivi, allergeni.",
+  "mode.onb_q": "Volete il verdetto halal?",
+  "mode.onb_yes": "Sì, halal e salute",
+  "mode.onb_no": "No, solo salute",
+  "mode.no_score": "Voto salute non disponibile",
+  "mode.no_score_short": "Nessun voto",
+  "mode.health_kicker": "Salute",
   "cos.watch_none": "Nessun ingrediente da tenere d'occhio nella lista.",
   "cos.watch_t": "Ingredienti da tenere d'occhio",
   "sound.p": "Comodo in negozio quando non guardate lo schermo. La modalità silenziosa è rispettata.",

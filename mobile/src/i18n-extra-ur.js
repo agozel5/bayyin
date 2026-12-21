@@ -1,5 +1,14 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.title": "حلال فیصلہ",
+  "mode.halal_switch": "حلال فیصلہ دکھائیں",
+  "mode.halal_p": "بند ہونے پر بیّن صرف صحت دکھاتا ہے: Nutri-Score، اسکور، اضافی اجزا، الرجی۔",
+  "mode.onb_q": "کیا آپ حلال فیصلہ چاہتے ہیں؟",
+  "mode.onb_yes": "ہاں، حلال اور صحت",
+  "mode.onb_no": "نہیں، صرف صحت",
+  "mode.no_score": "صحت اسکور دستیاب نہیں",
+  "mode.no_score_short": "اسکور نہیں",
+  "mode.health_kicker": "صحت",
   "cos.watch_none": "فہرست میں کوئی توجہ طلب جز نہیں۔",
   "cos.watch_t": "توجہ طلب اجزا",
   "sound.p": "دکان میں مفید جب آپ اسکرین نہیں دیکھ رہے۔ فون کا خاموش موڈ برقرار رہتا ہے۔",

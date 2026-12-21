@@ -1,5 +1,14 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.title": "Status halal",
+  "mode.halal_switch": "Tunjukkan status halal",
+  "mode.halal_p": "Apabila dimatikan, Bayyin hanya menunjukkan kesihatan: Nutri-Score, skor, bahan tambah, alergen.",
+  "mode.onb_q": "Mahu status halal?",
+  "mode.onb_yes": "Ya, halal dan kesihatan",
+  "mode.onb_no": "Tidak, kesihatan sahaja",
+  "mode.no_score": "Skor kesihatan tiada",
+  "mode.no_score_short": "Tiada skor",
+  "mode.health_kicker": "Kesihatan",
   "cos.watch_none": "Tiada ramuan yang perlu diawasi dalam senarai.",
   "cos.watch_t": "Ramuan yang perlu diawasi",
   "sound.p": "Berguna di kedai apabila tidak melihat skrin. Mod senyap telefon dihormati.",
