@@ -47,7 +47,9 @@ export default function Tour({ start = 0, onDone, onScan }) {
     if (last) { setBox(null); return; }
     // petite attente : l'écran d'accueil peut finir de se mettre en place
     const id = setTimeout(() => measure(step.id).then((b) => live && setBox(b)), 60);
-    return () => { live = false; clearTimeout(id); };
+    // deuxième mesure : si l'écran glissait encore (changement d'onglet), le halo se recale à sa place
+    const id2 = setTimeout(() => measure(step.id).then((b) => live && b && setBox((o) => (o && Math.abs(o.x - b.x) < 1 && Math.abs(o.y - b.y) < 1 && o.w === b.w && o.h === b.h ? o : b))), 450);
+    return () => { live = false; clearTimeout(id); clearTimeout(id2); };
   }, [i]);
 
   const next = () => { haptic.tap(); if (last) onDone(); else setI(i + 1); };

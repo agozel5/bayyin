@@ -445,7 +445,9 @@ function Main() {
   const [onboard, setOnboard] = useState(() => !getSettings().onboarded && !(typeof window !== "undefined" && window.__bayyinShots));
   useEffect(() => {
     if (onboard || getSettings().toured) return;
-    const id = setTimeout(() => setTour((v) => (v === null ? 0 : v)), 900);
+    // La visite éclaire des éléments de l'accueil : si on a changé d'onglet entre-temps,
+    // on revient d'abord sur l'accueil, sinon les halos sont mesurés sur un écran caché (décalés)
+    const id = setTimeout(() => setTour((v) => { if (v !== null) return v; clearStack(); setTab("scan"); return 0; }), 900);
     return () => clearTimeout(id);
   }, [onboard]);
 
