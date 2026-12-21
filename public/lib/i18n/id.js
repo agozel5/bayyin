@@ -1189,7 +1189,6 @@ export default {
   "fb.ph.other": "Pesan Anda",
   "fb.send": "Kirim",
   "fb.via_mail": "Aplikasi e-mail Anda terbuka dengan pesan yang sudah siap: tinggal kirim.",
-  "fb.via_github": "Pesan terbuka di GitHub, tempat proyek ini dikelola (diperlukan akun gratis).",
   "fb.thanks": "Terima kasih atas masukan Anda!",
   "add.sub": "Semua aditif: asal, halal, dan kesehatan.",
   "add.mode_e": "Nomor E",

@@ -1189,7 +1189,6 @@ export default {
   "fb.ph.other": "Il Suo messaggio",
   "fb.send": "Invia",
   "fb.via_mail": "La Sua app di posta si apre con il messaggio pronto: basta inviarlo.",
-  "fb.via_github": "Il messaggio si apre su GitHub, dove viene seguito il progetto (serve un account gratuito).",
   "fb.thanks": "Grazie per il Suo commento!",
   "add.sub": "Tutti gli additivi: origine, halal e salute.",
   "add.mode_e": "Numeri E",

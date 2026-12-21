@@ -1195,7 +1195,6 @@ export default {
   "fb.ph.other": "Votre message",
   "fb.send": "Envoyer",
   "fb.via_mail": "Votre application d'e-mail s'ouvre avec le message prêt : il ne reste qu'à l'envoyer.",
-  "fb.via_github": "Le message s'ouvre sur GitHub, où le projet est suivi (un compte gratuit est demandé).",
   "fb.thanks": "Merci pour votre avis !",
   // ---------- encyclopédie des additifs ----------
   "add.sub": "Tous les additifs : origine, halal et santé.",

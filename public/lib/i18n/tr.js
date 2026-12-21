@@ -1181,7 +1181,6 @@ export default {
   "fb.ph.other": "Mesajınız",
   "fb.send": "Gönder",
   "fb.via_mail": "E-posta uygulamanız mesaj hazır şekilde açılır: yalnızca gönderin.",
-  "fb.via_github": "Mesaj projenin takip edildiği GitHub'da açılır (ücretsiz hesap gerekir).",
   "fb.thanks": "Görüşünüz için teşekkürler!",
   // ---------- encyclopédie des additifs ----------
   "add.sub": "Tüm katkı maddeleri: köken, helal ve sağlık.",

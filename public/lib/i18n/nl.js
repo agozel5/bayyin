@@ -1189,7 +1189,6 @@ export default {
   "fb.ph.other": "Uw bericht",
   "fb.send": "Verzenden",
   "fb.via_mail": "Uw e-mailapp opent met het bericht klaar: u hoeft het alleen te verzenden.",
-  "fb.via_github": "Het bericht opent op GitHub, waar het project wordt bijgehouden (een gratis account is vereist).",
   "fb.thanks": "Bedankt voor uw feedback!",
   "add.sub": "Alle additieven: herkomst, halal en gezondheid.",
   "add.mode_e": "E-nummers",

@@ -1189,7 +1189,6 @@ export default {
   "fb.ph.other": "Ihre Nachricht",
   "fb.send": "Senden",
   "fb.via_mail": "Ihre E-Mail-App öffnet sich mit der fertigen Nachricht: Sie müssen sie nur noch senden.",
-  "fb.via_github": "Die Nachricht öffnet sich auf GitHub, wo das Projekt verwaltet wird (ein kostenloses Konto ist erforderlich).",
   "fb.thanks": "Danke für Ihr Feedback!",
   "add.sub": "Alle Zusatzstoffe: Herkunft, Halal und Gesundheit.",
   "add.mode_e": "E-Nummern",
