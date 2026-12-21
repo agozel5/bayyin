@@ -2,7 +2,7 @@
 // en-tête avec retour, carte d'accueil illustrée, choix de la photo, lecture du texte.
 import { LockTag } from "./PremiumLock";
 import React, { useEffect, useRef, useState } from "react";
-import { View, ScrollView, Pressable, Platform, Modal, Animated, Easing, Image } from "react-native";
+import { View, ScrollView, Pressable, Platform, Modal, Animated, Easing, Image, useWindowDimensions } from "react-native";
 import { Text } from "./Text";
 import SafeWebView, { PAGE_BASE } from "./SafeWebView";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -297,6 +297,73 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
                 : selected === it.id ? <Glyph name="check" size={20} color={C.brand} width={2.6} /> : <View style={{ width: 20 }} />}
             </Pressable>
           ))}
+        </ScrollView>
+      </Animated.View>
+    </Modal>
+  );
+}
+
+/** Panneau « Tous les outils » : les outils rangés par situation (magasin, restaurant, voyage) */
+export function ToolsSheet({ visible, onClose, title, subtitle, banner, sections, footer }) {
+  const insets = useSafeAreaInsets();
+  const { height: H } = useWindowDimensions();
+  const y = useRef(new Animated.Value(1)).current;
+  const [shown, setShown] = useState(visible);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (visible) {
+      setShown(true); setSettled(false); y.setValue(1);
+      Animated.timing(y, { toValue: 0, duration: ms(300), easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(() => setSettled(true));
+    } else if (shown) {
+      setSettled(false);
+      Animated.timing(y, { toValue: 1, duration: ms(200), easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => setShown(false));
+    }
+  }, [visible]);
+  const pick = (it) => { haptic.tap(); onClose(); setTimeout(() => it.onPress && it.onPress(), ms(1) ? 220 : 0); };
+  const free = (
+    <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: C.brandSoft }}>
+      <Text style={{ fontSize: 11.5, fontWeight: "800", color: C.brand }}>{t("tools.free")}</Text>
+    </View>
+  );
+  return (
+    <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
+      <Animated.View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)", opacity: y.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />
+      </Animated.View>
+      <Animated.View accessibilityViewIsModal style={{ position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: H - insets.top - 30, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+        paddingTop: 10, transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, H] }) }] }}>
+        <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: insets.bottom + 22, gap: 8 }} bounces={false}>
+          <Txt accessibilityRole="header" style={{ fontSize: 22, fontWeight: "800", paddingHorizontal: 4 }}>{title}</Txt>
+          {subtitle ? <Muted style={{ fontSize: 14, paddingHorizontal: 4, marginTop: -4 }}>{subtitle}</Muted> : null}
+          {banner}
+          {sections.map((sec) => (
+            <View key={sec.title} style={{ gap: 8, marginTop: 10 }}>
+              <View style={{ flexDirection: dir().row, alignItems: "center", gap: 8, paddingHorizontal: 4 }}>
+                <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: sec.color + "26", alignItems: "center", justifyContent: "center" }}>
+                  <Glyph paths={sec.icon} size={15} color={sec.color} width={2.2} />
+                </View>
+                <Txt accessibilityRole="header" style={{ fontSize: 15.5, fontWeight: "800" }}>{sec.title}</Txt>
+              </View>
+              <View style={[{ backgroundColor: C.surface, borderRadius: R.xl, overflow: "hidden" }, lift()]}>
+                {sec.items.map((it, i) => (
+                  <Pressable key={it.id} onPress={() => pick(it)} accessibilityRole="button" accessibilityLabel={`${it.title}. ${it.sub || ""}${it.locked ? `, ${t("premium.locked")}` : ""}`}
+                    style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 14, paddingVertical: 14, paddingHorizontal: 14, borderTopWidth: i ? 0.5 : 0, borderTopColor: C.line, backgroundColor: pressed ? C.tint : "transparent" })}>
+                    <Tile color={it.color} paths={it.paths} size={44} />
+                    <View style={{ flex: 1, gap: 3 }}>
+                      <View style={{ flexDirection: dir().row, alignItems: "center", flexWrap: "wrap", gap: 8 }}>
+                        <Txt style={{ fontWeight: "800", fontSize: 16 }}>{it.title}</Txt>
+                        {it.locked ? <LockTag /> : it.free ? free : null}
+                      </View>
+                      {it.sub ? <Muted style={{ fontSize: 13.5, lineHeight: 18 }}>{it.sub}</Muted> : null}
+                    </View>
+                    <Glyph name="chev" size={17} color={C.faint} />
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          ))}
+          {footer}
         </ScrollView>
       </Animated.View>
     </Modal>

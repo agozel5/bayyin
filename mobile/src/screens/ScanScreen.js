@@ -1,6 +1,6 @@
 // Accueil : bandeau vert (bonjour et bilan de la semaine, ou présentation), scan en un geste,
 // derniers produits, réglage suivi, astuce du jour et ce que l'app vérifie.
-import { useLocked, LockDot } from "../components/PremiumLock";
+import { useLocked, LockDot, GOLD } from "../components/PremiumLock";
 import Ramadan from "../components/Ramadan";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { View, TextInput, Pressable, ScrollView, Animated, Easing, useWindowDimensions } from "react-native";
@@ -13,13 +13,14 @@ import { Txt, Muted, Row, Message, FadeIn, FONT_MAX } from "../components/ui";
 import Screen, { ScrollY } from "../components/Screen";
 import { C, R, dir, lift, isDark, STATUS_COLORS } from "../theme";
 import { t, tn, tPlain } from "../i18n";
-import { halalOn, getHistory, getSettings, getEntry } from "../storage";
+import { halalOn, getHistory, getSettings, setSettings, getEntry } from "../storage";
+import { fetchPlaces } from "../../../public/lib/places.js";
 import { verdictOf, profileOf, nameOf } from "../view";
 import { hasProfile } from "../core";
 import { haptic, ms } from "../motion";
 import { tourRef } from "../components/Tour";
 import { cap, longDate } from "../recalls";
-import { TOOL_ICONS, TOOL_COLORS, ChoiceSheet } from "../components/ToolKit";
+import { TOOL_ICONS, TOOL_COLORS, ChoiceSheet, ToolsSheet } from "../components/ToolKit";
 import { changeLine } from "../recipewatch";
 import { worse } from "../../../public/lib/recipe.js";
 
@@ -121,10 +122,60 @@ export function tileFont(lines, width) {
   return Math.max(9, Math.min(12, Math.floor((width / (longest * 0.66)) * 2) / 2));
 }
 
-const PREMIUM_TOOLS = ["aisle", "basket", "compare"]; // tuiles de l'accueil réservées à Premium
-export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
+const PREMIUM_TOOLS = ["aisle", "basket", "compare", "menu", "travel"]; // outils réservés à Premium
+const TI = {
+  aisle: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><circle cx="12" cy="16" r="2.2"/>',
+  places: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+  basket: '<path d="M5 8h14l-1.5 11a1 1 0 0 1-1 .9H7.5a1 1 0 0 1-1-.9z"/><path d="M9 8l3-4 3 4"/>',
+  compare: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>',
+};
+const GRID = '<rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/>';
+const SEC_ICONS = {
+  store: '<path d="M3.5 5.5h2.2l2 10.5h9.5l2.2-7.5H6.6"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="16.5" cy="19.5" r="1.3"/>',
+  resto: '<path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 8V6M10 6h4"/>',
+  travel: '<path d="M2.5 19h19M4 15.5l3.5-.8 3-6L13 8l-1.5 6 6-1.4a1.6 1.6 0 0 1 .7 3.1L5.6 18.6z"/>',
+};
+// Raccourcis de l'accueil : les trois outils les plus utilisés (au départ : commerces, mode rayon, carte de restaurant)
+const DEFAULT_FAV = ["places", "aisle", "menu"];
+export function favTools() {
+  const use = getSettings().toolUse || {};
+  return [...DEFAULT_FAV, "basket", "compare", "travel"]
+    .map((id, i) => [id, use[id] || 0, i])
+    .sort((a, b) => b[1] - a[1] || a[2] - b[2])
+    .slice(0, 3).map((x) => x[0]);
+}
+const markTool = (id) => { const use = { ...(getSettings().toolUse || {}) }; use[id] = (use[id] || 0) + 1; setSettings({ toolUse: use }); };
+// Nombre de commerces à moins de 1 km, sans jamais demander la position : seulement si elle est déjà autorisée
+async function nearCount(mode) {
+  if (typeof window !== "undefined" && window.__bayyinPlacesAt) { const c = window.__bayyinPlacesAt; return (await fetchPlaces(c.lat, c.lon, 1000, mode)).list.length; }
+  const Location = require("expo-location");
+  const perm = await Location.getForegroundPermissionsAsync();
+  if (!perm.granted) return 0;
+  const pos = await Location.getLastKnownPositionAsync({ maxAge: 30 * 60 * 1000 });
+  if (!pos) return 0;
+  const res = await fetchPlaces(pos.coords.latitude, pos.coords.longitude, 1000, mode);
+  return res.list.length;
+}
+export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, onPremium, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
   const locked = useLocked(); // cadenas sur les fonctions Premium
   const tileW = (Math.min(useWindowDimensions().width, 700) - 40 - 30) / 4 - 6; // largeur utile d'une tuile d'outil
+  const [toolsOpen, setToolsOpen] = useState(false); // panneau « Tous les outils »
+  const [near, setNear] = useState(0); // commerces à moins de 1 km (seulement si la position est déjà autorisée)
+  const tools = {
+    aisle: { color: "#1FA597", paths: TI.aisle, label: t("aisle.title"), sub: t("aisle.promo"), go: onAisle },
+    places: { color: "#2F6FC0", paths: TI.places, label: t(halalOn() ? "home.tool_places" : "mode.tool_places"), sub: t(halalOn() ? "tools.d_places" : "mode.tools_d_places"), go: onPlaces, free: true },
+    basket: { color: "#E0457B", paths: TI.basket, label: t("basket.mode"), sub: t("tools.d_basket"), go: basketCount ? onOpenBasket : onBasketMode },
+    compare: { color: "#4C64D6", paths: TI.compare, label: t("cmp.title"), sub: t("tools.d_compare"), go: onCompare },
+    menu: { color: TOOL_COLORS.menu, paths: TOOL_ICONS.menu, label: t("menu.title"), sub: t("photo.menu_p"), go: onMenu },
+    travel: { color: TOOL_COLORS.travel, paths: TOOL_ICONS.travel, label: t("travel.title"), sub: t("photo.travel_p"), go: onTravel },
+  };
+  const sheetItem = (id) => ({ id, color: tools[id].color, paths: tools[id].paths, title: tools[id].label, sub: tools[id].sub, free: tools[id].free,
+    locked: locked && PREMIUM_TOOLS.includes(id), onPress: () => { markTool(id); tools[id].go && tools[id].go(); } });
+  const openTools = () => {
+    if (!getSettings().toolsSeen) setSettings({ toolsSeen: true });
+    setToolsOpen(true);
+    nearCount(halalOn() ? "halal" : "health").then((n) => setNear(n || 0)).catch(() => {});
+  };
   const [code, setCode] = useState("");
   // Tirage vers le bas : le bandeau vert s'agrandit légèrement (effet élastique)
   const sy = useContext(ScrollY);
@@ -290,18 +341,19 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
         );
       })() : null}
 
-      {/* Outils, comme la version web : mode rayon, commerces, mode courses, comparer */}
+      {/* Outils : trois raccourcis (les plus utilisés) et « Tous les outils », rangés par situation */}
+      <Txt accessibilityRole="header" style={{ fontSize: 20, fontWeight: "800", marginTop: 4, marginBottom: -2 }}>{t("tools.title")}</Txt>
       <View style={{ flexDirection: dir().row, gap: 10 }}>
-        {[
-          ["aisle", "#1FA597", '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><circle cx="12" cy="16" r="2.2"/>', t("aisle.title"), onAisle],
-          ["places", "#2F6FC0", '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', t(halalOn() ? "home.tool_places" : "mode.tool_places"), onPlaces],
-          ["basket", "#E0457B", '<path d="M5 8h14l-1.5 11a1 1 0 0 1-1 .9H7.5a1 1 0 0 1-1-.9z"/><path d="M9 8l3-4 3 4"/>', t("basket.mode"), basketCount ? onOpenBasket : onBasketMode],
-          ["compare", "#4C64D6", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', t("cmp.title"), onCompare],
-        ].map(([id, color, paths, label, go]) => { const lk = locked && PREMIUM_TOOLS.includes(id) && !(id === "basket" && basketCount); return (
-          <Pressable key={id} onPress={() => { haptic.tap(); go && go(); }} accessibilityRole="button" accessibilityLabel={(id === "basket" && basketCount ? `${label}, ${basketCount}` : label) + (lk ? `, ${t("premium.locked")}` : "")}
+        {[...favTools(), "all"].map((id) => {
+          const tl = id === "all" ? { color: "#5E6B64", paths: GRID, label: t("tools.all"), go: openTools } : tools[id];
+          const label = tl.label;
+          const lk = locked && PREMIUM_TOOLS.includes(id) && !(id === "basket" && basketCount);
+          const isNew = id === "all" && !getSettings().toolsSeen;
+          return (
+          <Pressable key={id} onPress={() => { haptic.tap(); if (id !== "all") markTool(id); tl.go && tl.go(); }} accessibilityRole="button" accessibilityLabel={(id === "basket" && basketCount ? `${label}, ${basketCount}` : label) + (lk ? `, ${t("premium.locked")}` : "") + (isNew ? `, ${t("tools.new")}` : "")}
             style={({ pressed }) => [{ flex: 1, alignItems: "center", gap: 8, paddingVertical: 14, paddingHorizontal: 2, borderRadius: R.lg, backgroundColor: C.surface, transform: [{ scale: pressed ? 0.95 : 1 }] }, lift()]}>
             <View>
-              <Tile color={color} paths={paths} size={42} />
+              <Tile color={tl.color} paths={tl.paths} size={42} />
               {id === "basket" && basketCount ? (
                 <View style={{ position: "absolute", top: -7, [dir().rtl ? "left" : "right"]: -9, minWidth: 22, height: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: C.brand, borderWidth: 2, borderColor: C.surface, alignItems: "center", justifyContent: "center" }}>
                   <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "900" }}>{basketCount}</Text>
@@ -309,12 +361,43 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
               ) : null}
               {lk ? <View style={{ position: "absolute", top: -6, [dir().rtl ? "left" : "right"]: -8 }}><LockDot size={20} border={C.surface} /></View> : null}
             </View>
+            {isNew ? (
+              <View style={{ position: "absolute", top: -9, alignSelf: "center", paddingHorizontal: 6, paddingVertical: 1.5, borderRadius: 8, backgroundColor: C.brand, borderWidth: 2, borderColor: C.surface }}>
+                <Text maxFontSizeMultiplier={1.1} style={{ color: "#fff", fontSize: 9.5, fontWeight: "900" }}>{t("tools.new")}</Text>
+              </View>
+            ) : null}
             {(() => { const ls = tileLines(label); const fs = tileFont(ls, tileW); return (
               <Text numberOfLines={ls.length} maxFontSizeMultiplier={1.15} adjustsFontSizeToFit minimumFontScale={0.6} style={{ alignSelf: "stretch", fontSize: fs, lineHeight: Math.round(fs * 1.25), fontWeight: "800", color: C.fg, textAlign: "center" }}>{ls.join("\n")}</Text>
             ); })()}
           </Pressable>
         ); })}
       </View>
+      <ToolsSheet visible={toolsOpen} onClose={() => setToolsOpen(false)} title={t("tools.all")} subtitle={t("tools.all_p")}
+        banner={near ? (
+          <Pressable onPress={() => { haptic.tap(); setToolsOpen(false); setTimeout(() => { markTool("places"); onPlaces && onPlaces(); }, ms(1) ? 220 : 0); }} accessibilityRole="button"
+            style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 10, padding: 13, marginTop: 6, borderRadius: 16, backgroundColor: pressed ? "#2F6FC033" : "#2F6FC01F", borderWidth: 1, borderColor: "#2F6FC040" })}>
+            <Glyph paths={tools.places.paths} size={18} color="#5C93E6" width={2.2} />
+            <Txt style={{ flex: 1, fontSize: 14, lineHeight: 19, fontWeight: "700" }}>{tn(halalOn() ? "tools.near" : "mode.tools_near", near)}</Txt>
+            <Glyph name="chev" size={16} color={C.faint} />
+          </Pressable>
+        ) : null}
+        sections={[
+          { title: t("tools.sec_store"), color: "#1FA597", icon: SEC_ICONS.store, items: ["aisle", "basket", "compare"].map(sheetItem) },
+          { title: t("tools.sec_resto"), color: "#E46A3C", icon: SEC_ICONS.resto, items: ["menu", "places"].map(sheetItem) },
+          { title: t("tools.sec_travel"), color: "#2F8FCF", icon: SEC_ICONS.travel, items: ["travel"].map(sheetItem) },
+        ]}
+        footer={locked && onPremium ? (
+          <Pressable onPress={() => { haptic.tap(); setToolsOpen(false); setTimeout(onPremium, ms(1) ? 220 : 0); }} accessibilityRole="button"
+            style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 12, marginTop: 14, padding: 14, borderRadius: 18, backgroundColor: pressed ? GOLD + "33" : GOLD + "1F", borderWidth: 1, borderColor: GOLD + "55" })}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Txt style={{ fontWeight: "800", fontSize: 15.5 }}>{t("tools.prem_t")}</Txt>
+              <Muted style={{ fontSize: 13 }}>{t("tools.prem_p")}</Muted>
+            </View>
+            <View style={{ paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, backgroundColor: GOLD }}>
+              <Text style={{ fontWeight: "800", fontSize: 14, color: "#1D1606" }}>{t("tools.prem_go")}</Text>
+            </View>
+          </Pressable>
+        ) : null} />
 
       {/* Classements : les meilleurs produits halal de chaque rayon */}
       <Pressable ref={tourRef("rankings")} onPress={() => { haptic.tap(); onRankings && onRankings(); }} accessibilityRole="button"
