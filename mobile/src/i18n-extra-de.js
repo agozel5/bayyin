@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.cos_line": "{n} Inhaltsstoff(e) im Blick behalten",
+  "mode.cos_none": "Kein bedenklicher Inhaltsstoff gefunden",
+  "mode.cos_noingr": "Zutatenliste fehlt: fotografieren Sie sie zur Analyse",
+  "mode.med_line": "Lesen Sie die Packungsbeilage und fragen Sie Ihren Apotheker",
   "mode.onb_t": "Was Sie sehen möchten",
   "mode.onb_p": "Bayyin bewertet die Gesundheit jedes Produkts. Das Halal-Urteil ist optional und jederzeit in den Einstellungen aktivierbar.",
   "mode.title": "Halal-Urteil",

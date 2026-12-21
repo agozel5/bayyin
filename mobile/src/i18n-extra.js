@@ -11,6 +11,10 @@ import bn from "./i18n-extra-bn";
 export const EXTRA = {
   de, es, ur, id, nl, it, ms, bn,
   fr: {
+    "mode.cos_line": "{n} ingrédient(s) à surveiller",
+    "mode.cos_none": "Aucun ingrédient préoccupant repéré",
+    "mode.cos_noingr": "Liste d'ingrédients manquante : photographiez-la pour l'analyser",
+    "mode.med_line": "Consultez la notice et demandez conseil à votre pharmacien",
     "mode.onb_t": "Ce que vous voulez voir",
     "mode.onb_p": "Bayyin note la santé de chaque produit. Le verdict halal est en option, activable à tout moment dans les réglages.",
     "mode.title": "Verdict halal",
@@ -260,6 +264,10 @@ export const EXTRA = {
     "widget.scan": "Scanner",
   },
   en: {
+    "mode.cos_line": "{n} ingredient(s) to watch",
+    "mode.cos_none": "No concerning ingredient found",
+    "mode.cos_noingr": "Ingredient list missing: take a photo of it to analyse it",
+    "mode.med_line": "Read the leaflet and ask your pharmacist for advice",
     "mode.onb_t": "What you want to see",
     "mode.onb_p": "Bayyin rates the health of every product. The halal verdict is optional and can be turned on anytime in settings.",
     "mode.title": "Halal verdict",
@@ -509,6 +517,10 @@ export const EXTRA = {
     "widget.scan": "Scan",
   },
   ar: {
+    "mode.cos_line": "{n} مكوّن يستحق الانتباه",
+    "mode.cos_none": "لا توجد مكوّنات مقلقة",
+    "mode.cos_noingr": "قائمة المكوّنات غير متوفرة: صوّرها لتحليلها",
+    "mode.med_line": "اقرأ النشرة واستشر الصيدلي",
     "mode.onb_t": "ما تريد رؤيته",
     "mode.onb_p": "يقيّم بيّن صحة كل منتج. حكم الحلال اختياري ويمكن تفعيله في أي وقت من الإعدادات.",
     "mode.title": "حكم الحلال",
@@ -758,6 +770,10 @@ export const EXTRA = {
     "widget.scan": "مسح",
   },
   tr: {
+    "mode.cos_line": "Dikkat edilecek {n} bileşen",
+    "mode.cos_none": "Endişe verici bileşen bulunmadı",
+    "mode.cos_noingr": "Bileşen listesi yok: analiz için fotoğrafını çekin",
+    "mode.med_line": "Prospektüsü okuyun ve eczacınıza danışın",
     "mode.onb_t": "Görmek istedikleriniz",
     "mode.onb_p": "Bayyin her ürünün sağlığını puanlar. Helal kararı isteğe bağlıdır, ayarlardan istediğiniz zaman açılabilir.",
     "mode.title": "Helal kararı",

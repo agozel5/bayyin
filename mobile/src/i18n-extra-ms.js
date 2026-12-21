@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.cos_line": "{n} bahan perlu diberi perhatian",
+  "mode.cos_none": "Tiada bahan yang membimbangkan",
+  "mode.cos_noingr": "Senarai bahan tiada: ambil gambar untuk menganalisisnya",
+  "mode.med_line": "Baca risalah dan dapatkan nasihat ahli farmasi",
   "mode.onb_t": "Apa yang anda mahu lihat",
   "mode.onb_p": "Bayyin menilai kesihatan setiap produk. Status halal adalah pilihan dan boleh dihidupkan bila-bila masa dalam tetapan.",
   "mode.title": "Status halal",

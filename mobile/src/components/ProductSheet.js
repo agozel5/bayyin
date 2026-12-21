@@ -533,16 +533,24 @@ function productBlocks({ p, scanned, onOpen, onGotoSettings, onGotoProfile, onOc
 }
 // Mode santé : carte en tête de fiche à la couleur de la note (à la place du verdict halal)
 function HealthHero({ p }) {
-  const h = healthTag(p);
+  const kind = kindOf(p);
   const s = scoreOf(p);
+  const med = kind === "medicine";
+  const h = med ? { color: "#5B6B8C", label: t("kind.medicine") } : healthTag(p);
+  // Cosmétiques (dentifrice, gel douche…) : nombre d'ingrédients à surveiller ; aliments : Nutri-Score
+  const risks = (p.health && p.health.cosmetic && p.health.risks) || null;
+  const watch = risks ? risks.filter((r) => r.level === "eleve" || r.level === "modere").length : 0;
+  const sub = med ? t("mode.med_line")
+    : risks ? (s ? (watch ? t("mode.cos_line", { n: watch }) : t("mode.cos_none")) : t("mode.cos_noingr"))
+    : s && s.nutriscore ? "Nutri-Score " + String(s.nutriscore).toUpperCase() : null;
   return (
     <View style={[{ borderRadius: R.lg, backgroundColor: h.color, padding: 18, gap: 6 }, lift()]} accessibilityRole="summary" accessibilityLabel={h.label}>
       <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, textAlign: dir().ta }}>{t("mode.health_kicker")}</Text>
       <View style={{ flexDirection: dir().row, alignItems: "flex-end", gap: 10 }}>
-        <Text style={{ flex: 1, color: "#fff", fontSize: 28, fontWeight: "900", letterSpacing: -0.4, textAlign: dir().ta }}>{s ? t(`grade.${s.grade}`) : t("mode.no_score")}</Text>
-        {s ? <Text style={{ color: "#fff", fontSize: 30, fontWeight: "900" }}>{s.score}<Text style={{ fontSize: 15, fontWeight: "700", color: "rgba(255,255,255,0.85)" }}>/100</Text></Text> : null}
+        <Text style={{ flex: 1, color: "#fff", fontSize: 28, fontWeight: "900", letterSpacing: -0.4, textAlign: dir().ta }}>{med ? t("kind.medicine") : s ? t(`grade.${s.grade}`) : t("mode.no_score")}</Text>
+        {s && !med ? <Text style={{ color: "#fff", fontSize: 30, fontWeight: "900" }}>{s.score}<Text style={{ fontSize: 15, fontWeight: "700", color: "rgba(255,255,255,0.85)" }}>/100</Text></Text> : null}
       </View>
-      {s && s.nutriscore ? <Text style={{ color: "rgba(255,255,255,0.92)", fontSize: 14, fontWeight: "600", textAlign: dir().ta }}>{"Nutri-Score " + String(s.nutriscore).toUpperCase()}</Text> : null}
+      {sub ? <Text style={{ color: "rgba(255,255,255,0.92)", fontSize: 14, fontWeight: "600", textAlign: dir().ta }}>{sub}</Text> : null}
     </View>
   );
 }

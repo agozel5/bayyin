@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.cos_line": "{n} ingrediënt(en) om op te letten",
+  "mode.cos_none": "Geen zorgwekkend ingrediënt gevonden",
+  "mode.cos_noingr": "Ingrediëntenlijst ontbreekt: fotografeer hem om te analyseren",
+  "mode.med_line": "Lees de bijsluiter en vraag advies aan uw apotheker",
   "mode.onb_t": "Wat u wilt zien",
   "mode.onb_p": "Bayyin beoordeelt de gezondheid van elk product. Het halal-oordeel is optioneel en altijd aan te zetten in de instellingen.",
   "mode.title": "Halal-oordeel",

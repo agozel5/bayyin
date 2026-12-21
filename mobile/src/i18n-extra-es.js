@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.cos_line": "{n} ingrediente(s) a vigilar",
+  "mode.cos_none": "Ningún ingrediente preocupante",
+  "mode.cos_noingr": "Falta la lista de ingredientes: fotografíela para analizarla",
+  "mode.med_line": "Lea el prospecto y consulte a su farmacéutico",
   "mode.onb_t": "Lo que quiere ver",
   "mode.onb_p": "Bayyin evalúa la salud de cada producto. El veredicto halal es opcional y se activa cuando quiera en los ajustes.",
   "mode.title": "Veredicto halal",

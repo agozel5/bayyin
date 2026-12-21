@@ -13,7 +13,7 @@ import { C } from "../theme";
 import { t } from "../i18n";
 import { normalizeScan } from "../core";
 import { STATUS_COLORS, dir } from "../theme";
-import { nameOf, verdictOf, profileOf, S, healthTag } from "../view";
+import { kindOf, nameOf, verdictOf, profileOf, S, healthTag } from "../view";
 import { halalOn } from "../storage";
 import { fetchProduct } from "../api";
 import { haptic, ms } from "../motion";
@@ -64,6 +64,7 @@ export function lookOf(p) {
     // Mode santé : le symbole suit la note santé (pas de verdict halal)
     const h = healthTag(p);
     if (al === "maybe") return ["warn", doubt, t(`alert.${al}`)];
+    if (kindOf(p) === "medicine") return ["dash", "#5B6B8C", t("kind.medicine")];
     if (!h.grade) return ["dash", "#8A9790", h.label];
     return [h.grade === "mauvais" ? "no" : h.grade === "mediocre" ? "warn" : "ok", h.color, h.label];
   }
