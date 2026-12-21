@@ -1,4 +1,4 @@
-avs : 23 noms, 21 estampilles
+avs : 22 noms, 20 estampilles
 achahada : 273 noms
 hmc : 21 noms
-{"updated":"2026-12-14","orgs":{"avs":23,"achahada":273,"hmc":21}}
+{"updated":"2026-12-21","orgs":{"avs":22,"achahada":273,"hmc":21}}
