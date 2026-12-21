@@ -1,5 +1,7 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.onb_t": "Lo que quiere ver",
+  "mode.onb_p": "Bayyin evalúa la salud de cada producto. El veredicto halal es opcional y se activa cuando quiera en los ajustes.",
   "mode.title": "Veredicto halal",
   "mode.halal_switch": "Mostrar el veredicto halal",
   "mode.halal_p": "Desactivado, Bayyin solo muestra la salud: Nutri-Score, nota, aditivos, alérgenos.",

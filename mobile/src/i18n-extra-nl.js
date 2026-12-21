@@ -1,5 +1,7 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.onb_t": "Wat u wilt zien",
+  "mode.onb_p": "Bayyin beoordeelt de gezondheid van elk product. Het halal-oordeel is optioneel en altijd aan te zetten in de instellingen.",
   "mode.title": "Halal-oordeel",
   "mode.halal_switch": "Halal-oordeel tonen",
   "mode.halal_p": "Uitgeschakeld toont Bayyin alleen gezondheid: Nutri-Score, score, additieven, allergenen.",

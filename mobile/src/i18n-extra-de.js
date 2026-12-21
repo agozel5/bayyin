@@ -1,5 +1,7 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.onb_t": "Was Sie sehen möchten",
+  "mode.onb_p": "Bayyin bewertet die Gesundheit jedes Produkts. Das Halal-Urteil ist optional und jederzeit in den Einstellungen aktivierbar.",
   "mode.title": "Halal-Urteil",
   "mode.halal_switch": "Halal-Urteil anzeigen",
   "mode.halal_p": "Ausgeschaltet zeigt Bayyin nur die Gesundheit: Nutri-Score, Bewertung, Zusatzstoffe, Allergene.",

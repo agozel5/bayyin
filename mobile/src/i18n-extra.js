@@ -11,6 +11,8 @@ import bn from "./i18n-extra-bn";
 export const EXTRA = {
   de, es, ur, id, nl, it, ms, bn,
   fr: {
+    "mode.onb_t": "Ce que vous voulez voir",
+    "mode.onb_p": "Bayyin note la santé de chaque produit. Le verdict halal est en option, activable à tout moment dans les réglages.",
     "mode.title": "Verdict halal",
     "mode.halal_switch": "Afficher le verdict halal",
     "mode.halal_p": "Désactivé, Bayyin ne montre que la santé : Nutri-Score, note, additifs, allergènes. Idéal si le halal ne vous concerne pas.",
@@ -258,6 +260,8 @@ export const EXTRA = {
     "widget.scan": "Scanner",
   },
   en: {
+    "mode.onb_t": "What you want to see",
+    "mode.onb_p": "Bayyin rates the health of every product. The halal verdict is optional and can be turned on anytime in settings.",
     "mode.title": "Halal verdict",
     "mode.halal_switch": "Show the halal verdict",
     "mode.halal_p": "When off, Bayyin only shows health: Nutri-Score, rating, additives, allergens. Ideal if halal doesn't concern you.",
@@ -505,6 +509,8 @@ export const EXTRA = {
     "widget.scan": "Scan",
   },
   ar: {
+    "mode.onb_t": "ما تريد رؤيته",
+    "mode.onb_p": "يقيّم بيّن صحة كل منتج. حكم الحلال اختياري ويمكن تفعيله في أي وقت من الإعدادات.",
     "mode.title": "حكم الحلال",
     "mode.halal_switch": "إظهار حكم الحلال",
     "mode.halal_p": "عند الإيقاف، يعرض بيّن الصحة فقط: Nutri-Score والتقييم والمضافات ومسببات الحساسية.",
@@ -752,6 +758,8 @@ export const EXTRA = {
     "widget.scan": "مسح",
   },
   tr: {
+    "mode.onb_t": "Görmek istedikleriniz",
+    "mode.onb_p": "Bayyin her ürünün sağlığını puanlar. Helal kararı isteğe bağlıdır, ayarlardan istediğiniz zaman açılabilir.",
     "mode.title": "Helal kararı",
     "mode.halal_switch": "Helal kararını göster",
     "mode.halal_p": "Kapalıyken Bayyin yalnızca sağlığı gösterir: Nutri-Score, puan, katkı maddeleri, alerjenler.",

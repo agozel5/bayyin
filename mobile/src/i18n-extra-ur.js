@@ -1,5 +1,7 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.onb_t": "آپ کیا دیکھنا چاہتے ہیں",
+  "mode.onb_p": "بیّن ہر پروڈکٹ کی صحت کا اسکور دیتا ہے۔ حلال فیصلہ اختیاری ہے اور ترتیبات میں کبھی بھی آن کیا جا سکتا ہے۔",
   "mode.title": "حلال فیصلہ",
   "mode.halal_switch": "حلال فیصلہ دکھائیں",
   "mode.halal_p": "بند ہونے پر بیّن صرف صحت دکھاتا ہے: Nutri-Score، اسکور، اضافی اجزا، الرجی۔",

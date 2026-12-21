@@ -1,5 +1,7 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.onb_t": "Yang ingin Anda lihat",
+  "mode.onb_p": "Bayyin menilai kesehatan setiap produk. Status halal opsional dan bisa diaktifkan kapan saja di pengaturan.",
   "mode.title": "Status halal",
   "mode.halal_switch": "Tampilkan status halal",
   "mode.halal_p": "Jika dimatikan, Bayyin hanya menampilkan kesehatan: Nutri-Score, nilai, aditif, alergen.",

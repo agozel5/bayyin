@@ -1,5 +1,7 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "mode.onb_t": "আপনি কী দেখতে চান",
+  "mode.onb_p": "বাইয়িন প্রতিটি পণ্যের স্বাস্থ্য মূল্যায়ন করে। হালাল রায় ঐচ্ছিক, সেটিংসে যেকোনো সময় চালু করা যায়।",
   "mode.title": "হালাল রায়",
   "mode.halal_switch": "হালাল রায় দেখান",
   "mode.halal_p": "বন্ধ থাকলে বাইয়িন শুধু স্বাস্থ্য দেখায়: Nutri-Score, স্কোর, সংযোজক, অ্যালার্জেন।",

@@ -43,8 +43,8 @@ export default function Onboarding({ onDone }) {
   const head = (k) => (
     <View style={{ alignItems: "center", gap: 10 }}>
       <Art xml={mascot(MOODS[step], { size: 110 })} size={110} />
-      <Text accessibilityRole="header" style={{ fontSize: 26, lineHeight: 32, fontWeight: "800", color: C.fg, textAlign: "center" }}>{t(`ob.${k}.t`)}</Text>
-      <Muted style={{ textAlign: "center", fontSize: 15.5, lineHeight: 23 }}>{t(`ob.${k}.p`)}</Muted>
+      <Text accessibilityRole="header" style={{ fontSize: 26, lineHeight: 32, fontWeight: "800", color: C.fg, textAlign: "center" }}>{k === 2 && st.halal === false ? t("mode.onb_t") : t(`ob.${k}.t`)}</Text>
+      <Muted style={{ textAlign: "center", fontSize: 15.5, lineHeight: 23 }}>{k === 2 && st.halal === false ? t("mode.onb_p") : t(`ob.${k}.p`)}</Muted>
     </View>
   );
   let body;
