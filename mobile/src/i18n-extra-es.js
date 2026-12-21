@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "pl.open": "Abierto",
+  "pl.open_until": "Abierto · cierra a las {h}",
+  "pl.opens_at": "Cerrado · abre a las {h}",
+  "pl.closed": "Cerrado",
   "mode.places_title": "Comer sano cerca de mí",
   "mode.places_intro": "Toque «Cerca de mí» o busque una ciudad para ver tiendas ecológicas, restaurantes vegetarianos y mercados.",
   "mode.places_found_one": "1 lugar a menos de {r} km ({where})",

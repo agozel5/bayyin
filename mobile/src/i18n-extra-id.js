@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "pl.open": "Buka",
+  "pl.open_until": "Buka · tutup {h}",
+  "pl.opens_at": "Tutup · buka {h}",
+  "pl.closed": "Tutup",
   "mode.places_title": "Makan sehat di dekat saya",
   "mode.places_intro": "Ketuk « Di dekat saya » atau cari kota untuk melihat toko organik, restoran vegetarian, dan pasar.",
   "mode.places_found_one": "1 tempat dalam {r} km ({where})",

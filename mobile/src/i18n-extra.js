@@ -11,6 +11,10 @@ import bn from "./i18n-extra-bn";
 export const EXTRA = {
   de, es, ur, id, nl, it, ms, bn,
   fr: {
+    "pl.open": "Ouvert",
+    "pl.open_until": "Ouvert · ferme à {h}",
+    "pl.opens_at": "Fermé · ouvre à {h}",
+    "pl.closed": "Fermé",
     "mode.places_title": "Manger sain autour de moi",
     "mode.places_intro": "Touchez « Autour de moi » ou cherchez une ville pour voir les magasins bio, restaurants végétariens et marchés.",
     "mode.places_found_one": "1 adresse à moins de {r} km ({where})",
@@ -280,6 +284,10 @@ export const EXTRA = {
     "widget.scan": "Scanner",
   },
   en: {
+    "pl.open": "Open",
+    "pl.open_until": "Open · closes {h}",
+    "pl.opens_at": "Closed · opens {h}",
+    "pl.closed": "Closed",
     "mode.places_title": "Eat healthy near me",
     "mode.places_intro": "Tap “Near me” or search a city to see organic shops, vegetarian restaurants and markets.",
     "mode.places_found_one": "1 place within {r} km ({where})",
@@ -549,6 +557,10 @@ export const EXTRA = {
     "widget.scan": "Scan",
   },
   ar: {
+    "pl.open": "مفتوح",
+    "pl.open_until": "مفتوح · يغلق {h}",
+    "pl.opens_at": "مغلق · يفتح {h}",
+    "pl.closed": "مغلق",
     "mode.places_title": "طعام صحي بالقرب مني",
     "mode.places_intro": "اضغط «حولي» أو ابحث عن مدينة لرؤية متاجر المنتجات العضوية والمطاعم النباتية والأسواق.",
     "mode.places_found_one": "مكان واحد على بعد أقل من {r} كم ({where})",
@@ -818,6 +830,10 @@ export const EXTRA = {
     "widget.scan": "مسح",
   },
   tr: {
+    "pl.open": "Açık",
+    "pl.open_until": "Açık · {h}'de kapanır",
+    "pl.opens_at": "Kapalı · {h}'de açılır",
+    "pl.closed": "Kapalı",
     "mode.places_title": "Yakınımda sağlıklı beslenme",
     "mode.places_intro": "Organik mağazaları, vejetaryen restoranları ve pazarları görmek için « Yakınımda »ya dokunun veya bir şehir arayın.",
     "mode.places_found_one": "{r} km içinde 1 yer ({where})",

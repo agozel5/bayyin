@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "pl.open": "Geöffnet",
+  "pl.open_until": "Geöffnet · bis {h}",
+  "pl.opens_at": "Geschlossen · ab {h}",
+  "pl.closed": "Geschlossen",
   "mode.places_title": "Gesund essen in meiner Nähe",
   "mode.places_intro": "Tippen Sie auf „In meiner Nähe“ oder suchen Sie eine Stadt, um Bioläden, vegetarische Restaurants und Märkte zu sehen.",
   "mode.places_found_one": "1 Ort im Umkreis von {r} km ({where})",

@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "pl.open": "Open",
+  "pl.open_until": "Open · sluit om {h}",
+  "pl.opens_at": "Gesloten · opent om {h}",
+  "pl.closed": "Gesloten",
   "mode.places_title": "Gezond eten in de buurt",
   "mode.places_intro": "Tik op « In de buurt » of zoek een stad om biowinkels, vegetarische restaurants en markten te zien.",
   "mode.places_found_one": "1 plek binnen {r} km ({where})",

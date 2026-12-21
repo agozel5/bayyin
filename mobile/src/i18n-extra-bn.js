@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "pl.open": "খোলা",
+  "pl.open_until": "খোলা · {h}-এ বন্ধ",
+  "pl.opens_at": "বন্ধ · {h}-এ খুলবে",
+  "pl.closed": "বন্ধ",
   "mode.places_title": "আমার কাছে স্বাস্থ্যকর খাবার",
   "mode.places_intro": "জৈব দোকান, নিরামিষ রেস্তোরাঁ ও বাজার দেখতে « আমার কাছে » চাপুন বা শহর খুঁজুন।",
   "mode.places_found_one": "{r} কিমির মধ্যে ১টি জায়গা ({where})",

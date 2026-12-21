@@ -1,5 +1,9 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "pl.open": "کھلا ہے",
+  "pl.open_until": "کھلا ہے · {h} بجے بند",
+  "pl.opens_at": "بند · {h} بجے کھلے گا",
+  "pl.closed": "بند",
   "mode.places_title": "میرے قریب صحت مند کھانا",
   "mode.places_intro": "نامیاتی دکانیں، سبزی خور ریستوران اور بازار دیکھنے کے لیے « میرے قریب » دبائیں یا شہر تلاش کریں۔",
   "mode.places_found_one": "{r} کلومیٹر کے اندر 1 جگہ ({where})",

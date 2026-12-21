@@ -205,3 +205,57 @@ export function directionsUrl(p, ios) {
     : `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}`;
 }
 export const osmUrl = (p) => `https://www.openstreetmap.org/${p.id}`;
+
+// ---------------------------------------------------------------------------
+// Horaires OpenStreetMap (« Mo-Sa 09:00-20:00; Su off », « 24/7 »…) : ouvert maintenant ?
+// Seules les écritures courantes sont lues ; sinon null (on affiche alors les horaires bruts).
+// ---------------------------------------------------------------------------
+const DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+function daySet(spec) {
+  const out = new Set();
+  for (const part of spec.split(",")) {
+    const m = part.trim().match(/^(Mo|Tu|We|Th|Fr|Sa|Su)(?:-(Mo|Tu|We|Th|Fr|Sa|Su))?$/);
+    if (!m) return null;
+    let a = DAYS.indexOf(m[1]); const b = m[2] ? DAYS.indexOf(m[2]) : a;
+    for (let i = 0; i < 7; i++) { out.add(a); if (a === b) break; a = (a + 1) % 7; }
+  }
+  return out;
+}
+export function parseHours(s) {
+  const txt = String(s || "").trim();
+  if (!txt) return null;
+  if (txt === "24/7") return Array.from({ length: 7 }, () => [[0, 1440]]);
+  const week = Array.from({ length: 7 }, () => null);
+  for (const raw of txt.split(";")) {
+    const rule = raw.trim();
+    if (!rule) continue;
+    const m = rule.match(/^((?:(?:Mo|Tu|We|Th|Fr|Sa|Su)(?:-(?:Mo|Tu|We|Th|Fr|Sa|Su))?,?)+)?\s*(.*)$/);
+    const days = m[1] ? daySet(m[1].replace(/,$/, "")) : new Set([0, 1, 2, 3, 4, 5, 6]);
+    if (!days) return null;
+    const body = m[2].trim();
+    let spans = [];
+    if (/^(off|closed)$/i.test(body)) spans = [];
+    else {
+      for (const r of body.split(",")) {
+        const t = r.trim().match(/^(\d{1,2}):(\d{2})-(\d{1,2}):(\d{2})$/);
+        if (!t) return null;
+        const a = +t[1] * 60 + +t[2]; let b = +t[3] * 60 + +t[4];
+        if (b <= a) b += 1440; // ferme après minuit
+        spans.push([a, b]);
+      }
+    }
+    for (const d of days) week[d] = spans;
+  }
+  return week.map((x) => x || []);
+}
+/** { open: true, until: "02:00" } | { open: false, opens: "09:00" | null } | null si illisible */
+export function openState(s, now = new Date()) {
+  const week = parseHours(s);
+  if (!week) return null;
+  const d = (now.getDay() + 6) % 7, min = now.getHours() * 60 + now.getMinutes();
+  const hhmm = (x) => `${String(Math.floor((x % 1440) / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+  for (const [a, b] of week[(d + 6) % 7]) if (b > 1440 && min < b - 1440) return { open: true, until: b - 1440 >= 1440 ? null : hhmm(b) };
+  for (const [a, b] of week[d]) if (min >= a && min < b) return { open: true, until: b - a >= 1440 ? null : hhmm(b) };
+  const later = week[d].filter(([a]) => a > min).sort((x, y) => x[0] - y[0])[0];
+  return { open: false, opens: later ? hhmm(later[0]) : null };
+}
