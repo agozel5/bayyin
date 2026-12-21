@@ -286,9 +286,10 @@ export function SheetTabs({ tabs, cur, onTab }) {
         return (
           <Pressable key={tb.id} onPress={() => { haptic.tap(); onTab(tb.id); }} accessibilityRole="tab" accessibilityState={{ selected: on }}
             onLayout={(e) => { const { x: lx, width } = e.nativeEvent.layout; setLay((o) => (o[tb.id] && o[tb.id].x === lx && o[tb.id].w === width ? o : { ...o, [tb.id]: { x: lx, w: width } })); }}
-            style={{ flex: tb.id === "compo" ? 1.35 : 1, flexDirection: dir().row, alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 10, borderRadius: 14, backgroundColor: !L && on ? C.tint2 : "transparent" }}>
+            style={{ flexGrow: 1, flexShrink: 1, flexBasis: "auto", minWidth: 0, flexDirection: dir().row, alignItems: "center", justifyContent: "center", gap: 5, paddingVertical: 10, paddingHorizontal: 6, borderRadius: 14, backgroundColor: !L && on ? C.tint2 : "transparent" }}>
             {tb.mark}
-            <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontSize: 14, fontWeight: on ? "800" : "600", color: on ? C.fg : C.muted }}>{tb.label}</Text>
+            {/* Libellés longs (allemand, néerlandais…) : le texte rétrécit dans son onglet au lieu de déborder sur le voisin */}
+            <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.72} maxFontSizeMultiplier={1.2} style={{ flexShrink: 1, fontSize: 14, fontWeight: on ? "800" : "600", color: on ? C.fg : C.muted }}>{tb.label}</Text>
           </Pressable>
         );
       })}

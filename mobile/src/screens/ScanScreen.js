@@ -13,7 +13,7 @@ import { Txt, Muted, Row, Message, FadeIn, FONT_MAX } from "../components/ui";
 import Screen, { ScrollY } from "../components/Screen";
 import { C, R, dir, lift, isDark, STATUS_COLORS } from "../theme";
 import { t, tn, tPlain } from "../i18n";
-import { getHistory, getSettings, getEntry } from "../storage";
+import { halalOn, getHistory, getSettings, getEntry } from "../storage";
 import { verdictOf, profileOf, nameOf } from "../view";
 import { hasProfile } from "../core";
 import { haptic, ms } from "../motion";
@@ -263,7 +263,7 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
       <View style={{ flexDirection: dir().row, gap: 10 }}>
         {[
           ["aisle", "#1FA597", '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="8.5" cy="10" r="2.2"/><circle cx="15.5" cy="10" r="2.2"/><circle cx="12" cy="16" r="2.2"/>', t("aisle.title"), onAisle],
-          ["places", "#2F6FC0", '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', t("home.tool_places"), onPlaces],
+          ["places", "#2F6FC0", '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>', t(halalOn() ? "home.tool_places" : "mode.tool_places"), onPlaces],
           ["basket", "#E0457B", '<path d="M5 8h14l-1.5 11a1 1 0 0 1-1 .9H7.5a1 1 0 0 1-1-.9z"/><path d="M9 8l3-4 3 4"/>', t("basket.mode"), basketCount ? onOpenBasket : onBasketMode],
           ["compare", "#4C64D6", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', t("cmp.title"), onCompare],
         ].map(([id, color, paths, label, go]) => { const lk = locked && PREMIUM_TOOLS.includes(id) && !(id === "basket" && basketCount); return (

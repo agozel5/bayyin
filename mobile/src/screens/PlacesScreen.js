@@ -11,7 +11,12 @@ import PlacesMap from "../components/PlacesMap";
 import { C, R, dir, lift, STATUS_COLORS, SEV_COLORS } from "../theme";
 import { t, tn, locale, getLang } from "../i18n";
 import { haptic } from "../motion";
-import { fetchPlaces, livePlaces, geocode, directionsUrl, osmUrl, RADII, CATEGORIES } from "../../../public/lib/places.js";
+import { fetchPlaces, livePlaces, geocode, directionsUrl, osmUrl, RADII, CATEGORIES, HEALTH_CATEGORIES } from "../../../public/lib/places.js";
+import { halalOn } from "../storage";
+// Mode santé (verdict halal désactivé) : commerces bio, végétariens, primeurs et marchés au lieu des commerces halal
+const HM = () => !halalOn();
+const catName = (c, one) => (HEALTH_CATEGORIES.includes(c) && !CATEGORIES.includes(c) ? t(`mode.${one ? "cat" : "cats"}.${c}`) : t(`places.${one ? "cat" : "cats"}.${c}`));
+const PT = (k) => t(HM() ? `mode.places_${k}` : `places.${k}`);
 import { PLACE_ART } from "../../../public/lib/rank-art.js";
 import { mascot } from "../../../public/lib/mascot.js";
 
@@ -29,23 +34,23 @@ function SmallBtn({ text, onPress, primary }) {
 }
 
 function PlaceCard({ p, selected, onSelect }) {
-  const title = p.name || t(`places.cat.${p.cat}`);
+  const title = p.name || catName(p.cat, true);
   const [fg, bg] = STATUS_COLORS[p.halal === "only" ? "halal_certifie" : "halal_probable"];
   return (
     <Pressable onPress={() => onSelect(p.id)} accessibilityRole="button" testID="place-card"
       style={[{ flexDirection: dir().row, gap: 12, padding: 14, borderRadius: R.lg, backgroundColor: C.surface, borderWidth: 2, borderColor: selected ? C.brand : "transparent" }, lift()]}>
       <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: C.artBg, alignItems: "center", justifyContent: "center" }}>
-        <Art xml={PLACE_ART[p.cat] || PLACE_ART.other} size={34} />
+        <Art xml={PLACE_ART[p.cat] || (p.tag ? PLACE_ART.grocery : null) || PLACE_ART.other} size={34} />
       </View>
       <View style={{ flex: 1, gap: 6 }}>
         <View>
           <Txt style={{ fontWeight: "800", fontSize: 16 }}>{title}</Txt>
-          <Muted style={{ fontSize: 13 }}>{t(`places.cat.${p.cat}`)} · {fmtDistance(p.distance)}</Muted>
+          <Muted style={{ fontSize: 13 }}>{catName(p.cat, true)} · {fmtDistance(p.distance)}</Muted>
         </View>
         <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 6 }}>
           <View style={{ flexDirection: dir().row, alignItems: "center", gap: 5, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: bg }}>
             <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: fg }} />
-            <Text style={{ fontSize: 12, fontWeight: "800", color: fg }}>{t(p.halal === "only" ? "places.only" : "places.yes")}</Text>
+            <Text style={{ fontSize: 12, fontWeight: "800", color: fg }}>{p.tag ? t(`mode.ptag.${p.tag}`) : t(p.halal === "only" ? "places.only" : "places.yes")}</Text>
           </View>
           {p.cert ? <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: SEV_COLORS.info[1] }}><Text style={{ fontSize: 12, fontWeight: "800", color: SEV_COLORS.info[0] }}>{t("places.cert", { c: p.cert })}</Text></View> : null}
         </View>
@@ -74,7 +79,7 @@ export default function PlacesScreen({ onClose }) {
     set({ center: { lat, lon }, label, radius, loading: true, error: "", selected: null, cat: "all" });
     let res = null;
     try {
-      res = await fetchPlaces(lat, lon, radius);
+      res = await fetchPlaces(lat, lon, radius, HM() ? "health" : "halal");
       if (n !== job.current) return;
       set({ list: res.list, loading: false });
     } catch {
@@ -118,19 +123,20 @@ export default function PlacesScreen({ onClose }) {
   const pickFromList = (id) => {
     haptic.tap();
     set({ selected: id });
-    if (scroller.current) scroller.current.scrollTo({ y: Math.max(0, mapY.current - 12), animated: true });
+    if (scroller.current) scroller.current.scrollTo({ y: Math.max(0, mapY.current - (insets.top + 44 + 12)), animated: true }); // la carte entière, sous la barre de titre
   };
   if (typeof window !== "undefined") { window.__bayyinPlacesLocate = locate; window.__bayyinPlacesPick = (i) => vis[i] && pickFromList(vis[i].id); }
 
-  const counts = Object.fromEntries(CATEGORIES.map((c) => [c, st.list.filter((p) => p.cat === c).length]));
+  const CATS = HM() ? HEALTH_CATEGORIES : CATEGORIES;
+  const counts = Object.fromEntries(CATS.map((c) => [c, st.list.filter((p) => p.cat === c).length]));
   const vis = st.list.filter((p) => st.cat === "all" || p.cat === st.cat);
   return (
-    <NavScroll title={t("places.title")} scrollRef={scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, gap: 14 }}>
+    <NavScroll title={PT("title")} scrollRef={scroller} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 12, paddingBottom: insets.bottom + 40, gap: 14 }}>
       <Row gap={6}>
         <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("sheet.back")} style={{ padding: 4, transform: [{ scaleX: dir().rtl ? -1 : 1 }] }}>
           <Glyph paths='<path d="M15 5l-7 7 7 7"/>' size={24} color={C.fg} width={2.2} />
         </Pressable>
-        <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontSize: 22, fontWeight: "800", letterSpacing: -0.4, color: C.fg, textAlign: dir().ta }}>{t("places.title")}</Text>
+        <Text accessibilityRole="header" numberOfLines={2} style={{ flex: 1, fontSize: 22, fontWeight: "800", letterSpacing: -0.4, color: C.fg, textAlign: dir().ta }}>{PT("title")}</Text>
       </Row>
 
       <Pressable onPress={locate} disabled={st.loading} accessibilityRole="button"
@@ -151,20 +157,20 @@ export default function PlacesScreen({ onClose }) {
       {!st.center && !st.loading && !st.error ? (
         <View style={{ alignItems: "center", gap: 10, paddingVertical: 20 }}>
           <Art xml={mascot("search", { size: 110 })} size={110} />
-          <Muted style={{ textAlign: "center" }}>{t("places.intro")}</Muted>
+          <Muted style={{ textAlign: "center" }}>{PT("intro")}</Muted>
         </View>
       ) : null}
       {st.error ? <Txt style={{ color: STATUS_COLORS.mashbouh[0], fontWeight: "700" }}>{st.error}</Txt> : null}
 
       {st.list.length ? (
         <ChipRow>
-          {["all", ...CATEGORIES.filter((c) => counts[c])].map((c) => (
-            <Chip key={c} text={t(c === "all" ? "places.all" : `places.cats.${c}`)} n={c === "all" ? st.list.length : counts[c]} on={st.cat === c} onPress={() => set({ cat: c, selected: null })} />
+          {["all", ...CATS.filter((c) => counts[c])].map((c) => (
+            <Chip key={c} text={c === "all" ? t("places.all") : catName(c)} n={c === "all" ? st.list.length : counts[c]} on={st.cat === c} onPress={() => set({ cat: c, selected: null })} />
           ))}
         </ChipRow>
       ) : null}
       {/* Comme sur le site : filtres, puis le nombre de commerces, puis la carte */}
-      {st.center && !st.loading && !st.error ? <Muted style={{ fontSize: 16, fontWeight: "700", lineHeight: 22 }}>{tn("places.found", vis.length, { where: st.label, r: st.radius / 1000 })}</Muted> : null}
+      {st.center && !st.loading && !st.error ? <Muted style={{ fontSize: 16, fontWeight: "700", lineHeight: 22 }}>{tn(HM() ? "mode.places_found" : "places.found", vis.length, { where: st.label, r: st.radius / 1000 })}</Muted> : null}
       {st.center ? (
         <View onLayout={(e) => { mapY.current = e.nativeEvent.layout.y; }}>
           <View testID="places-map"><PlacesMap center={st.center} places={vis} selected={st.selected} onSelect={(id) => set({ selected: id })} height={320} /></View>
@@ -174,12 +180,12 @@ export default function PlacesScreen({ onClose }) {
       {st.loading && !st.list.length ? [0, 1, 2].map((i) => <Skeleton key={i} height={110} radius={18} />) : null}
       {st.center && !st.loading && !st.error && !vis.length ? (
         <View style={{ alignItems: "center", gap: 6, padding: 18, borderRadius: R.lg, backgroundColor: C.surface }}>
-          <Txt style={{ fontWeight: "800" }}>{t("places.empty_t")}</Txt>
+          <Txt style={{ fontWeight: "800" }}>{PT("empty_t")}</Txt>
           <Muted style={{ textAlign: "center" }}>{t("places.empty_p")}</Muted>
         </View>
       ) : null}
       {vis.slice(0, 80).map((p) => <PlaceCard key={p.id} p={p} selected={st.selected === p.id} onSelect={pickFromList} />)}
-      <Muted style={{ fontSize: 12.5, lineHeight: 18 }}>{t("places.note")}</Muted>
+      <Muted style={{ fontSize: 12.5, lineHeight: 18 }}>{PT("note")}</Muted>
       <Pressable onPress={() => open("https://www.openstreetmap.org/edit")} accessibilityRole="link"><Text style={{ color: C.brand, fontWeight: "800", textAlign: dir().ta }}>{t("places.add")} ↗</Text></Pressable>
     </NavScroll>
   );

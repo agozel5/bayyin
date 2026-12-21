@@ -9,6 +9,7 @@ export const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://ove
 export const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 export const RADII = [1000, 3000, 10000];
 export const CATEGORIES = ["butcher", "restaurant", "grocery", "bakery", "other"];
+export const HEALTH_CATEGORIES = ["organic", "restaurant", "grocery", "market"];
 
 // Position envoyée à Overpass arrondie à 2 décimales (≈ 1 km) : « position approximative » au sens d'Apple.
 // Le rayon est élargi d'autant ; livePlaces retire ensuite ce qui dépasse le rayon demandé.
@@ -18,6 +19,25 @@ const PAD = 800;
 export function buildQuery(lat, lon, radius) {
   const a = `(around:${Math.round(radius) + PAD},${round(lat)},${round(lon)})`;
   return `[out:json][timeout:25];(nwr${a}["diet:halal"~"^(yes|only)$"];nwr${a}["cuisine"~"halal",i];);out tags center qt 200;`;
+}
+
+// Mode santé (sans verdict halal) : commerces bio, restaurants végétariens ou vegan, primeurs, marchés.
+export function buildHealthQuery(lat, lon, radius) {
+  const a = `(around:${Math.round(radius) + PAD},${round(lat)},${round(lon)})`;
+  const food = '["amenity"~"^(restaurant|cafe|fast_food)$"]';
+  return `[out:json][timeout:25];(nwr${a}["shop"~"^(organic|health_food|greengrocer|farm)$"];nwr${a}["shop"]["organic"~"^(only|yes)$"];` +
+    `nwr${a}${food}["diet:vegan"~"^(only|yes)$"];nwr${a}${food}["diet:vegetarian"="only"];nwr${a}["amenity"="marketplace"];);out tags center qt 200;`;
+}
+/** Étiquette santé d'un commerce : vegan, vegetarian, organic, fresh (fruits et légumes), market */
+export function healthTagOf(t) {
+  if (t.amenity === "marketplace") return "market";
+  if (/^(restaurant|cafe|fast_food)$/.test(t.amenity || "")) return /^(only|yes)$/.test(t["diet:vegan"] || "") ? "vegan" : "vegetarian";
+  if (/^(greengrocer|farm)$/.test(t.shop || "")) return "fresh";
+  return "organic";
+}
+export function healthCategoryOf(t) {
+  const tag = healthTagOf(t);
+  return tag === "vegan" || tag === "vegetarian" ? "restaurant" : tag === "fresh" ? "grocery" : tag;
 }
 
 export function categoryOf(tags) {
@@ -50,7 +70,7 @@ function certificationOf(t) {
 }
 
 /** Réponse Overpass -> liste de commerces triés par distance */
-export function parsePlaces(json, lat, lon) {
+export function parsePlaces(json, lat, lon, mode = "halal") {
   const seen = new Set();
   const out = [];
   for (const el of (json && json.elements) || []) {
@@ -68,8 +88,9 @@ export function parsePlaces(json, lat, lon) {
       name,
       lat: plat,
       lon: plon,
-      cat: categoryOf(t),
+      cat: mode === "health" ? healthCategoryOf(t) : categoryOf(t),
       halal,
+      ...(mode === "health" ? { tag: healthTagOf(t) } : {}),
       cert: certificationOf(t),
       address: addressOf(t),
       hours: t.opening_hours || "",
@@ -134,8 +155,8 @@ export async function localPlaces(lat, lon, radius, base = PLACES_BASE) {
 //    le premier qui répond l'emporte (au lieu d'attendre 30 s qu'un serveur lent abandonne).
 // ---------------------------------------------------------------------------
 const live = new Map();
-export async function livePlaces(lat, lon, radius) {
-  const q = buildQuery(lat, lon, radius);
+export async function livePlaces(lat, lon, radius, mode = "halal") {
+  const q = mode === "health" ? buildHealthQuery(lat, lon, radius) : buildQuery(lat, lon, radius);
   const ck = `${q}|${lat.toFixed(4)},${lon.toFixed(4)}`; // le tri dépend de la position exacte
   if (live.has(ck)) return live.get(ck);
   const ctl = new AbortController();
@@ -146,7 +167,7 @@ export async function livePlaces(lat, lon, radius) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return res.json();
     }));
-    const out = { list: parsePlaces(json, lat, lon).filter((p) => p.distance <= radius), source: "live" };
+    const out = { list: parsePlaces(json, lat, lon, mode).filter((p) => p.distance <= radius), source: "live" };
     live.set(ck, out);
     return out;
   } catch {
@@ -158,7 +179,8 @@ export async function livePlaces(lat, lon, radius) {
 }
 
 /** Commerces halal dans un rayon donné (en mètres) : données locales si possible, sinon en direct */
-export async function fetchPlaces(lat, lon, radius = 3000) {
+export async function fetchPlaces(lat, lon, radius = 3000, mode = "halal") {
+  if (mode === "health") return livePlaces(lat, lon, radius, mode); // pas de données pré-téléchargées pour ce mode
   try {
     const local = await localPlaces(lat, lon, radius);
     if (local) return local;
