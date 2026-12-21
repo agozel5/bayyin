@@ -1,5 +1,10 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "places.fullscreen": "پوری اسکرین",
+  "places.found_short_one": "{n} حلال دکان",
+  "places.found_short_other": "{n} حلال دکانیں",
+  "mode.places_found_short_one": "{n} جگہ",
+  "mode.places_found_short_other": "{n} جگہیں",
   "pl.open": "کھلا ہے",
   "pl.open_until": "کھلا ہے · {h} بجے بند",
   "pl.opens_at": "بند · {h} بجے کھلے گا",

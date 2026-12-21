@@ -11,6 +11,11 @@ import bn from "./i18n-extra-bn";
 export const EXTRA = {
   de, es, ur, id, nl, it, ms, bn,
   fr: {
+    "places.fullscreen": "Plein écran",
+    "places.found_short_one": "{n} commerce halal",
+    "places.found_short_other": "{n} commerces halal",
+    "mode.places_found_short_one": "{n} adresse",
+    "mode.places_found_short_other": "{n} adresses",
     "pl.open": "Ouvert",
     "pl.open_until": "Ouvert · ferme à {h}",
     "pl.opens_at": "Fermé · ouvre à {h}",
@@ -284,6 +289,11 @@ export const EXTRA = {
     "widget.scan": "Scanner",
   },
   en: {
+    "places.fullscreen": "Full screen",
+    "places.found_short_one": "{n} halal shop",
+    "places.found_short_other": "{n} halal shops",
+    "mode.places_found_short_one": "{n} place",
+    "mode.places_found_short_other": "{n} places",
     "pl.open": "Open",
     "pl.open_until": "Open · closes {h}",
     "pl.opens_at": "Closed · opens {h}",
@@ -557,6 +567,11 @@ export const EXTRA = {
     "widget.scan": "Scan",
   },
   ar: {
+    "places.fullscreen": "ملء الشاشة",
+    "places.found_short_one": "{n} متجر حلال",
+    "places.found_short_other": "{n} متاجر حلال",
+    "mode.places_found_short_one": "{n} عنوان",
+    "mode.places_found_short_other": "{n} عناوين",
     "pl.open": "مفتوح",
     "pl.open_until": "مفتوح · يغلق {h}",
     "pl.opens_at": "مغلق · يفتح {h}",
@@ -830,6 +845,11 @@ export const EXTRA = {
     "widget.scan": "مسح",
   },
   tr: {
+    "places.fullscreen": "Tam ekran",
+    "places.found_short_one": "{n} helal işletme",
+    "places.found_short_other": "{n} helal işletme",
+    "mode.places_found_short_one": "{n} adres",
+    "mode.places_found_short_other": "{n} adres",
     "pl.open": "Açık",
     "pl.open_until": "Açık · {h}'de kapanır",
     "pl.opens_at": "Kapalı · {h}'de açılır",

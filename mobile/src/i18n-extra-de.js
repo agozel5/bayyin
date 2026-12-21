@@ -1,5 +1,10 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "places.fullscreen": "Vollbild",
+  "places.found_short_one": "{n} Halal-Geschäft",
+  "places.found_short_other": "{n} Halal-Geschäfte",
+  "mode.places_found_short_one": "{n} Adresse",
+  "mode.places_found_short_other": "{n} Adressen",
   "pl.open": "Geöffnet",
   "pl.open_until": "Geöffnet · bis {h}",
   "pl.opens_at": "Geschlossen · ab {h}",

@@ -8,7 +8,7 @@ export default {
   "home.scan": "Scan een product",
   "home.scan_sub": "Opent de camera",
   "home.photo_barcode": "Foto van de barcode",
-  "home.photo_ingredients": "Foto van de ingrediënten",
+  "home.photo_ingredients": "Foto ingrediënten",
   "home.type_code": "Code invoeren",
   "home.manual_label": "De cijfers onder de barcode",
   "home.verify": "Controleren",

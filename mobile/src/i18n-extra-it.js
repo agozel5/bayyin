@@ -1,5 +1,10 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "places.fullscreen": "Schermo intero",
+  "places.found_short_one": "{n} negozio halal",
+  "places.found_short_other": "{n} negozi halal",
+  "mode.places_found_short_one": "{n} indirizzo",
+  "mode.places_found_short_other": "{n} indirizzi",
   "pl.open": "Aperto",
   "pl.open_until": "Aperto · chiude alle {h}",
   "pl.opens_at": "Chiuso · apre alle {h}",

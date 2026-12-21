@@ -1,5 +1,10 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "places.fullscreen": "Skrin penuh",
+  "places.found_short_one": "{n} kedai halal",
+  "places.found_short_other": "{n} kedai halal",
+  "mode.places_found_short_one": "{n} tempat",
+  "mode.places_found_short_other": "{n} tempat",
   "pl.open": "Buka",
   "pl.open_until": "Buka · tutup {h}",
   "pl.opens_at": "Tutup · buka {h}",

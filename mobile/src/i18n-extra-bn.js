@@ -1,5 +1,10 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "places.fullscreen": "পূর্ণ স্ক্রিন",
+  "places.found_short_one": "{n}টি হালাল দোকান",
+  "places.found_short_other": "{n}টি হালাল দোকান",
+  "mode.places_found_short_one": "{n}টি ঠিকানা",
+  "mode.places_found_short_other": "{n}টি ঠিকানা",
   "pl.open": "খোলা",
   "pl.open_until": "খোলা · {h}-এ বন্ধ",
   "pl.opens_at": "বন্ধ · {h}-এ খুলবে",

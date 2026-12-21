@@ -3,7 +3,7 @@
 import { useLocked, LockDot } from "../components/PremiumLock";
 import Ramadan from "../components/Ramadan";
 import React, { useContext, useEffect, useRef, useState } from "react";
-import { View, TextInput, Pressable, ScrollView, Animated, Easing } from "react-native";
+import { View, TextInput, Pressable, ScrollView, Animated, Easing, useWindowDimensions } from "react-native";
 import { Text } from "../components/Text";
 import { SvgXml } from "react-native-svg";
 import { Logo } from "../components/Icon";
@@ -86,14 +86,45 @@ function HeroButton({ icon, text, onPress, on }) {
       <View style={{ width: 36, height: 36, borderRadius: 11, backgroundColor: on ? "#0F6545" : "#fff", alignItems: "center", justifyContent: "center" }}>
         <Glyph paths={HERO_ICONS[icon]} size={22} color={on ? "#fff" : "#0F6545"} width={2} />
       </View>
-      <Text numberOfLines={2} maxFontSizeMultiplier={1.3} style={{ color: on ? "#0F6545" : "#fff", fontWeight: "700", fontSize: 14, textAlign: dir().ta, flexShrink: 1 }}>{text}</Text>
+      <Text numberOfLines={2} maxFontSizeMultiplier={1.3} adjustsFontSizeToFit minimumFontScale={0.75} style={{ color: on ? "#0F6545" : "#fff", fontWeight: "700", fontSize: 14, textAlign: dir().ta, flexShrink: 1 }}>{text}</Text>
     </Pressable>
   );
+}
+
+// Libellé des tuiles en une ou deux lignes, sans jamais couper un mot au milieu :
+// un mot par ligne, et les mots composés longs (Boodschappenmodus, Halal-Geschäfte)
+// coupés à un endroit correct avec un trait d'union. Le texte rétrécit ensuite pour tenir.
+export function tileLines(label) {
+  const words = String(label || "").trim().split(/\s+/);
+  if (words.length === 1) {
+    const w = words[0];
+    if (w.length < 13) return [w];
+    const h = w.indexOf("-");
+    if (h > 2 && h < w.length - 3) return [w.slice(0, h + 1), w.slice(h + 1)];
+    const m = w.match(/^(.{4,})(modus|modu|mode)$/i);
+    if (m) return [m[1] + "-", m[2]];
+    return [w];
+  }
+  if (words.length === 2) return words;
+  // 3 mots ou plus : deux lignes aussi équilibrées que possible
+  let best = 1, gap = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const d = Math.abs(words.slice(0, i).join(" ").length - words.slice(i).join(" ").length);
+    if (d < gap) { gap = d; best = i; }
+  }
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+}
+
+// Taille du libellé : la ligne la plus longue doit tenir dans la tuile (lettres grasses ≈ 0,66 em)
+export function tileFont(lines, width) {
+  const longest = Math.max(...lines.map((l) => l.length), 1);
+  return Math.max(9, Math.min(12, Math.floor((width / (longest * 0.66)) * 2) / 2));
 }
 
 const PREMIUM_TOOLS = ["aisle", "basket", "compare"]; // tuiles de l'accueil réservées à Premium
 export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
   const locked = useLocked(); // cadenas sur les fonctions Premium
+  const tileW = (Math.min(useWindowDimensions().width, 700) - 40 - 30) / 4 - 6; // largeur utile d'une tuile d'outil
   const [code, setCode] = useState("");
   // Tirage vers le bas : le bandeau vert s'agrandit légèrement (effet élastique)
   const sy = useContext(ScrollY);
@@ -278,7 +309,9 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
               ) : null}
               {lk ? <View style={{ position: "absolute", top: -6, [dir().rtl ? "left" : "right"]: -8 }}><LockDot size={20} border={C.surface} /></View> : null}
             </View>
-            <Text numberOfLines={2} maxFontSizeMultiplier={1.2} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontSize: 12, lineHeight: 15, fontWeight: "800", color: C.fg, textAlign: "center" }}>{label}</Text>
+            {(() => { const ls = tileLines(label); const fs = tileFont(ls, tileW); return (
+              <Text numberOfLines={ls.length} maxFontSizeMultiplier={1.15} adjustsFontSizeToFit minimumFontScale={0.6} style={{ alignSelf: "stretch", fontSize: fs, lineHeight: Math.round(fs * 1.25), fontWeight: "800", color: C.fg, textAlign: "center" }}>{ls.join("\n")}</Text>
+            ); })()}
           </Pressable>
         ); })}
       </View>

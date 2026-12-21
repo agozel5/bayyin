@@ -1,5 +1,10 @@
 // Textes propres à l'app native : voir i18n-extra.js
 export default {
+  "places.fullscreen": "Volledig scherm",
+  "places.found_short_one": "{n} halalwinkel",
+  "places.found_short_other": "{n} halalwinkels",
+  "mode.places_found_short_one": "{n} adres",
+  "mode.places_found_short_other": "{n} adressen",
   "pl.open": "Open",
   "pl.open_until": "Open · sluit om {h}",
   "pl.opens_at": "Gesloten · opent om {h}",
