@@ -363,7 +363,7 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       }
       const run = (base, term, size, kind) => {
         const url = `${base}/cgi/search.pl?search_terms=${encodeURIComponent(term)}&search_simple=1&action=process&json=1` +
-          `&page_size=${size}&fields=${FIELDS},countries_tags`;
+          `&page_size=${size}&fields=${FIELDS},countries_tags,product_type`;
         if (!searchCache.has(url)) {
           // Sans le signal d'annulation : une recherche remplacée garde sa réponse en mémoire pour plus tard
           const job = getJson(url, 20000, { tries: 3 }).then((d) => ((d && d.products) || []).filter((p) => p.code));
@@ -371,7 +371,9 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
           job.catch(() => searchCache.delete(url)); // une erreur n'est pas gardée en mémoire
           if (searchCache.size > 40) searchCache.delete(searchCache.keys().next().value);
         }
-        return searchCache.get(url).then((list) => (kind ? list.map((p) => ({ ...p, kind })) : list));
+        // Open Food Facts renvoie aussi des cosmétiques (dentifrices…) : ils gardent leur type,
+        // sinon ils seraient jugés comme des aliments (ex. « alcohol » dans un dentifrice → haram à tort)
+        return searchCache.get(url).then((list) => list.map((p) => (kind || p.product_type === "beauty" ? { ...p, kind: kind || "beauty" } : p)));
       };
       // Aliments : la recherche telle quelle, et sa traduction ; cosmétiques : une seule recherche.
       // Cosmétiques seuls : la recherche telle quelle et sa traduction, avec plus de résultats
@@ -393,9 +395,11 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
         rawCache.set(p.code, p);
         return show(p);
       });
+      const isB = (p) => p.kind === "beauty";
+      const foods = [...ok(f1), ...ok(f2)];
       return {
-        food: shown(rankByRelevance(unique([...ok(f1), ...ok(f2)]), queries)),
-        beauty: shown(rankByRelevance(unique([...ok(b), ...ok(b2)]), queries)),
+        food: shown(rankByRelevance(unique(foods.filter((p) => !isB(p))), queries)),
+        beauty: kind === "food" ? [] : shown(rankByRelevance(unique([...ok(b), ...ok(b2), ...foods.filter(isB)]), queries)),
         alt,
         foodFailed,
         beautyFailed,
@@ -422,9 +426,9 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       if (name.length < 3) return [];
       const brand = String(product.brand || "").split(",")[0].trim();
       const q = brand && !normalizeText(name).includes(normalizeText(brand)) ? `${brand} ${name}` : name;
-      const url = `${OFF_BASE}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=30&fields=${FIELDS},countries_tags`;
+      const url = `${OFF_BASE}/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=30&fields=${FIELDS},countries_tags,product_type`;
       const data = await getJson(url, 15000, { tries: 2 });
-      const list = ((data && data.products) || []).filter((p) => p.code && p.code !== product.code && ingredientsText(p));
+      const list = ((data && data.products) || []).filter((p) => p.code && p.code !== product.code && p.product_type !== "beauty" && ingredientsText(p));
       // Tous les mots du nom (et la marque) doivent se retrouver dans le nom ou la marque du produit proche
       const ranked = list
         .map((p, i) => ({ p, i, s: relevance(p, q) }))
