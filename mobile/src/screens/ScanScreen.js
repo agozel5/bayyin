@@ -1,6 +1,8 @@
 // Accueil : bandeau vert (bonjour et bilan de la semaine, ou présentation), scan en un geste,
 // derniers produits, réglage suivi, astuce du jour et ce que l'app vérifie.
 import { useLocked, LockDot, GOLD } from "../components/PremiumLock";
+import { PremiumPromoSheet, PremiumPromoCard } from "../components/PremiumPromo";
+import { promoDue, promoNext, promoOpened } from "../promo";
 import Ramadan from "../components/Ramadan";
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { View, TextInput, Pressable, ScrollView, Animated, Easing, useWindowDimensions } from "react-native";
@@ -156,8 +158,18 @@ async function nearCount(mode) {
   const res = await fetchPlaces(pos.coords.latitude, pos.coords.longitude, 1000, mode);
   return res.list.length;
 }
-export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, onPremium, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
+export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, onPremium, idle = true, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
   const locked = useLocked(); // cadenas sur les fonctions Premium
+  // Découverte de Premium : fenêtre après le 10e produit, au retour sur l'accueil, puis carte un mois après
+  const cfg = getSettings();
+  const due = onPremium ? promoDue({ locked, scans: cfg.scans, promo: cfg.promo, reviewAsked: cfg.reviewAsked, fresh: promoOpened() }) : null;
+  const [promoOpen, setPromoOpen] = useState(false);
+  const promoDone = () => setSettings({ promo: promoNext(getSettings().promo) });
+  useEffect(() => {
+    if (due !== "sheet" || !idle || promoOpen) return undefined;
+    const id = setTimeout(() => { promoDone(); setPromoOpen(true); }, 900);
+    return () => clearTimeout(id);
+  }, [due, idle, promoOpen]);
   const tileW = (Math.min(useWindowDimensions().width, 700) - 40 - 30) / 4 - 6; // largeur utile d'une tuile d'outil
   const [toolsOpen, setToolsOpen] = useState(false); // panneau « Tous les outils »
   const [near, setNear] = useState(0); // commerces à moins de 1 km (seulement si la position est déjà autorisée)
@@ -398,6 +410,9 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
             </View>
           </Pressable>
         ) : null} />
+
+      <PremiumPromoSheet visible={promoOpen} onClose={() => setPromoOpen(false)} onGo={onPremium} />
+      {due === "card" ? <PremiumPromoCard onClose={promoDone} onGo={onPremium} /> : null}
 
       {/* Classements : les meilleurs produits halal de chaque rayon */}
       <Pressable ref={tourRef("rankings")} onPress={() => { haptic.tap(); onRankings && onRankings(); }} accessibilityRole="button"

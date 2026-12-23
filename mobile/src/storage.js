@@ -61,6 +61,12 @@ export async function initStorage() {
     notifAsked: !!s.notifAsked,
     scans: s.scans || 0, // nombre de fiches ouvertes (demande d'avis)
     reviewAsked: s.reviewAsked || 0,
+    reviewAsks: s.reviewAsks || 0, // nombre de demandes d'avis déjà faites
+    reviewAskedAt: s.reviewAskedAt || 0,
+    reviewRated: s.reviewRated || 0, // a donné son avis lui-même
+    toolUse: s.toolUse && typeof s.toolUse === "object" ? s.toolUse : {}, // outils les plus utilisés (raccourcis de l'accueil)
+    toolsSeen: !!s.toolsSeen, // pastille « Nouveau » de Tous les outils
+    promo: s.promo && typeof s.promo === "object" ? s.promo : null, // découverte de Premium : { n, at }
     theme: ["auto", "light", "dark"].includes(s.theme) ? s.theme : "auto",
     textSize: ["s", "m", "l", "xl"].includes(s.textSize) ? s.textSize : "m", // taille du texte choisie dans Apparence
     distrust: Array.isArray(s.distrust) ? s.distrust : [],

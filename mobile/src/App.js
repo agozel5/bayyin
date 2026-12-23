@@ -500,6 +500,7 @@ function Main() {
         onTravel={() => { if (canUse("travel")) push({ type: "travel" }); }}
         onMenu={() => { if (canUse("menu")) push({ type: "menu" }); }}
         onPremium={() => push({ type: "premium" })}
+        idle={!stack.length && !onboard && tour === null}
         onCompare={() => { if (canUse("compare")) push({ type: "compare" }); }}
         onBasketMode={() => { if (!canUse("basket")) return; setBasketMode(true); openCamera(); }}
         onOpenBasket={() => push({ type: "basket" })}

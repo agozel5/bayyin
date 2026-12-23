@@ -2,12 +2,14 @@
 import { IOS_APP_ID, ANDROID_PACKAGE } from "./config";
 import { Platform, Linking } from "react-native";
 import { getSettings, setSettings } from "./storage";
+import { promoScan } from "./promo";
 
 // Apple et Google limitent eux-mêmes l'affichage ; on reste sous la règle d'Apple (3 fois par an au plus) :
 // première demande après 6 fiches, puis au plus une fois tous les 4 mois et 20 fiches plus tard, 3 fois au total.
 const FIRST_AT = 6, GAP_SCANS = 20, GAP_DAYS = 120, MAX_ASKS = 3;
 
 export function countScan(status) {
+  promoScan();
   const st = getSettings();
   const scans = (st.scans || 0) + 1;
   setSettings({ scans });
