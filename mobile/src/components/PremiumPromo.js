@@ -15,6 +15,7 @@ import { t } from "../i18n";
 import { haptic, ms, SETTLE, isReduceMotion } from "../motion";
 import { halalOn } from "../storage";
 import { getPlans } from "../premium";
+import { useDragDown } from "./DragDown";
 
 const GOLD = "#D9A21B", INK = "#3B2C06";
 const X = '<path d="M6 6l12 12M18 6L6 18"/>';
@@ -102,6 +103,7 @@ export function PremiumPromoSheet({ visible, onClose, onGo }) {
   const insets = useSafeAreaInsets();
   const { width: W0, height: H } = useWindowDimensions();
   const W = Math.min(W0, 560);
+  const drag = useDragDown(visible, onClose);
   const y = useRef(new Animated.Value(1)).current;
   const k = useRef(new Animated.Value(0)).current;
   const done = useRef(new Animated.Value(0)).current;
@@ -125,16 +127,17 @@ export function PremiumPromoSheet({ visible, onClose, onGo }) {
     }
   }, [visible]);
   const close = () => { haptic.tap(); onClose(); };
-  const go = () => { haptic.light(); onClose(); setTimeout(onGo, ms(1) ? 240 : 0); };
+  const go = () => { if (drag.dragged()) return; haptic.light(); onClose(); setTimeout(onGo, ms(1) ? 240 : 0); };
   const price = !plan ? "" : plan.trialDays ? t("premium.trial_line", { n: plan.trialDays, price: `${plan.price}${t(plan.id === "year" ? "premium.per_year" : "premium.per_month")}` }) : plan.id === "year" ? (plan.perMonth ? t("promo.price", { p: plan.price, m: plan.perMonth }) : t("promo.price_y", { p: plan.price })) : t("promo.price_m", { p: plan.price });
   return (
     <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View style={{ flex: 1, backgroundColor: "rgba(8,20,14,0.55)", opacity: y.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessible={false} />
       </Animated.View>
-      <Animated.View accessibilityViewIsModal style={{ position: "absolute", left: (W0 - W) / 2, width: W, bottom: 0, maxHeight: H - insets.top - 20, backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden",
+      <Animated.View {...drag.body} style={[{ position: "absolute", left: (W0 - W) / 2, width: W, bottom: 0 }, drag.style]}>
+      <Animated.View accessibilityViewIsModal style={{ maxHeight: H - insets.top - 20, backgroundColor: C.surface, borderTopLeftRadius: 28, borderTopRightRadius: 28, overflow: "hidden",
         transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, H] }) }] }}>
-        <ScrollView bounces={false} contentContainerStyle={{ paddingBottom: insets.bottom + 8 }}>
+        <ScrollView {...drag.scroll} contentContainerStyle={{ paddingBottom: insets.bottom + 8 }}>
           <Aisle width={W} k={k} done={done} />
           <View style={{ paddingHorizontal: 22, paddingTop: 18 }}>
             <Txt accessibilityRole="header" style={{ fontSize: 24, lineHeight: 29, fontWeight: "800", letterSpacing: -0.4 }}>{t("promo.title")}</Txt>
@@ -157,9 +160,10 @@ export function PremiumPromoSheet({ visible, onClose, onGo }) {
             </Pressable>
           </View>
         </ScrollView>
-        <Pressable onPress={close} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("recall.dismiss")} style={{ position: "absolute", top: 12, [dir().rtl ? "left" : "right"]: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.95)", alignItems: "center", justifyContent: "center" }}>
+        <Pressable onPress={close} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("sheet.back")} style={{ position: "absolute", top: 12, [dir().rtl ? "left" : "right"]: 14, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.95)", alignItems: "center", justifyContent: "center" }}>
           <Glyph paths={X} size={17} color="#4B5850" width={2.4} />
         </Pressable>
+      </Animated.View>
       </Animated.View>
     </Modal>
   );
@@ -181,7 +185,7 @@ export function PremiumPromoCard({ onClose, onGo }) {
           </Pressable>
         </View>
       </View>
-      <Pressable onPress={() => { haptic.tap(); onClose(); }} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("recall.dismiss")} style={{ position: "absolute", top: 10, [dir().rtl ? "left" : "right"]: 10, padding: 4 }}>
+      <Pressable onPress={() => { haptic.tap(); onClose(); }} hitSlop={10} accessibilityRole="button" accessibilityLabel={t("sheet.back")} style={{ position: "absolute", top: 10, [dir().rtl ? "left" : "right"]: 10, padding: 4 }}>
         <Glyph paths={X} size={17} color={soft} width={2.4} />
       </Pressable>
     </View>

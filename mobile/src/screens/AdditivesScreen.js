@@ -1,7 +1,7 @@
 // Guide des additifs : codes E (origine, halal selon vos réglages, risque santé) et ingrédients surveillés.
 // Même présentation que la version web.
 import React, { useMemo, useState } from "react";
-import { View, FlatList, Pressable, ScrollView, Modal } from "react-native";
+import { View, FlatList, Pressable, ScrollView, Modal, Animated } from "react-native";
 import { Text } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Txt, Muted } from "../components/ui";
@@ -12,6 +12,7 @@ import { Pill2 } from "../components/SheetParts";
 import { Glyph } from "../components/Art";
 import { Collapse, Chevron } from "../components/Reveal";
 import { haptic } from "../motion";
+import { useDragDown, SheetHead } from "../components/DragDown";
 import { C, R, SEV_COLORS, dir, lift } from "../theme";
 import { t, tn, getLang } from "../i18n";
 import { TEXT_RULES, TOPIC_OF, SEVERITY_OF, BEAUTY_RULES } from "../core";
@@ -48,6 +49,7 @@ export default function AdditivesScreen({ onGotoSettings }) {
   const [q, setQ] = useState("");
   const [shown, setShown] = useState(PAGE);
   const [fnOpen, setFnOpen] = useState(false);
+  const fnDrag = useDragDown(fnOpen, () => setFnOpen(false));
   const [ingrF, setIngrF] = useState("all");
   const lang = getLang();
   const rows = useMemo(() => {
@@ -101,12 +103,11 @@ export default function AdditivesScreen({ onGotoSettings }) {
   const fnSheet = (
     <Modal visible={fnOpen} transparent animationType="slide" onRequestClose={() => setFnOpen(false)}>
       <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.35)" }} onPress={() => setFnOpen(false)} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />
-      <View style={{ maxHeight: "70%", backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingTop: 10, paddingBottom: insets.bottom + 10 }}>
-        <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: C.tint2, marginBottom: 8 }} />
-        <Text style={{ fontSize: 17, fontWeight: "800", color: C.fg, paddingHorizontal: 20, paddingBottom: 6, textAlign: dir().ta }}>{t("add.fn")}</Text>
-        <ScrollView>
+      <Animated.View {...fnDrag.body} style={[{ maxHeight: "70%", backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, paddingBottom: insets.bottom + 10 }, fnDrag.style]}>
+        <SheetHead drag={fnDrag} title={t("add.fn").replace(/\s*[:：]\s*$/, "")} onClose={() => setFnOpen(false)} size={18} pad={20} />
+        <ScrollView {...fnDrag.scroll}>
           {["", ...fns].map((k) => (
-            <Pressable key={k || "all"} onPress={() => { haptic.tap(); setFn(k); setShown(PAGE); setFnOpen(false); }} accessibilityRole="radio" accessibilityState={{ checked: fn === k }}
+            <Pressable key={k || "all"} onPress={() => { if (fnDrag.dragged()) return; haptic.tap(); setFn(k); setShown(PAGE); setFnOpen(false); }} accessibilityRole="radio" accessibilityState={{ checked: fn === k }}
               style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 10, paddingHorizontal: 20, paddingVertical: 13, backgroundColor: pressed ? C.tint : "transparent" })}>
               <Text style={{ flex: 1, fontSize: 15.5, fontWeight: fn === k ? "800" : "500", color: C.fg, textAlign: dir().ta }}>{k ? t(`fn.${k}`) : t("add.fn_all")}</Text>
               {k ? <Text style={{ color: C.muted, fontSize: 13 }}>{fnCount.get(k)}</Text> : null}
@@ -114,7 +115,7 @@ export default function AdditivesScreen({ onGotoSettings }) {
             </Pressable>
           ))}
         </ScrollView>
-      </View>
+      </Animated.View>
     </Modal>
   );
 

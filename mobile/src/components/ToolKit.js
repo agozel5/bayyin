@@ -13,6 +13,7 @@ import { t } from "../i18n";
 import { haptic, ms, SETTLE } from "../motion";
 import { nativeText, ocrHtml } from "./OcrFlow";
 import { NavScroll } from "./NavBar";
+import { useDragDown, SheetHead } from "./DragDown";
 
 /** Page d'outil : titre, retour, contenu qui défile */
 export function ToolPage({ title, onClose, children, scrollRef, right }) {
@@ -258,6 +259,7 @@ export const TOOL_COLORS = { travel: "#2F8FCF", menu: "#E46A3C", ingredients: "#
 /** Feuille de choix qui monte du bas de l'écran (ex. : que voulez-vous photographier ?) */
 export function ChoiceSheet({ visible, title, items, onClose, selected }) {
   const insets = useSafeAreaInsets();
+  const drag = useDragDown(visible, onClose);
   const y = useRef(new Animated.Value(1)).current;
   const [shown, setShown] = useState(visible);
   const [settled, setSettled] = useState(false); // arrivée finie : position fixe (voir SETTLE)
@@ -272,17 +274,17 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
       Animated.timing(y, { toValue: 1, duration: ms(200), easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => setShown(false));
     }
   }, [visible]);
-  const pick = (it) => { haptic.tap(); onClose(); setTimeout(() => it.onPress && it.onPress(), ms(1) ? 220 : 0); };
+  const pick = (it) => { if (drag.dragged()) return; haptic.tap(); onClose(); setTimeout(() => it.onPress && it.onPress(), ms(1) ? 220 : 0); };
   return (
     <Modal visible={shown} transparent animationType="none" onRequestClose={onClose} statusBarTranslucent>
       <Animated.View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)", opacity: y.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />
       </Animated.View>
-      <Animated.View accessibilityViewIsModal style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
-        paddingHorizontal: 18, paddingTop: 10, paddingBottom: insets.bottom + 18, gap: 12, transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, 760] }) }] }}>
-        <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
-        <Txt accessibilityRole="header" style={{ fontSize: 20, fontWeight: "800", paddingHorizontal: 4 }}>{title}</Txt>
-        <ScrollView style={[{ backgroundColor: C.surface, borderRadius: R.xl, maxHeight: 520 }, lift()]} bounces={false}>
+      <Animated.View {...drag.body} style={[{ position: "absolute", left: 0, right: 0, bottom: 0 }, drag.style]}>
+      <Animated.View accessibilityViewIsModal style={{ backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+        paddingHorizontal: 18, paddingBottom: insets.bottom + 18, transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, 760] }) }] }}>
+        <SheetHead drag={drag} title={title} onClose={onClose} size={20} />
+        <ScrollView style={[{ backgroundColor: C.surface, borderRadius: R.xl, maxHeight: 520 }, lift()]} {...drag.scroll}>
           {items.map((it, i) => (
             <Pressable key={it.id} onPress={() => pick(it)} accessibilityRole="button" accessibilityLabel={`${it.title}. ${it.sub || ""}`}
               style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 14, padding: 16, borderTopWidth: i ? 0.5 : 0, borderTopColor: C.line, backgroundColor: pressed ? C.tint : "transparent" })}>
@@ -299,6 +301,7 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
           ))}
         </ScrollView>
       </Animated.View>
+      </Animated.View>
     </Modal>
   );
 }
@@ -306,6 +309,7 @@ export function ChoiceSheet({ visible, title, items, onClose, selected }) {
 /** Panneau « Tous les outils » : les outils rangés par situation (magasin, restaurant, voyage) */
 export function ToolsSheet({ visible, onClose, title, subtitle, banner, sections, footer }) {
   const insets = useSafeAreaInsets();
+  const drag = useDragDown(visible, onClose);
   const { height: H } = useWindowDimensions();
   const y = useRef(new Animated.Value(1)).current;
   const [shown, setShown] = useState(visible);
@@ -319,7 +323,7 @@ export function ToolsSheet({ visible, onClose, title, subtitle, banner, sections
       Animated.timing(y, { toValue: 1, duration: ms(200), easing: Easing.in(Easing.cubic), useNativeDriver: true }).start(() => setShown(false));
     }
   }, [visible]);
-  const pick = (it) => { haptic.tap(); onClose(); setTimeout(() => it.onPress && it.onPress(), ms(1) ? 220 : 0); };
+  const pick = (it) => { if (drag.dragged()) return; haptic.tap(); onClose(); setTimeout(() => it.onPress && it.onPress(), ms(1) ? 220 : 0); };
   const free = (
     <View style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 99, backgroundColor: C.brandSoft }}>
       <Text style={{ fontSize: 11.5, fontWeight: "800", color: C.brand }}>{t("tools.free")}</Text>
@@ -330,11 +334,11 @@ export function ToolsSheet({ visible, onClose, title, subtitle, banner, sections
       <Animated.View style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.45)", opacity: y.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />
       </Animated.View>
-      <Animated.View accessibilityViewIsModal style={{ position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: H - insets.top - 30, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
-        paddingTop: 10, transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, H] }) }] }}>
-        <View style={{ alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
-        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: 12, paddingBottom: insets.bottom + 22, gap: 8 }} bounces={false}>
-          <Txt accessibilityRole="header" style={{ fontSize: 22, fontWeight: "800", paddingHorizontal: 4 }}>{title}</Txt>
+      <Animated.View {...drag.body} style={[{ position: "absolute", left: 0, right: 0, bottom: 0 }, drag.style]}>
+      <Animated.View accessibilityViewIsModal style={{ maxHeight: H - insets.top - 30, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28,
+        transform: SETTLE && settled ? [] : [{ translateY: y.interpolate({ inputRange: [0, 1], outputRange: [0, H] }) }] }}>
+        <SheetHead drag={drag} title={title} onClose={onClose} pad={22} />
+        <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: insets.bottom + 22, gap: 8 }} {...drag.scroll}>
           {subtitle ? <Muted style={{ fontSize: 14, paddingHorizontal: 4, marginTop: -4 }}>{subtitle}</Muted> : null}
           {banner}
           {sections.map((sec) => (
@@ -365,6 +369,7 @@ export function ToolsSheet({ visible, onClose, title, subtitle, banner, sections
           ))}
           {footer}
         </ScrollView>
+      </Animated.View>
       </Animated.View>
     </Modal>
   );
