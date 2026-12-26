@@ -38,7 +38,9 @@ jobs:
           if git diff --cached --quiet -- public/data/rappels ':!public/data/rappels/meta.json' ':!public/data/rappels/recent.json'; then
             if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
           fi
-          git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -m "Rappels de produits mis à jour"
+          git config user.name "bayyin-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -m "Rappels de produits mis à jour"
           for i in 1 2 3; do
             git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
             sleep 5

@@ -39,5 +39,7 @@ jobs:
           mkdir /tmp/pv && cp docs/store/preview/*.mp4 /tmp/pv/
           cd /tmp/pv && git init -q -b store-previews
           git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" add -A
-          git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -qm "Vidéos d'aperçu des stores"
+          git config user.name "bayyin-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -qm "Vidéos d'aperçu des stores"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" store-previews

@@ -40,5 +40,7 @@ jobs:
         run: |
           cd /tmp/out && git init -q -b promo-video
           git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" add -A
-          git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -qm "Vidéo promotionnelle ${GITHUB_SHA::7}"
+          git config user.name "bayyin-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -qm "Vidéo promotionnelle ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" promo-video

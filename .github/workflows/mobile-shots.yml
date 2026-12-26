@@ -41,5 +41,7 @@ jobs:
         run: |
           mkdir -p /tmp/shots && cd /tmp/shots && git init -q -b mobile-shots
           git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" add -A
-          git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -qm "Captures de l'app mobile ${GITHUB_SHA::7}" --allow-empty
+          git config user.name "bayyin-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git commit -qm "Captures de l'app mobile ${GITHUB_SHA::7}" --allow-empty
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mobile-shots

@@ -62,7 +62,9 @@ jobs:
             npx --yes eas-cli@latest init --non-interactive --force
             npx --yes eas-cli@latest update:configure --platform all --non-interactive
             cd .. && git add mobile/app.json mobile/eas.json
-            git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -m "App mobile : projet Expo configuré pour EAS Update" || true
+            git config user.name "bayyin-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git commit -m "App mobile : projet Expo configuré pour EAS Update" || true
             git pull --rebase origin main && git push origin HEAD:main
           fi
       - name: Publier la mise à jour
