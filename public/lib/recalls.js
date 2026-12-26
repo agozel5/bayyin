@@ -1,10 +1,15 @@
-// Rappels de produits (RappelConso : DGCCRF et DGAL, licence ouverte).
+// Rappels de produits : RappelConso en France (DGCCRF et DGAL, licence ouverte) et, pour les codes-barres
+// américains (UPC), les rappels alimentaires de la FDA (openFDA, domaine public).
 // La base est rangée par GitHub Actions dans data/rappels/ (100 petits fichiers + les rappels récents) :
 // l'app ne télécharge que le fichier du code-barres scanné.
 
 const ABS_BASE = "https://bayyinapp.com/data/rappels/";
 export const RECALL_BASE =
   typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/rappels/", location.href).href : ABS_BASE;
+
+const US_DIR = (base) => base.replace(/rappels\/$/, "rappels-us/");
+// UPC américain ou canadien : 12 chiffres au plus une fois les zéros de tête retirés (un EAN-8 est plus court)
+export const isUpc = (code) => { const n = normGtin(code).length; return n >= 9 && n <= 12; };
 
 // Code-barres normalisé : chiffres seuls, sans zéros de tête (un GTIN-14 « 0… » = EAN-13)
 export const normGtin = (g) => String(g ?? "").replace(/\D/g, "").replace(/^0+/, "");
@@ -23,6 +28,10 @@ async function getJson(url, timeout = 8000) {
 
 /** Rappels publiés pour ce code-barres (les plus récents d'abord) ; [] si aucun ou base indisponible. */
 export async function recallsFor(code, base = RECALL_BASE) {
+  const lists = await Promise.all([recallsIn(code, base), isUpc(code) ? recallsIn(code, US_DIR(base)) : []]);
+  return lists.flat().sort((a, b) => (a.d < b.d ? 1 : -1));
+}
+async function recallsIn(code, base) {
   const key = shardOf(code);
   if (!key || normGtin(code).length < 8) return [];
   const url = `${base}${key}.json`;
@@ -38,9 +47,16 @@ export async function recallsFor(code, base = RECALL_BASE) {
   }
 }
 
-/** Rappels des 90 derniers jours : { meta, fiches: {id: fiche}, gtins: {gtin: [id]} } */
-export async function recentRecalls(base = RECALL_BASE) {
-  return getJson(`${base}recent.json`, 12000);
+/** Rappels des 90 derniers jours : { fiches: {id: fiche}, gtins: {gtin: [id]} } ; codes : l'historique à comparer. */
+export async function recentRecalls(base = RECALL_BASE, codes = []) {
+  const [fr, us] = await Promise.all([
+    getJson(`${base}recent.json`, 12000),
+    codes.some(isUpc) ? getJson(`${US_DIR(base)}recent.json`, 12000).catch(() => null) : null,
+  ]);
+  if (!us) return fr;
+  const gtins = { ...fr.gtins };
+  for (const [g, ids] of Object.entries(us.gtins || {})) gtins[g] = [...(gtins[g] || []), ...ids];
+  return { ...fr, fiches: { ...fr.fiches, ...us.fiches }, gtins };
 }
 
 /** Produits de l'historique concernés par un rappel récent -> [{ code, fiche }] */

@@ -1,0 +1,46 @@
+name: Produits et classements des autres pays
+
+# Met à jour public/data/popular/ et public/data/rankings/XX/ le 2 de chaque mois (export complet d'Open Food Facts), à la demande, ou quand le script change.
+on:
+  schedule:
+    - cron: "23 4 2 * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/build-popular-world.py", "scripts/build-rankings-world.mjs", ".github/workflows/popular-world.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: popular-world
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pip install duckdb
+      - name: Construire les fichiers
+        run: |
+          export RANK_FILE=/tmp/rayons.json
+          python3 scripts/build-popular-world.py
+          node --max-old-space-size=6000 scripts/build-rankings-world.mjs
+      - name: Enregistrer
+        if: always()
+        run: |
+          for d in public/data/popular public/data/rankings; do if [ -d "$d" ]; then git add -A "$d"; fi; done
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -m "Produits populaires des autres pays mis à jour"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

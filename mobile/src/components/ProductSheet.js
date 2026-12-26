@@ -143,12 +143,14 @@ function ProfileAlert({ p, onGotoProfile }) {
 function MedicineSection({ p }) {
   return (
     <Section title={t("kind.medicine")}>
-      <Txt>{t("detail.med_lead")}</Txt>
+      <Txt>{t(p.composition ? "detail.med_lead_comp" : p.medSrc === "ES" ? "detail.med_lead_form" : "detail.med_lead")}</Txt>
       <View style={{ backgroundColor: C.tint, borderRadius: R.md, padding: 14, gap: 8 }}>
-        <Row style={{ justifyContent: "space-between" }}>
-          <Muted>{t("detail.med_form")}</Muted>
-          <Txt style={{ fontWeight: "700", flexShrink: 1 }}>{p.form || "—"}</Txt>
-        </Row>
+        {p.medSrc === "US" ? null : (
+          <Row style={{ justifyContent: "space-between" }}>
+            <Muted>{t("detail.med_form")}</Muted>
+            <Txt style={{ fontWeight: "700", flexShrink: 1 }}>{p.form || "—"}</Txt>
+          </Row>
+        )}
         {p.brand ? (
           <Row style={{ justifyContent: "space-between" }}>
             <Muted>{t("detail.med_holder")}</Muted>
@@ -156,17 +158,17 @@ function MedicineSection({ p }) {
           </Row>
         ) : null}
       </View>
-      {p.ingredients ? (
+      {p.composition || p.ingredients ? (
         <View style={{ gap: 4 }}>
-          <Muted style={{ fontSize: 13, fontWeight: "700" }}>{t("detail.med_list")}</Muted>
-          <Txt style={{ fontSize: 14.5, lineHeight: 21 }}>{p.ingredients}</Txt>
+          <Muted style={{ fontSize: 13, fontWeight: "700" }}>{t(p.composition ? "detail.med_comp" : "detail.med_list")}</Muted>
+          <Txt style={{ fontSize: 14.5, lineHeight: 21 }}>{p.composition || p.ingredients}</Txt>
         </View>
       ) : null}
       <Row gap={10} style={{ alignItems: "flex-start" }}>
         <Icon name="bulb" size={20} color={C.brand} />
         <Txt style={{ flex: 1 }}>{t("detail.med_ask")}</Txt>
       </Row>
-      <Muted style={{ fontSize: 13 }}>{t("detail.med_source")}</Muted>
+      <Muted style={{ fontSize: 13 }}>{p.medSrc && p.medSrc !== "FR" ? t("detail.med_source_x", { s: p.medSource }) : t("detail.med_source")}</Muted>
     </Section>
   );
 }
@@ -525,7 +527,7 @@ function productBlocks({ p, scanned, onOpen, onGotoSettings, onGotoProfile, onOc
         {p.local ? (
           isBarcode(p.code) ? <LinkRow text={t("msg.add_off")} url={`https://world.openfoodfacts.org/cgi/product.pl?type=add&code=${p.code}`} /> : null
         ) : p.offUrl ? (
-          <LinkRow text={t(kind === "medicine" ? "detail.med_link" : kind === "beauty" ? "detail.obf_link" : "detail.off_link")} url={p.offUrl} />
+          <LinkRow text={t(kind === "medicine" || /dailymed/.test(p.offUrl) ? "detail.med_link" : kind === "beauty" ? "detail.obf_link" : "detail.off_link")} url={p.offUrl} />
         ) : null}
       </Panel>
     </View>,

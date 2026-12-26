@@ -51,7 +51,7 @@ export default function RecallBox({ p }) {
         <Muted style={{ fontSize: 13, lineHeight: 18 }}>{t("recall.lot")}</Muted>
         {safeUrl(f.u) ? (
           <Pressable onPress={() => Linking.openURL(safeUrl(f.u)).catch(() => {})} accessibilityRole="link">
-            <Text style={{ color: fg, fontWeight: "800", fontSize: 14.5, textAlign: dir().ta }}>{t("recall.link")} ↗</Text>
+            <Text style={{ color: fg, fontWeight: "800", fontSize: 14.5, textAlign: dir().ta }}>{t("recall.link").replace("RappelConso", /fda\.gov/.test(f.u) ? "FDA" : "RappelConso")} ↗</Text>
           </Pressable>
         ) : null}
         {list.length > 1 ? <Muted style={{ fontSize: 13 }}>{tn("recall.more", list.length - 1)}</Muted> : null}

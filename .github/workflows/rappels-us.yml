@@ -1,0 +1,43 @@
+name: Rappels de produits aux États-Unis (FDA)
+
+# Met à jour public/data/rappels-us/ chaque nuit, à la demande, ou quand le script change.
+on:
+  schedule:
+    - cron: "53 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/build-rappels-us.mjs", "scripts/lib/meds.mjs", ".github/workflows/rappels-us.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rappels-us
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Construire les fichiers
+        run: |
+          node scripts/build-rappels-us.mjs
+      - name: Enregistrer
+        if: always()
+        run: |
+          for d in public/data/rappels-us; do if [ -d "$d" ]; then git add -A "$d"; fi; done
+          if git diff --cached --quiet; then echo "Aucun changement."; exit 0; fi
+          git -c user.name="bayyin-bot" -c user.email="actions@users.noreply.github.com" commit -m "Rappels américains mis à jour"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin HEAD:main && exit 0
+            sleep 5
+          done
+          exit 1

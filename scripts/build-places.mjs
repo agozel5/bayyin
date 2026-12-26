@@ -19,8 +19,15 @@ import { fileURLToPath } from "node:url";
 import { parsePlaces } from "../public/lib/places.js";
 
 const OUT = new URL("../public/data/places/", import.meta.url);
-const GEOFABRIK = "https://download.geofabrik.de/europe/";
-// Pays couverts : extrait Geofabrik et cadre (sud, ouest, nord, est) utilisé par l'app
+// Miroir d'OpenStreetMap France d'abord (rapide), Geofabrik ensuite : depuis les robots, la France prenait
+// plus de 40 minutes chez Geofabrik et n'aboutissait jamais.
+const SOURCES = [
+  (region, mirror) => `https://download.openstreetmap.fr/extracts/europe/${mirror || region}-latest.osm.pbf`,
+  (region) => `https://download.geofabrik.de/europe/${region}-latest.osm.pbf`,
+];
+const BUDGET = 75 * 60000; // au-delà, les pays restants gardent leurs commerces précédents et passent en premier la fois suivante
+// Pays couverts : extrait, cadre (sud, ouest, nord, est) utilisé par l'app, nom de l'extrait sur le miroir s'il diffère.
+// Suède et Norvège : cadre réduit au sud, pour ne pas prétendre couvrir la Finlande.
 export const COUNTRIES = {
   FR: ["france", [41.3, -5.2, 51.1, 9.6]],
   BE: ["belgium", [49.5, 2.5, 51.5, 6.4]],
@@ -28,10 +35,15 @@ export const COUNTRIES = {
   CH: ["switzerland", [45.8, 5.9, 47.8, 10.5]],
   NL: ["netherlands", [50.7, 3.3, 53.6, 7.3]],
   DE: ["germany", [47.2, 5.8, 55.1, 15.1]],
-  GB: ["great-britain", [49.9, -8.7, 60.9, 1.8]],
+  GB: ["great-britain", [49.9, -8.7, 60.9, 1.8], "united_kingdom"],
   ES: ["spain", [36.0, -9.4, 43.8, 3.4]],
   IT: ["italy", [36.6, 6.6, 47.1, 18.6]],
   AT: ["austria", [46.4, 9.5, 49.0, 17.2]],
+  IE: ["ireland-and-northern-ireland", [51.3, -10.7, 55.5, -5.3], "ireland"],
+  PT: ["portugal", [36.9, -9.6, 42.2, -6.1]],
+  DK: ["denmark", [54.5, 8.0, 57.8, 12.8]],
+  SE: ["sweden", [55.2, 10.9, 66.0, 19.5]],
+  NO: ["norway", [57.9, 4.4, 64.0, 12.0]],
 };
 
 const r5 = (x) => Math.round(x * 1e5) / 1e5; // ≈ 1 m
@@ -79,20 +91,26 @@ async function main() {
   execSync(`rm -rf ${work} && mkdir -p ${work}`);
   const all = new Map();
   const countries = {};
-  for (const [cc, [region, bbox]] of Object.entries(COUNTRIES)) {
+  // Pays en échec la dernière fois (ou jamais lus) d'abord
+  let last = {};
+  try { last = JSON.parse(await readFile(new URL("index.json", OUT), "utf8")).countries || {}; } catch { /* première fois */ }
+  const order = Object.entries(COUNTRIES).sort((a, b) => ((last[a[0]] || {}).at || "").localeCompare((last[b[0]] || {}).at || ""));
+  const today = new Date().toISOString().slice(0, 10), begin = Date.now();
+  for (const [cc, [region, bbox, mirror]] of order) {
     const t0 = Date.now();
+    if (t0 - begin > BUDGET) { console.log(`${cc} : temps écoulé, commerces précédents gardés`); continue; }
     const pbf = join(work, `${cc}.pbf`), geo = join(work, `${cc}.geojsonseq`);
     try {
       // Téléchargement de l'extrait (osmium a besoin d'un fichier pour retrouver la position des bâtiments),
       // puis on ne garde que les objets avec diet:halal ou cuisine, et l'extrait est supprimé aussitôt.
       const src = join(work, `${cc}-src.pbf`);
-      execSync(`curl -sSfL --retry 3 -A "Bayyin/1.0 (github.com/agozel5/bayyin)" -o ${src} "${GEOFABRIK}${region}-latest.osm.pbf"` +
-        ` && osmium tags-filter ${src} nwr/diet:halal nwr/cuisine -o ${pbf} --overwrite; status=$?; rm -f ${src}; exit $status`,
-        { stdio: ["ignore", "inherit", "inherit"], shell: "/bin/bash", timeout: 40 * 60000 });
+      const get = SOURCES.map((f) => `curl -sSfL --retry 2 --max-time 1200 -A "Bayyin/1.0 (+https://bayyinapp.com)" -o ${src} "${f(region, mirror)}"`).join(" || ");
+      execSync(`(${get}) && osmium tags-filter ${src} nwr/diet:halal nwr/cuisine -o ${pbf} --overwrite; status=$?; rm -f ${src}; exit $status`,
+        { stdio: ["ignore", "inherit", "inherit"], shell: "/bin/bash", timeout: 45 * 60000 });
       execSync(`osmium export ${pbf} -f geojsonseq -a type,id --geometry-types=point,polygon -o ${geo} --overwrite`, { stdio: ["ignore", "inherit", "inherit"] });
       const list = parsePlaces({ elements: await readFeatures(geo) }, 0, 0);
       for (const p of list) all.set(p.id, p);
-      countries[cc] = { n: list.length, bbox };
+      countries[cc] = { n: list.length, bbox, at: today };
       console.log(`${cc} : ${list.length} commerces (${Math.round((Date.now() - t0) / 1000)} s)`);
     } catch (e) {
       console.log(`${cc} indisponible : ${String(e.message).slice(0, 400)}`);

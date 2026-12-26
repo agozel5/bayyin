@@ -3,6 +3,8 @@
 // semaine par scripts/build-rankings.mjs dans data/rankings/<id>.json. Le verdict halal et la note sont
 // recalculés sur le téléphone, avec les réglages de l'utilisateur (école, organismes suivis, allergies).
 
+import { popularFile } from "./country.js";
+
 // free : rayons ouverts à tous ; les autres font partie de Premium
 export const RANK_CATEGORIES = [
   // Alimentation
@@ -108,10 +110,22 @@ function getJson(url) {
   }
   return cache.get(url);
 }
+// Pays de l'utilisateur : ses propres classements alimentaires (data/rankings/XX/), sinon ceux de France
+let dir = "";
+export function setRankCountry(cc) {
+  const m = popularFile(cc).match(/^popular\/(\w\w)\.json$/);
+  dir = m ? `${m[1]}/` : "";
+}
 /** Rayons disponibles (et nombre de produits de chacun) */
-export const rankIndex = (base = RANK_BASE) => getJson(`${base}index.json`);
+export async function rankIndex(base = RANK_BASE) {
+  const [all, own] = await Promise.all([getJson(`${base}index.json`), dir ? getJson(`${base}${dir}index.json`).catch(() => null) : null]);
+  return own ? { ...all, updated: own.updated, own: own.categories, categories: { ...all.categories, ...own.categories } } : all;
+}
 /** Produits bruts d'un rayon (format Open Food Facts) */
-export const rankProducts = (id, base = RANK_BASE) => getJson(`${base}${id}.json`);
+export async function rankProducts(id, base = RANK_BASE) {
+  const own = dir && RANK_BY_ID[id] && RANK_BY_ID[id].kind === "food" ? await getJson(`${base}${dir}index.json`).catch(() => null) : null;
+  return getJson(own && own.categories[id] ? `${base}${dir}${id}.json` : `${base}${id}.json`);
+}
 
 const HALAL_OK = ["halal_certifie", "halal_probable"];
 /**

@@ -8,7 +8,8 @@ import { classify, ingredientsText, DEFAULT_PREFS } from "./rules.js";
 import { analyzeHealth } from "./health.js";
 import { analyzeCosmetic } from "./cosmetic.js";
 import { classifyBeauty } from "./beauty.js";
-import { classifyMedicine, medNoticeUrl, isMedicineCode, medShard, medicineRaw, MED_DATA_BASE, withProductData } from "./medicine.js";
+import { classifyMedicine, medNoticeUrl, medSource, medShardUrl, medFromShard, MED_SOURCES, MED_DATA_BASE, withProductData } from "./medicine.js";
+import { countryFilter, countryTag, popularFile } from "./country.js";
 import { FIXTURES } from "./fixtures.js";
 import { rankByRelevance, translateQuery, relevance, normalize as normalizeText } from "./search.js";
 
@@ -28,11 +29,14 @@ export const productUrl = (code) => `${OFF_BASE}/api/v2/product/${code}.json?fie
 export const OBF_BASE = "https://world.openbeautyfacts.org";
 export const beautyUrl = (code) => `${OBF_BASE}/api/v2/product/${code}.json?fields=${FIELDS}`;
 
+// La fiche donne-t-elle une liste d'ingrédients ? (sinon, la base des médicaments peut la compléter)
+export const hasList = (p) => Object.keys(p || {}).some((k) => /^ingredients_text/.test(k) && p[k]) || !!(p && (p.ingredients_tags || []).length);
+
 // Champs nécessaires pour recalculer le verdict quand l'utilisateur change de réglage.
 const RAW_KEYS = ["code", "product_name", "product_name_fr", "ingredients_text", "ingredients_text_fr", "ingredients_text_en", "lang", "ingredients_tags",
   "ingredients_text_de", "ingredients_text_es", "ingredients_text_it", "ingredients_text_nl", "ingredients_text_pt", "ingredients_text_tr", "ingredients_text_ar", "ingredients_text_pl",
   "additives_tags", "ingredients_analysis_tags", "labels", "labels_fr", "labels_tags", "categories_tags",
-  "allergens_tags", "traces_tags", "nutriscore_grade", "nutriscore_score", "nutriments", "nova_group", "kind", "brands", "med_form", "med_cis", "states_tags", "emb_codes", "emb_codes_tags", "brands_tags", "origins_tags",
+  "allergens_tags", "traces_tags", "nutriscore_grade", "nutriscore_score", "nutriments", "nova_group", "kind", "brands", "med_form", "med_cis", "med_src", "med_comp", "med_route", "states_tags", "emb_codes", "emb_codes_tags", "brands_tags", "origins_tags",
   "quantity", "image_front_small_url", "image_front_url", "image_ingredients_url", "image_nutrition_url", "local", "ocr_from", "th"];
 
 // Type de produit : alimentaire (Open Food Facts), cosmétique (Open Beauty Facts) ou médicament (base publique).
@@ -103,7 +107,8 @@ export function present(p, prefs = DEFAULT_PREFS) {
       // photos et excipients venus de la fiche Open Food Facts du même code (voir withProductData)
       photos: [["front", p.image_front_url || p.image_front_small_url], ["ingredients", p.image_ingredients_url]].filter(([, u]) => u).map(([k, u]) => ({ k, u })),
       ingredients: p.ingredients_text_fr || p.ingredients_text || "", categories: [], form: p.med_form || "", cis: p.med_cis || "",
-      offUrl: p.med_cis ? medNoticeUrl(p.med_cis) : "", verdict: classifyMedicine(p, prefs), health: null, raw, local: false,
+      medSrc: p.med_src || "FR", medSource: (MED_SOURCES[p.med_src || "FR"] || {}).name || "", composition: p.med_comp || "",
+      offUrl: p.med_cis ? (MED_SOURCES[p.med_src] ? MED_SOURCES[p.med_src].notice : medNoticeUrl)(p.med_cis) : "", verdict: classifyMedicine(p, prefs), health: null, raw, local: false,
     };
   }
   return {
@@ -120,7 +125,7 @@ export function present(p, prefs = DEFAULT_PREFS) {
     ingredients: ingredientsText(p),
     categories: p.categories_tags || [],
     compared: p.compared_to_category || null, // catégorie de référence d'Open Food Facts (la plus précise)
-    offUrl: kind === "beauty" ? `https://world.openbeautyfacts.org/product/${p.code}` : `https://world.openfoodfacts.org/product/${p.code}`,
+    offUrl: p.med_cis && MED_SOURCES[p.med_src] ? MED_SOURCES[p.med_src].notice(p.med_cis) : kind === "beauty" ? `https://world.openbeautyfacts.org/product/${p.code}` : `https://world.openfoodfacts.org/product/${p.code}`,
     verdict: classifyAny(p, prefs),
     health: kind === "beauty" ? analyzeCosmetic(p) : analyzeHealth(p),
     raw,
@@ -277,20 +282,28 @@ async function getJson(url, timeout = 12000, { tries = 1, signal } = {}) {
 
 // Cache partagé avec le service worker (sw.js) : fiches produits disponibles hors connexion.
 export const PRODUCT_CACHE = "hs-products-v1";
-const POPULAR_URL = typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/popular.json", location.href).href : "https://bayyinapp.com/data/popular.json";
+const DATA_URL = typeof location !== "undefined" && /^https?:/.test(location.protocol) ? new URL("data/", location.href).href : "https://bayyinapp.com/data/";
 export const MED_CACHE = "hs-med-v1"; // base des médicaments (voir sw.js)
 
 const rawCache = new Map(); // fiches brutes : le verdict est recalculé selon les réglages
 const searchCache = new Map(); // réponses de recherche de la session (moins de requêtes vers Open Food Facts)
 
-export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBase = MED_DATA_BASE } = {}) {
+export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBase = MED_DATA_BASE, country = () => "FR" } = {}) {
   const show = (raw) => present(raw, prefs());
   // Recherche des produits d'une catégorie (aliments : Open Food Facts ; cosmétiques : Open Beauty Facts)
-  // Produits d'une catégorie vendus en France (les plus scannés d'abord), gardés pour la session
+  // Produits d'une catégorie vendus dans le pays de l'utilisateur (les plus scannés d'abord), gardés pour la session.
+  // Pays peu couvert par la base (moins de 15 produits) : on cherche aussi sans limite de pays.
   const catCache = new Map();
   async function categoryProducts(cat, kind) {
+    const near = await categoryIn(cat, kind, countryFilter(country()));
+    if (near.length >= 15 || !countryFilter(country())) return near;
+    const far = await categoryIn(cat, kind, "").catch(() => []);
+    const seen = new Set(near.map((p) => p.code));
+    return [...near, ...far.filter((p) => !seen.has(p.code))];
+  }
+  async function categoryIn(cat, kind, filter) {
     const beauty = kind === "beauty";
-    const url = `${beauty ? OBF_BASE : OFF_BASE}/api/v2/search?categories_tags=${encodeURIComponent(cat)}&countries_tags=en:france` +
+    const url = `${beauty ? OBF_BASE : OFF_BASE}/api/v2/search?categories_tags=${encodeURIComponent(cat)}${filter}` +
       `&sort_by=unique_scans_n&page_size=${beauty ? 80 : 100}&fields=${FIELDS}`;
     if (!catCache.has(url)) {
       const job = getJson(url, 15000, { tries: 2 }).then((data) => ((data && data.products) || []).filter((p) => p.code));
@@ -302,14 +315,13 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
   const medShards = new Map();
   // Médicament : un seul petit fichier de la base publique est téléchargé (≈ 1/100)
   async function medicine(code) {
-    const url = `${medBase}${medShard(code)}.json`;
+    const url = medShardUrl(code, medBase);
     if (!medShards.has(url)) {
       const p = getJson(url, 15000);
       medShards.set(url, p);
       p.catch(() => medShards.delete(url));
     }
-    const shard = (await medShards.get(url)) || {};
-    return shard[code] ? medicineRaw(code, shard[code]) : null;
+    return medFromShard(code, await medShards.get(url));
   }
   return {
     demo,
@@ -318,11 +330,12 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
     async product(code) {
       if (rawCache.has(code)) return show(rawCache.get(code));
       let raw = null;
-      if (isMedicineCode(code)) {
+      const med = medSource(code);
+      if (med && med.first) {
         // Base publique (référence) et, en même temps, la fiche Open Food Facts / Open Beauty Facts du
         // même code : ses photos et la liste des excipients complètent la fiche ; sans fiche dans la
         // base publique (médicament retiré, produit de parapharmacie), la fiche collaborative est montrée.
-        const [med, other] = await Promise.all([
+        const [drug, other] = await Promise.all([
           medicine(code).catch(() => null),
           demo ? null : (async () => {
             const data = await getJson(productUrl(code), 12000).catch(() => null);
@@ -331,7 +344,7 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
             return beauty && beauty.status === 1 && beauty.product ? { code, kind: "beauty", ...beauty.product } : null;
           })(),
         ]);
-        raw = med ? withProductData(med, other) : other;
+        raw = drug ? withProductData(drug, other) : other;
       } else if (demo) {
         raw = FIXTURES[code] || null;
       } else {
@@ -341,6 +354,11 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
           // Pas un aliment : on cherche dans Open Beauty Facts (cosmétiques, hygiène)
           const beauty = await getJson(beautyUrl(code)).catch(() => null);
           if (beauty && beauty.status === 1 && beauty.product) raw = { code, kind: "beauty", ...beauty.product };
+        }
+        // Code américain sans fiche, ou fiche sans composition : c'est peut-être un médicament (FDA)
+        if (med && !(raw && hasList(raw))) {
+          const drug = await medicine(code).catch(() => null);
+          if (drug) raw = withProductData(drug, raw);
         }
       }
       if (!raw) return null;
@@ -357,7 +375,7 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       const queries = [q, alt].filter(Boolean);
       if (demo) {
         const all = Object.values(FIXTURES);
-        const ranked = rankByRelevance(all, queries);
+        const ranked = rankByRelevance(all, queries, countryTag(country()));
         const pick = (k) => (kind === "all" || kind === k ? ranked.filter((p) => (p.kind || "food") === k).map(show) : []);
         return { food: pick("food"), beauty: pick("beauty"), alt, foodFailed: false, beautyFailed: false };
       }
@@ -398,8 +416,8 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       const isB = (p) => p.kind === "beauty";
       const foods = [...ok(f1), ...ok(f2)];
       return {
-        food: shown(rankByRelevance(unique(foods.filter((p) => !isB(p))), queries)),
-        beauty: kind === "food" ? [] : shown(rankByRelevance(unique([...ok(b), ...ok(b2), ...foods.filter(isB)]), queries)),
+        food: shown(rankByRelevance(unique(foods.filter((p) => !isB(p))), queries, countryTag(country()))),
+        beauty: kind === "food" ? [] : shown(rankByRelevance(unique([...ok(b), ...ok(b2), ...foods.filter(isB)]), queries, countryTag(country()))),
         alt,
         foodFailed,
         beautyFailed,
@@ -451,7 +469,7 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       return similarAlternatives(product, (cat) => categoryProducts(cat, kind));
     },
 
-    // Télécharge les produits les plus scannés en France pour les consulter hors connexion.
+    // Télécharge les produits les plus scannés du pays pour les consulter hors connexion.
     // Chaque fiche est rangée dans le cache sous l'adresse exacte qu'utilisera product().
     async offlinePack({ pages = 5, pageSize = 100, onProgress } = {}) {
       if (!("caches" in globalThis)) throw new OffError("network");
@@ -459,7 +477,8 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       let count = 0;
       // Fichier préparé chaque semaine sur le site (data/popular.json) : un seul téléchargement, fiable
       try {
-        const pack = await getJson(POPULAR_URL, 45000);
+        const file = popularFile(country());
+        const pack = await getJson(DATA_URL + file, 45000).catch((e) => { if (file === "popular.json") throw e; return getJson(`${DATA_URL}popular.json`, 45000); });
         const list = ((pack && pack.products) || []).filter((p) => p.code);
         await Promise.all(list.map((p) => cache.put(productUrl(p.code),
           new Response(JSON.stringify({ status: 1, code: p.code, product: p }), { headers: { "Content-Type": "application/json", "X-HS-Pack": "1" } }))));
@@ -468,7 +487,7 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       } catch { /* repli : la recherche d'Open Food Facts */ }
       const fromFile = count >= 100;
       for (let page = 1; !fromFile && page <= pages; page++) {
-        const url = `${OFF_BASE}/api/v2/search?countries_tags=en:france&sort_by=unique_scans_n` +
+        const url = `${OFF_BASE}/api/v2/search?sort_by=unique_scans_n${countryFilter(country())}` +
           `&page_size=${pageSize}&page=${page}&fields=${FIELDS}`;
         const data = await getJson(url, 30000);
         const products = ((data && data.products) || []).filter((p) => p.code);

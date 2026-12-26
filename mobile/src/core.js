@@ -5,7 +5,7 @@ export {
 } from "../../public/lib/rules.js";
 export { ADDITIVE_RISK, HEALTH_GRADES } from "../../public/lib/health.js";
 export { present, greenScore, pickAlternatives, FIELDS, productUrl, OFF_BASE, OffError, classifyAny } from "../../public/lib/off.js";
-export { isMedicineCode, medShardUrl, medicineRaw, medNoticeUrl } from "../../public/lib/medicine.js";
+export { isMedicineCode } from "../../public/lib/medicine.js";
 export { PROFILE_ALLERGENS, DIETS, EMPTY_PROFILE, hasProfile, checkProfile } from "../../public/lib/profile.js";
 export { normalizeScan, validBarcode } from "../../public/lib/barcode.js";
 export { SOURCES, SOURCE_BY_ID, RISK_SOURCES, FLAG_SOURCES } from "../../public/lib/sources.js";

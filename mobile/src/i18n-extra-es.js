@@ -311,5 +311,5 @@ export default {
   "cam.err.denied.p": "Bayyin necesita la cámara para leer los códigos de barras. Permítala en los ajustes de su teléfono.",
   "cam.allow": "Continuar",
   "cam.open_settings": "Abrir los ajustes",
-  "settings.offline_p": "Los productos que ya ha consultado siguen disponibles sin conexión. También puede descargar los 1000 productos más escaneados en Francia y todas las clasificaciones (unos 10 MB, preferiblemente con wifi).",
+  "settings.offline_p": "Los productos que ya ha consultado siguen disponibles sin conexión. También puede descargar los 1000 productos más escaneados en su país y todas las clasificaciones (unos 10 MB, preferiblemente con wifi).",
 };

@@ -1,8 +1,10 @@
 // Accès à Open Food Facts depuis l'app, avec repli hors connexion.
-import { present, pickAlternatives, FIELDS, productUrl, OFF_BASE, OffError, isMedicineCode, medShardUrl, medicineRaw, checkProfile, classifyAny, greenScore } from "./core";
-import { withProductData } from "../../public/lib/medicine.js";
+import { present, pickAlternatives, FIELDS, productUrl, OFF_BASE, OffError, checkProfile, classifyAny, greenScore } from "./core";
+import { withProductData, medSource, medShardUrl, medFromShard } from "../../public/lib/medicine.js";
+import { countryFilter, popularFile } from "../../public/lib/country.js";
+import { deviceCountry } from "./country";
 import { setCosmeticDb, cosmeticDbVersion } from "../../public/lib/cosmetic.js";
-import { createClient } from "../../public/lib/off.js";
+import { createClient, hasList } from "../../public/lib/off.js";
 import { RANK_CATEGORIES } from "../../public/lib/rankings.js";
 import { rankProductsCached } from "./rankcache";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -45,13 +47,12 @@ const show = (raw) => present(raw, getSettings());
 export const presentRaw = show; // fiche brute (Open Food Facts, classement) -> produit affichable
 const memo = new Map();
 
-// Médicament : petit fichier de la base publique (≈ 1/100), gardé en mémoire.
+// Médicament : petit fichier de la base officielle du pays (≈ 1/100), gardé en mémoire.
 const medShards = new Map();
 async function fetchMedicine(code) {
   const url = medShardUrl(code);
   if (!medShards.has(url)) medShards.set(url, getJson(url, 15000).catch((e) => (medShards.delete(url), Promise.reject(e))));
-  const shard = (await medShards.get(url)) || {};
-  return shard[code] ? medicineRaw(code, shard[code]) : null;
+  return medFromShard(code, await medShards.get(url));
 }
 
 // Cherche dans Open Food Facts, puis dans Open Beauty Facts (cosmétiques, hygiène).
@@ -70,12 +71,19 @@ async function fetchCollab(code) {
   return null;
 }
 async function fetchRemote(code) {
-  if (isMedicineCode(code)) {
+  const src = medSource(code);
+  if (src && src.first) {
     // Base publique des médicaments et fiche Open Food Facts du même code (photos, excipients), en même temps
     const [med, other] = await Promise.all([fetchMedicine(code).catch(() => null), fetchCollab(code).catch(() => null)]);
     return med ? withProductData(med, other) : other;
   }
-  return fetchCollab(code);
+  const other = await fetchCollab(code);
+  // Code américain sans fiche, ou fiche sans composition : c'est peut-être un médicament (FDA)
+  if (src && !(other && hasList(other))) {
+    const drug = await fetchMedicine(code).catch(() => null);
+    if (drug) return withProductData(drug, other);
+  }
+  return other;
 }
 
 export async function fetchProduct(code) {
@@ -110,7 +118,7 @@ export async function fetchProduct(code) {
 export const remember = (raw) => memo.set(raw.code, raw);
 
 // Client de la version web (recherche, alternatives, fiches jumelles) : mêmes résultats que sur le site
-export const offClient = createClient({ prefs: () => getSettings() });
+export const offClient = createClient({ prefs: () => getSettings(), country: deviceCountry });
 
 /** Recherche par nom -> { food, beauty, alt, foodFailed, beautyFailed } (kind : all | food | beauty) */
 export async function searchAll(q, kind = "all") {
@@ -162,20 +170,22 @@ export async function fetchAlternatives(product, onFast) {
 /** Fiches plus complètes du même produit (même nom, même marque) */
 export const fetchTwins = (product) => offClient.twins(product).catch(() => []);
 
-// Les produits les plus scannés en France, gardés pour le hors connexion.
-export const POPULAR_URL = "https://bayyinapp.com/data/popular.json";
+// Les produits les plus scannés dans le pays de l'utilisateur, gardés pour le hors connexion.
+const DATA_URL = "https://bayyinapp.com/data/";
 export async function downloadPack(onProgress, pages = 5, pageSize = 100) {
   const all = {};
   // 1) Fichier préparé chaque semaine sur le site (un seul téléchargement, rapide et fiable)
   try {
-    const data = await getJson(POPULAR_URL, 45000);
+    const file = popularFile(deviceCountry());
+    let data = await getJson(DATA_URL + file, 45000).catch(() => null);
+    if (!data && file !== "popular.json") data = await getJson(`${DATA_URL}popular.json`, 45000);
     for (const p of (data && data.products) || []) if (p.code) all[p.code] = compact(p);
     onProgress && onProgress(Object.keys(all).length);
   } catch { /* site indisponible : repli sur Open Food Facts */ }
   // 2) Repli : la recherche d'Open Food Facts, avec de nouveaux essais (elle est souvent saturée)
   if (Object.keys(all).length < 100) {
     for (let page = 1; page <= pages; page++) {
-      const url = `${OFF_BASE}/api/v2/search?countries_tags=en:france&sort_by=unique_scans_n&page_size=${pageSize}&page=${page}&fields=${FIELDS}`;
+      const url = `${OFF_BASE}/api/v2/search?sort_by=unique_scans_n${countryFilter(deviceCountry())}&page_size=${pageSize}&page=${page}&fields=${FIELDS}`;
       let data = null;
       for (let i = 0; i < 3 && !data; i++) {
         try { data = await getJson(url, 30000); } catch (e) { if (i === 2) { if (Object.keys(all).length) break; throw e; } await new Promise((r) => setTimeout(r, 2500 * (i + 1))); }

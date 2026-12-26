@@ -2,6 +2,8 @@
 // Tesseract.js est chargé à la demande depuis jsDelivr ; les modèles de langue
 // sont téléchargés la première fois puis gardés en cache par le service worker.
 
+import { namedAdditives } from "./rules.js";
+
 const TESSERACT_URL = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
 // Les listes d'ingrédients vendues en France sont en français : le français passe toujours en premier.
 // (L'arabe n'est pas lu : mélangé au français, il fait apparaître des caractères parasites.)
@@ -380,14 +382,7 @@ export function additivesFromText(text) {
   for (const m of norm.matchAll(/\be\s?-?(\d{3,4}[a-f]?)\b/g)) tags.add("en:e" + m[1]);
   // Additifs écrits en toutes lettres (photo d'étiquette, saisie libre) : comme Open Food Facts le ferait
   const folded = norm.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  const NAMED = [
-    ["e120", /\b(carmins?|carmine|cochenille|cochineal|acide carminique|carminic acid|karmin)\b/],
-    ["e904", /\b(gomme laque|shellac)\b/],
-    ["e920", /\bl-?cysteine\b/],
-    ["e542", /\b(phosphate d.?os|bone phosphate)\b/],
-    ["e471", /\bmono-? ?(et|and|ve|e|y|und|en)? ?di-? ?glyc[ae]?rid\w*/],
-    ["e422", /\b(glycerol|glycerine|glycerin|gliserin)\b/],
-  ];
-  for (const [code, re] of NAMED) if (re.test(folded)) tags.add("en:" + code);
+  for (const code of namedAdditives(folded)) tags.add("en:" + code);
+  if (/\b(glycerol|glycerine|glycerin|gliserin)\b/.test(folded)) tags.add("en:e422");
   return [...tags];
 }

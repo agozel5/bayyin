@@ -22,7 +22,7 @@ export async function checkRecalls({ force = false } = {}) {
   let hits = last && last.hits;
   if (force || !last || Date.now() - last.at > 6 * 3600e3 || last.n !== codes.length) {
     try {
-      hits = matchRecent(await recentRecalls(), codes).map((h) => ({ code: h.code, fiche: h.fiche }));
+      hits = matchRecent(await recentRecalls(undefined, codes), codes).map((h) => ({ code: h.code, fiche: h.fiche }));
       writeJson(K.check, { at: Date.now(), n: codes.length, hits });
     } catch { /* hors connexion : dernier résultat connu */ }
   }

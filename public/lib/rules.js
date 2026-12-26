@@ -86,7 +86,7 @@ export const TOPIC_OF = {
   grenouille: "grenouille", escargot: "escargot", cheval: "cheval", boissons_desalcoolisees: "boissons_desalcoolisees",
   // cosmétiques (beauty.js) et médicaments (medicine.js)
   cosm_alcool: "alcool_cosmetique", cosm_gelatine: "gelatine", cosm_suif: "graisse_cosmetique", cosm_carmin: "insectes", cosm_animal: "derives",
-  med_gelule: "gelatine", med_alcool: "traces_alcool",
+  med_gelule: "gelatine", med_alcool: "traces_alcool", med_ethanol: "traces_alcool",
 };
 
 // ---------------------------------------------------------------------------
@@ -296,6 +296,21 @@ function additiveKey(tag) {
   return ADDITIVES[base] ? base : null;
 }
 
+// Additifs écrits en toutes lettres : Open Food Facts ne les reconnaît pas toujours, surtout hors de France
+// (listes importées sans analyse, langues peu couvertes). « Indigo carmine » est l'E132, un colorant de synthèse.
+export const NAMED_ADDITIVES = [
+  ["e120", /\b(carmins?|carmines?|carminic acid|acide carminique|acido carminico|cochenille\w*|cochineal|cochinilla|cocciniglia|karmin|karminsaure|karmijn\w*|carminio)\b/],
+  ["e904", /\b(gomme laque|shellac|schellack|schellak|goma laca|gommalacca|gomma lacca|confectioner'?s glaze|resinous glaze)\b/],
+  ["e920", /\bl-? ?(cysteine?|cystein|cisteina)\b/],
+  ["e542", /\b(phosphate d.?os|bone phosphate)\b/],
+  ["e471", /\b(mono-? ?(et|and|ve|e|y|und|en|&)? ?di-? ?glyc[ae]?rid\w*|mono-? ?y ?digliceridos|mono-? ?e ?digliceridi)/],
+];
+const INDIGO = /\bindig\w*[ -]?(carmin\w*|karmi\w*)|\bcarmin\w* d.?indigo/g;
+export function namedAdditives(ntext) {
+  const s = ntext.replace(INDIGO, " ").replace(/\u2019/g, "'");
+  return NAMED_ADDITIVES.filter(([, re]) => re.test(s)).map(([code]) => code);
+}
+
 // L'étiquette précise-t-elle une origine végétale pour cet additif ?
 const VEGETAL = "vegetal\\w*|vegetaux|plant|colza|tournesol|soja|palme|sunflower|rapeseed|soy|palm|vegan|bitkisel";
 function declaredVegetal(text, code) {
@@ -440,6 +455,7 @@ export function classify(product, prefs = DEFAULT_PREFS) {
     const k = additiveKey("e" + m[1]);
     if (k) codes.add(k);
   }
+  for (const k of namedAdditives(ntext)) codes.add(k);
   for (const code of codes) {
     const a = ADDITIVES[code];
     if (a.group === "gelatine" && seen.has("gelatine")) continue; // déjà signalée via le texte

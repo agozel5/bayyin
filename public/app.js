@@ -33,9 +33,10 @@ import { PAGE_ART } from "./lib/page-art.js";
 import { I } from "./lib/icons.js";
 import { productArtKey, artByKey } from "./lib/product-art.js";
 import { RANK_ART, FAMILY_ART, NUT_ART, ENV_ART, ORIGIN_ART, ALLERGEN_ART, PLACE_ART, LANG_FLAG } from "./lib/rank-art.js";
-import { RANK_CATEGORIES, RANK_BY_ID, RANK_ICONS, rankIndex, rankProducts, rankList, rankTab } from "./lib/rankings.js";
+import { RANK_CATEGORIES, RANK_BY_ID, RANK_ICONS, rankIndex, rankProducts, rankList, rankTab, setRankCountry } from "./lib/rankings.js";
 import { fetchPlaces, livePlaces, geocode, directionsUrl, osmUrl, RADII, CATEGORIES } from "./lib/places.js";
 import { rankByRelevance } from "./lib/search.js";
+import { cleanCountry, regionOf } from "./lib/country.js";
 import { recallsFor, recentRecalls, matchRecent, isActive } from "./lib/recalls.js";
 import { loadCertified, verifyCertification } from "./lib/certcheck.js";
 import { CERTIFIER_INFO, searchUrl } from "./lib/certifiers.js";
@@ -69,7 +70,9 @@ const DEMO = new URLSearchParams(location.search).has("demo");
 })();
 const prefs = () => settings.get();
 // La base des médicaments est servie avec l'app (dossier data/med), donc aussi hors connexion.
-const off = createClient({ demo: DEMO, prefs, medBase: new URL("data/med/", location.href).href });
+const userCountry = cleanCountry((navigator.languages || [navigator.language]).map(regionOf).find(Boolean));
+setRankCountry(userCountry);
+const off = createClient({ demo: DEMO, prefs, country: () => userCountry, medBase: new URL("data/med/", location.href).href });
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) =>
@@ -321,12 +324,13 @@ function profileAlert(p) {
 // Médicament : forme, laboratoire, conseil
 function medicineSection(p) {
   return `<section class="sec"><div class="sec-head"><h3>${t("kind.medicine")}</h3></div>
-    <p class="lead">${t("detail.med_lead")}</p>
-    <div class="kv"><div><span>${t("detail.med_form")}</span><strong>${esc(p.form || "—")}</strong></div>
+    <p class="lead">${t(p.composition ? "detail.med_lead_comp" : p.medSrc === "ES" ? "detail.med_lead_form" : "detail.med_lead")}</p>
+    <div class="kv">${p.medSrc === "US" ? "" : `<div><span>${t("detail.med_form")}</span><strong>${esc(p.form || "—")}</strong></div>`}
     ${p.brand ? `<div><span>${t("detail.med_holder")}</span><strong>${esc(p.brand)}</strong></div>` : ""}</div>
-    ${p.ingredients ? `<p class="notes"><strong>${t("detail.med_list")}</strong><br>${esc(p.ingredients)}</p>` : ""}
+    ${p.composition ? `<p class="notes"><strong>${t("detail.med_comp")}</strong><br><span dir="auto">${esc(p.composition)}</span></p>` : ""}
+    ${p.ingredients && !p.composition ? `<p class="notes"><strong>${t("detail.med_list")}</strong><br>${esc(p.ingredients)}</p>` : ""}
     <p class="advice">${svg(I.bulb)}<span>${t("detail.med_ask")}</span></p>
-    <p class="notes">${t("detail.med_source")}</p>
+    <p class="notes">${p.medSrc && p.medSrc !== "FR" ? t("detail.med_source_x", { s: p.medSource }) : t("detail.med_source")}</p>
   </section>`;
 }
 
@@ -880,7 +884,7 @@ function productDetail(p) {
       ? `<section class="sec"><a class="off-link" href="https://world.openfoodfacts.org/cgi/product.pl?type=add&code=${esc(p.code)}" target="_blank" rel="noopener">${t("msg.add_off")}</a></section>`
       : ""
     : p.offUrl
-      ? `<section class="sec"><a class="off-link" href="${esc(p.offUrl)}" target="_blank" rel="noopener">${t(kind === "medicine" ? "detail.med_link" : kind === "beauty" ? "detail.obf_link" : "detail.off_link")}</a></section>`
+      ? `<section class="sec"><a class="off-link" href="${esc(p.offUrl)}" target="_blank" rel="noopener">${t(kind === "medicine" || /dailymed/.test(p.offUrl) ? "detail.med_link" : kind === "beauty" ? "detail.obf_link" : "detail.off_link")}</a></section>`
       : `<section class="sec"></section>`;
   const food = kind === "food";
   const top = `${productTop(p)}${contributeCard(p)}<div id="recallBox"></div>${verdictHero(p, v)}${profileAlert(p)}`;
@@ -1367,7 +1371,7 @@ function recallHtml(list) {
     <p class="recall-name">${esc(cap(f.n))}${f.b ? ` · ${esc(cap(f.b))}` : ""}</p>
     <dl>${row("recall.motif", f.m)}${row("recall.risk", f.r)}${row("recall.todo", f.a)}</dl>
     <p class="recall-lot">${t("recall.lot")}</p>
-    ${safeHref(f.u) ? `<a class="recall-link" href="${esc(safeHref(f.u))}" target="_blank" rel="noopener">${t("recall.link")} ↗</a>` : ""}
+    ${safeHref(f.u) ? `<a class="recall-link" href="${esc(safeHref(f.u))}" target="_blank" rel="noopener">${t("recall.link").replace("RappelConso", /fda\.gov/.test(f.u) ? "FDA" : "RappelConso")} ↗</a>` : ""}
     ${list.length > 1 ? `<p class="recall-more">${esc(tn("recall.more", list.length - 1))}</p>` : ""}
   </section>`;
 }
@@ -1417,7 +1421,7 @@ async function checkRecallWatch({ force = false } = {}) {
   let hits = last && last.hits;
   if (force || !last || Date.now() - last.at > 6 * 3600e3 || last.n !== codes.length) {
     try {
-      hits = matchRecent(await recentRecalls(), codes).map((h) => ({ code: h.code, fiche: h.fiche }));
+      hits = matchRecent(await recentRecalls(undefined, codes), codes).map((h) => ({ code: h.code, fiche: h.fiche }));
       writeJson(RECALL_CHECK, { at: Date.now(), n: codes.length, hits });
     } catch { /* hors connexion : dernier résultat connu */ }
   }
@@ -3275,7 +3279,7 @@ const SRC_KIND_ICO = {
   text: '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v14"/>',
   fatwa: '<path d="M12 3a6 6 0 0 0 0 12 5 5 0 0 1 0-10"/><path d="M5 21h14M7 21v-4h10v4"/>',
 };
-const SRC_SHORT = { off: "OFF", obf: "OBF", cosing: "CosIng", bdpm: "BDPM", rappelconso: "Rappel", osm: "OSM", avs_list: "AVS", achahada_list: "Achahada", hmc_list: "HMC",
+const SRC_SHORT = { off: "OFF", obf: "OBF", cosing: "CosIng", bdpm: "BDPM", cima: "CIMA", openfda: "FDA", rappelconso: "Rappel", osm: "OSM", avs_list: "AVS", achahada_list: "Achahada", hmc_list: "HMC",
   efsa: "EFSA", anses: "ANSES", iarc: "CIRC", jecfa: "JECFA", eu_additives: "1333", eu_labelling: "1169", fda: "FDA", nutriscore: "Nutri", fsa: "FSA", nova: "NOVA", nutrinet: "NutriNet",
   sccs: "SCCS", echa: "ECHA", ansm: "ANSM", eu_cosmetics: "1223", cir: "CIR", essca: "ESSCA", ema: "EMA", cosmetics_europe: "CE", afssaps_baby: "ANSM", fr_pfas: "PFAS",
   quran: "قرآن", iifa: "IIFA", ecfr: "ECFR", diyanet: "Diyanet", daralifta: "Ifta", muftiwp: "Mufti", mui: "MUI" };

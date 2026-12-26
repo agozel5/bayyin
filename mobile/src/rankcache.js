@@ -1,9 +1,11 @@
 // Classements gardés sur le téléphone : chaque rayon ouvert (ou téléchargé pour le hors connexion)
 // reste disponible sans réseau. En ligne, la version du site est toujours préférée.
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { rankIndex, rankProducts } from "../../public/lib/rankings.js";
+import { rankIndex, rankProducts, setRankCountry } from "../../public/lib/rankings.js";
+import { deviceCountry } from "./country";
 import { prefetchImages } from "./components/Img";
 
+setRankCountry(deviceCountry());
 const KEY = (id) => "bayyin:rank:" + id;
 const keep = (id, data) => AsyncStorage.setItem(KEY(id), JSON.stringify(data)).catch(() => {});
 async function cached(id) {

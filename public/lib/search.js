@@ -58,7 +58,7 @@ function wordMatch(tok, words) {
 }
 
 // Champs utiles d'un produit, qu'il vienne brut d'Open Food Facts ou déjà mis en forme par l'app
-function fieldsOf(p) {
+function fieldsOf(p, near) {
   const names = p.names
     ? Object.values(p.names)
     : [p.product_name, p.product_name_fr, p.product_name_en, p.product_name_ar, p.product_name_tr, p.generic_name];
@@ -68,7 +68,7 @@ function fieldsOf(p) {
     name: names.filter(Boolean).join(" "),
     brand: Array.isArray(brand) ? brand.join(" ") : String(brand),
     cats: cats.join(" "),
-    france: (p.countries_tags || []).includes("en:france"),
+    near: !!near && (p.countries_tags || []).includes(near),
   };
 }
 
@@ -77,11 +77,12 @@ const wordsOf = (s) => tokens(s);
 /**
  * Pertinence d'un produit pour une recherche (0 = aucun rapport).
  * Chaque mot cherché trouvé dans le nom ou la marque compte 1, dans les catégories 0,5.
+ * near : pays de l'utilisateur (« en:france »), dont les produits passent un peu devant.
  */
-export function relevance(product, query) {
+export function relevance(product, query, near = "en:france") {
   const q = Array.isArray(query) ? query : tokens(query);
   if (!q.length) return 0;
-  const f = fieldsOf(product);
+  const f = fieldsOf(product, near);
   const nameW = wordsOf(f.name), brandW = wordsOf(f.brand), catW = wordsOf(f.cats);
   let sum = 0;
   for (const tok of q) {
@@ -90,7 +91,7 @@ export function relevance(product, query) {
   }
   let score = sum / q.length;
   if (score && q.length > 1 && normalize(f.name).includes(q.join(" "))) score += 0.3; // expression exacte
-  if (score && f.france) score += 0.1; // vendu en France
+  if (score && f.near) score += 0.1; // vendu dans son pays
   return Math.round(score * 100) / 100;
 }
 
@@ -98,12 +99,12 @@ export function relevance(product, query) {
  * Trie une liste par pertinence, en gardant l'ordre d'Open Food Facts (popularité) à pertinence égale,
  * et écarte les produits sans rapport. queries : une ou plusieurs formulations de la recherche.
  */
-export function rankByRelevance(list, queries) {
+export function rankByRelevance(list, queries, near = "en:france") {
   const qs = (Array.isArray(queries) ? queries : [queries]).map((q) => (Array.isArray(q) ? q : tokens(q))).filter((q) => q.length);
   // Un mot cherché : il doit être trouvé (au moins dans les catégories). Plusieurs mots : la majorité.
   const keep = (q, s) => (s >= (q.length > 1 ? 0.6 : 0.5) ? s : 0);
   return list
-    .map((p, i) => ({ p, i, s: Math.max(0, ...qs.map((q) => keep(q, relevance(p, q)))) }))
+    .map((p, i) => ({ p, i, s: Math.max(0, ...qs.map((q) => keep(q, relevance(p, q, near)))) }))
     .filter((x) => x.s > 0)
     .sort((a, b) => Math.round(b.s * 10) - Math.round(a.s * 10) || a.i - b.i)
     .map((x) => x.p);
