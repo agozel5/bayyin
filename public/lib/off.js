@@ -348,9 +348,10 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
       } else if (demo) {
         raw = FIXTURES[code] || null;
       } else {
-        const data = await getJson(productUrl(code), 12000, { tries: 2 });
+        let error = null;
+        const data = await getJson(productUrl(code), 12000, { tries: 2 }).catch((e) => { error = e; return null; });
         if (data && data.status === 1 && data.product) raw = { code, ...data.product };
-        else {
+        else if (!error) {
           // Pas un aliment : on cherche dans Open Beauty Facts (cosmétiques, hygiène)
           const beauty = await getJson(beautyUrl(code)).catch(() => null);
           if (beauty && beauty.status === 1 && beauty.product) raw = { code, kind: "beauty", ...beauty.product };
@@ -360,6 +361,7 @@ export function createClient({ demo = false, prefs = () => DEFAULT_PREFS, medBas
           const drug = await medicine(code).catch(() => null);
           if (drug) raw = withProductData(drug, raw);
         }
+        if (error && !raw) throw error;
       }
       if (!raw) return null;
       rawCache.set(code, raw);

@@ -77,12 +77,14 @@ async function fetchRemote(code) {
     const [med, other] = await Promise.all([fetchMedicine(code).catch(() => null), fetchCollab(code).catch(() => null)]);
     return med ? withProductData(med, other) : other;
   }
-  const other = await fetchCollab(code);
+  let other = null, error = null;
+  try { other = await fetchCollab(code); } catch (e) { error = e; }
   // Code américain sans fiche, ou fiche sans composition : c'est peut-être un médicament (FDA)
   if (src && !(other && hasList(other))) {
     const drug = await fetchMedicine(code).catch(() => null);
     if (drug) return withProductData(drug, other);
   }
+  if (error) throw error;
   return other;
 }
 
