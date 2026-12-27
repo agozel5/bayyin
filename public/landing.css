@@ -41,6 +41,17 @@ h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;font-weight:700;letter-spac
 .store span{display:flex;flex-direction:column;line-height:1.15}
 .store small{font-size:12px;color:#55665C}
 .store b{font-size:19px;font-weight:700;letter-spacing:-.01em}
+/* Lumière verte et dorée qui fait le tour des boutons : App Store, puis Google Play */
+@property --beam{syntax:"<angle>";inherits:true;initial-value:0deg}
+@supports (background:conic-gradient(from 0deg,rgb(0 0 0/.5),#fff)){
+.store{position:relative;isolation:isolate;background:none;--beam:0deg;--beam-on:0;--ray:conic-gradient(from var(--beam),transparent 0 48%,rgb(31 164 99/var(--beam-on)) 58%,rgb(61 220 151/var(--beam-on)) 67%,rgb(255 240 184/var(--beam-on)) 76%,rgb(231 184 78/var(--beam-on)) 85%,transparent 96%)}
+.store::before,.store::after{content:"";position:absolute;pointer-events:none}
+.store::before{z-index:-3;inset:-4px;border-radius:20px;background:var(--ray);filter:blur(9px);opacity:var(--beam-on)}
+.store::after{z-index:-1;inset:0;border-radius:16px;border:2.5px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--ray) border-box,linear-gradient(#fff,#fff) border-box}
+}
+@property --beam-on{syntax:"<number>";inherits:true;initial-value:0}
+@media (prefers-reduced-motion:no-preference){.store{animation:beam 7s linear infinite}.store:nth-child(2){animation-delay:3.5s}}
+@keyframes beam{0%{--beam:0deg;--beam-on:0}6%{--beam-on:1}44%{--beam-on:1}50%,100%{--beam:360deg;--beam-on:0}}
 .fine{margin:16px 0 0;font-size:14.5px;color:rgba(255,255,255,.65)}
 .open{margin:18px 0 0}
 .btn-open{display:inline-block;padding:13px 20px;border-radius:14px;background:var(--mint);color:var(--pine);font-weight:700;text-decoration:none}
