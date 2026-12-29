@@ -93,3 +93,15 @@ export const FLAG_SOURCES = {
   cheval: ["muftiwp"],
   ane: ["quran"],
 };
+
+// Page précise à ouvrir quand l'avis cité n'est pas celui de la page générale de la source.
+// Gélatine : la résolution 210 de l'OCI ne tranche pas ; c'est la 23 (1986) qui interdit la gélatine de porc.
+const GELATINE = { iifa: "https://iifa-aifi.org/en/32277.html", diyanet: "https://kurul.diyanet.gov.tr/Cevap-Ara/1317/domuzdan-uretilen-jelatin-caiz-midir" };
+const CARMIN = { mui: "https://halalmui.org/menegaskan-kehalalan-karmin/" };
+export const FLAG_URLS = {
+  gelatine: GELATINE, e441: GELATINE,
+  e120: CARMIN, cosm_carmin: CARMIN,
+  fruits_de_mer: { muftiwp: "https://muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/2688-al-kafi-853-the-ruling-of-eating-seafood-and-turtle" },
+  grenouille: { muftiwp: "https://muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/2688-al-kafi-853-the-ruling-of-eating-seafood-and-turtle" },
+  cheval: { muftiwp: "https://muftiwp.gov.my/en/artikel/al-kafi-li-al-fatawi/4469-al-kafi-1711-the-ruling-of-eating-horse-meat" },
+};

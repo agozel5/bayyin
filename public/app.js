@@ -18,7 +18,7 @@ if (typeof sessionStorage !== "undefined" && dictBuilds().some((b) => b !== APP_
   } catch { /* stockage bloqué : on continue */ }
 }
 import { readIngredients, additivesFromText, OCR_GOOD } from "./lib/ocr.js";
-import { SOURCES, SOURCE_BY_ID, RISK_SOURCES, FLAG_SOURCES } from "./lib/sources.js";
+import { SOURCES, SOURCE_BY_ID, RISK_SOURCES, FLAG_SOURCES, FLAG_URLS } from "./lib/sources.js";
 import { checkProfile, hasProfile, PROFILE_ALLERGENS, DIETS } from "./lib/profile.js";
 import { BEAUTY_RULES } from "./lib/beauty.js";
 import { isMedicineCode } from "./lib/medicine.js";
@@ -180,9 +180,9 @@ function flagReason(f) {
   return t(`flag.${f.id}.reason`);
 }
 // « Source : EFSA, CIRC » avec liens
-function sourceLine(ids) {
+function sourceLine(ids, urls) {
   const links = (ids || []).map((id) => SOURCE_BY_ID[id]).filter(Boolean)
-    .map((src) => `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`);
+    .map((src) => `<a href="${esc((urls && urls[src.id]) || src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`);
   return links.length ? `<span class="src-line">${t("detail.source")} : ${links.join(", ")}</span>` : "";
 }
 const noteText = (n) => (/\s/.test(n) ? n : t(`note.${n}`)); // anciennes entrées : texte déjà rédigé
@@ -452,7 +452,7 @@ function halalSection(p, v) {
             <span class="flag-why">${esc(flagReason(f))}</span>
             ${setting}
             ${f.source && !f.code ? `<span class="flag-src">${esc(t("detail.found_in", { s: f.source }))}</span>` : ""}
-            ${sourceLine(FLAG_SOURCES[f.id])}
+            ${sourceLine(FLAG_SOURCES[f.id], FLAG_URLS[f.id])}
           </div>`;
         })
         .join("")}</div>`

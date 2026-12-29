@@ -20,7 +20,7 @@ import { S, nameOf, scoreOf, kindOf, flagLabel, flagReason, isBarcode } from "..
 import { verdictConfidence } from "../../../public/lib/confidence.js";
 import { readLabel } from "../../../public/lib/highlight.js";
 import { normQuantity } from "../../../public/lib/off.js";
-import { SOURCE_BY_ID, FLAG_SOURCES } from "../../../public/lib/sources.js";
+import { SOURCE_BY_ID, FLAG_SOURCES, FLAG_URLS } from "../../../public/lib/sources.js";
 import { haptic } from "../motion";
 
 const open = (url) => Linking.openURL(url).catch(() => {});
@@ -379,14 +379,14 @@ export function Pill2({ text, colors }) {
   return <View style={{ paddingHorizontal: 9, paddingVertical: 3, borderRadius: 99, backgroundColor: colors[1], alignSelf: "flex-start" }}><Text style={{ color: colors[0], fontSize: 12, fontWeight: "800" }}>{text}</Text></View>;
 }
 // Textes et instances de fatwa qui justifient le signalement, à ouvrir d'un toucher
-function FlagSources({ ids }) {
+function FlagSources({ ids, urls }) {
   const list = (ids || []).map((id) => SOURCE_BY_ID[id]).filter(Boolean);
   if (!list.length) return null;
   return (
     <Txt style={{ fontSize: 13, lineHeight: 19, color: C.muted }}>
       {t("detail.source")} :{" "}
       {list.map((src, i) => (
-        <Text key={src.id} onPress={() => open(src.url)} accessibilityRole="link" style={{ color: C.brand, textDecorationLine: "underline" }}>
+        <Text key={src.id} onPress={() => open((urls && urls[src.id]) || src.url)} accessibilityRole="link" style={{ color: C.brand, textDecorationLine: "underline" }}>
           {src.name}{i < list.length - 1 ? ", " : ""}
         </Text>
       ))}
@@ -410,7 +410,7 @@ export function FlagCard({ f, onGotoSettings }) {
           </Text>
         ) : null}
       {f.source && !f.code ? <Text style={{ fontSize: 12.5, color: C.faint, textAlign: dir().ta }}>{t("detail.found_in", { s: f.source })}</Text> : null}
-      <FlagSources ids={FLAG_SOURCES[f.id]} />
+      <FlagSources ids={FLAG_SOURCES[f.id]} urls={FLAG_URLS[f.id]} />
     </View>
   );
 }
