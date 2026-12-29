@@ -5,8 +5,8 @@ import { rateApp } from "../review";
 import { useNavBar } from "../components/NavBar";
 import { Qr, PromoCard, shareCardImage } from "../components/ShareCard";
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
-import { View, Text as RNText, ScrollView, Pressable, Linking, BackHandler, Platform, Animated, Easing, TextInput, KeyboardAvoidingView, StyleSheet, Dimensions, Share } from "react-native";
-import { Text } from "../components/Text";
+import { View, Text as RNText, ScrollView, Pressable, Linking, BackHandler, Platform, Animated, Easing, TextInput, KeyboardAvoidingView, StyleSheet, Dimensions, Share, Modal, useWindowDimensions } from "react-native";
+import { Text, textScale } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Constants from "expo-constants";
 import * as Updates from "expo-updates";
@@ -41,6 +41,9 @@ import { haptic, ms, SETTLE } from "../motion";
 import { CONTACT_EMAIL, mailto, WEB, APP_URL } from "../config";
 import { Logo } from "../components/Icon";
 import { useEdgeSwipe, useInnerBack } from "../components/EdgeSwipe";
+import { useDragDown, SheetHead } from "../components/DragDown";
+import { SchoolTable, viewsOfTopic, SIGN, DOUBT } from "../components/SchoolViews";
+import { FOUR_SCHOOLS } from "../../../public/lib/schools.js";
 import { Collapse, Chevron } from "../components/Reveal";
 import { getBasket } from "../basket";
 import { PAGE_ART } from "../../../public/lib/page-art.js";
@@ -257,70 +260,129 @@ function FamilyBlock() {
   );
 }
 
-const DECISION_COLORS = () => ({ permis: SEV_COLORS.info, douteux: SEV_COLORS.mashbouh, interdit: SEV_COLORS.haram });
+const DECISION_COLORS = () => ({ permis: [C.cert, C.brandSoft], douteux: SEV_COLORS.mashbouh, interdit: SEV_COLORS.haram });
+// Points montrés d'emblée : ceux qu'on rencontre le plus et où les écoles divergent (les points modifiés s'y ajoutent)
+const KEY_TOPICS = ["vinaigre", "fruits_de_mer", "crevettes", "presure", "insectes", "escargot"];
+
+// Panneau qui monte du bas (un point, ou les organismes)
+function Panel({ open: visible, title, onClose, children }) {
+  const insets = useSafeAreaInsets();
+  const drag = useDragDown(visible, onClose);
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <Pressable style={{ flex: 1, minHeight: 60, backgroundColor: "rgba(0,0,0,0.35)" }} onPress={onClose} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />
+      <Animated.View {...drag.body} style={[{ maxHeight: "90%", backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24 }, drag.style]}>
+        <SheetHead drag={drag} title={title} onClose={onClose} size={19} pad={20} />
+        <ScrollView {...drag.scroll} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 20, gap: 12 }}>{children}</ScrollView>
+      </Animated.View>
+    </Modal>
+  );
+}
+
+function SchoolChoice({ s, on, sub, wide }) {
+  return (
+    <Pressable onPress={() => { if (on) return; setSchool(s); saved(t("set.school", { x: t(`school.${s}`) })); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
+      style={({ pressed }) => ({ flexGrow: 1, flexBasis: wide ? "100%" : "46%", minHeight: 50, flexDirection: dir().row, alignItems: "center", gap: 6, paddingHorizontal: 13, paddingVertical: 11, borderRadius: R.md, borderWidth: 2, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : pressed ? C.tint : "transparent" })}>
+      <View style={{ flex: 1, gap: 1 }}>
+        <Txt style={{ fontWeight: "800", fontSize: 15.5 }}>{t(`school.${s}`)}</Txt>
+        {sub ? <Muted style={{ fontSize: 12.5, lineHeight: 17 }}>{sub}</Muted> : null}
+      </View>
+      {on ? <Glyph name="check" size={18} color={C.brand} width={3} /> : null}
+    </Pressable>
+  );
+}
+
 function ReligionPage() {
   const st = getSettings();
-  const base = SCHOOLS[st.school] ? st.school : "standard";
-  const ref = { ...SCHOOLS.standard, ...SCHOOLS[base] };
-  const modified = TOPICS.filter((tp) => st.topics[tp] !== ref[tp]);
-  const schools = [...Object.keys(SCHOOLS), ...(st.school === "custom" ? ["custom"] : [])];
-  const distrust = st.distrust || [];
+  const [all, setAll] = useState(false);
+  const [topic, setOpenTopic] = useState(null);
+  const [shownTopic, setShownTopic] = useState(null); // gardé pendant la fermeture du panneau
+  const [certs, setCerts] = useState(false);
+  const custom = !SCHOOLS[st.school];
+  // Choix personnels : on compare au préréglage le plus proche
+  const diff = (s) => TOPICS.filter((tp) => st.topics[tp] !== SCHOOLS[s][tp]);
+  const base = custom ? Object.keys(SCHOOLS).reduce((a, b) => (diff(b).length < diff(a).length ? b : a)) : st.school;
+  const modified = custom ? diff(base) : [];
+  const rows = all ? TOPICS : [...KEY_TOPICS, ...modified.filter((tp) => !KEY_TOPICS.includes(tp))];
+  const distrust = CERTIFIER_INFO.filter((c) => (st.distrust || []).includes(c.id)).map((c) => c.id);
+  const views = shownTopic ? viewsOfTopic(shownTopic) : null;
+  const colors = DECISION_COLORS();
+  // Une seule colonne si le mot le plus long ne tient pas dans une moitié (petit écran, grands caractères, allemand…)
+  const { width, fontScale } = useWindowDimensions();
+  const longest = Math.max(...Object.keys(SCHOOLS).flatMap((s) => t(`school.${s}`).split(/\s+/).map((w) => w.length)));
+  const wide = longest * 8.8 * textScale() * Math.min(fontScale, 1.4) + 54 > (width - 84) / 2;
   return (
     <View style={{ gap: 14 }}>
-      <Block gap={10}>
-        <Lead>{t("settings.school_intro")}</Lead>
-        {schools.map((s) => {
-          const on = st.school === s;
+      <Block title={t("rel.mine")} gap={10}>
+        <Muted style={{ fontSize: 14, lineHeight: 20, marginTop: -6 }}>{t("rel.mine_p")}</Muted>
+        <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
+          <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 8 }}>{FOUR_SCHOOLS.map((s) => <SchoolChoice key={s} s={s} on={st.school === s} wide={wide} />)}</View>
+          <Muted style={{ fontSize: 14, fontWeight: "700", marginTop: 6 }}>{t("rel.none")}</Muted>
+          <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 8 }}>{["standard", "prudent"].map((s) => <SchoolChoice key={s} s={s} on={st.school === s} sub={t(`rel.${s}`)} wide={wide} />)}</View>
+        </View>
+        {custom ? (
+          <View style={{ padding: 13, borderRadius: R.md, backgroundColor: C.brandSoft, gap: 3 }}>
+            <Txt style={{ fontWeight: "800", fontSize: 14.5 }}>{t("rel.custom")}</Txt>
+            <Muted style={{ fontSize: 13.5, lineHeight: 19 }}>{tn("settings.topics_modified", modified.length, { s: t(`school.${base}`) })}</Muted>
+            <Text onPress={() => { setSchool(base); saved(t("set.school", { x: t(`school.${base}`) })); }} accessibilityRole="button" style={{ color: C.brand, fontWeight: "800", fontSize: 14, paddingVertical: 4, textAlign: dir().ta }}>{t("settings.topics_reset", { s: t(`school.${base}`) })}</Text>
+          </View>
+        ) : null}
+      </Block>
+
+      <Block title={t("rel.effect")} gap={0}>
+        <Muted style={{ fontSize: 14, lineHeight: 20, marginBottom: 8 }}>{t("rel.tap")}</Muted>
+        {rows.map((tp) => {
+          const d = st.topics[tp], [fg, bg] = colors[d];
           return (
-            <Pressable key={s} onPress={() => { if (s !== "custom" && !on) { setSchool(s); saved(t("set.school", { x: t(`school.${s}`) })); } }} accessibilityRole="radio" accessibilityState={{ checked: on }}
-              style={{ flexDirection: dir().row, alignItems: "center", gap: 12, padding: 14, borderRadius: R.md, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
-              <Radio on={on} />
-              <View style={{ flex: 1, gap: 2 }}>
-                <Txt style={{ fontWeight: "800" }}>{t(`school.${s}`)}</Txt>
-                <Muted style={{ fontSize: 13.5, lineHeight: 19 }}>{t(`school.${s}.d`)}</Muted>
+            <Pressable key={tp} testID={`topic-${tp}`} onPress={() => { haptic.tap(); setShownTopic(tp); setOpenTopic(tp); }} accessibilityRole="button" accessibilityLabel={`${t(`topic.${tp}`)} : ${t(`decision.${d}`)}`}
+              style={({ pressed }) => ({ flexDirection: dir().row, alignItems: "center", gap: 10, minHeight: 48, paddingVertical: 9, borderTopWidth: 0.5, borderTopColor: C.line, opacity: pressed ? 0.6 : 1 })}>
+              <Txt style={{ flex: 1, fontSize: 15, lineHeight: 20, fontWeight: "600" }}>{t(`topic.${tp}`)}</Txt>
+              <View style={{ flexDirection: dir().row, alignItems: "center", gap: 4, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 99, backgroundColor: bg }}>
+                <Glyph paths={SIGN[d] || DOUBT} size={12} color={fg} width={3.4} />
+                <Text style={{ color: fg, fontSize: 12.5, fontWeight: "800" }}>{t(`decision.${d}`)}</Text>
               </View>
+              <View style={{ width: 14, flexShrink: 0 }}><Glyph paths={dir().rtl ? '<path d="M15 5l-7 7 7 7"/>' : '<path d="M9 5l7 7-7 7"/>'} size={14} color={C.faint} width={2.4} /></View>
             </Pressable>
           );
         })}
-      </Block>
-      <Block gap={14}>
-        <Collapse head={(open) => (
-          <View style={{ flexDirection: dir().row, alignItems: "center", gap: 10 }}>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={{ fontSize: 17, fontWeight: "800", color: C.fg, textAlign: dir().ta }}>{t("settings.topics")}</Text>
-              <Muted style={{ fontSize: 13.5 }}>{modified.length ? tn("settings.topics_modified", modified.length, { s: t(`school.${base}`) }) : t("settings.topics_none", { s: t(`school.${base}`) })}</Muted>
-            </View>
-            <Chevron open={open} />
-          </View>
-        )}>
-        <View style={{ gap: 14, paddingTop: 14 }}>
-        {modified.length ? (
-          <Pressable onPress={() => { haptic.tap(); setSchool(base); }} accessibilityRole="button" style={{ alignSelf: dir().rtl ? "flex-end" : "flex-start", paddingHorizontal: 12, paddingVertical: 8, borderRadius: 99, backgroundColor: C.tint }}>
-            <Text style={{ fontWeight: "800", color: C.fg, fontSize: 13.5 }}>{t("settings.topics_reset", { s: t(`school.${base}`) })}</Text>
+        {all ? null : (
+          <Pressable onPress={() => { haptic.tap(); setAll(true); }} accessibilityRole="button" style={({ pressed }) => ({ paddingTop: 13, paddingBottom: 3, borderTopWidth: 0.5, borderTopColor: C.line, opacity: pressed ? 0.6 : 1 })}>
+            <Txt style={{ color: C.brand, fontWeight: "800", fontSize: 14.5 }}>{t("rel.all", { n: TOPICS.length })}</Txt>
           </Pressable>
-        ) : null}
-        {TOPICS.map((topic) => (
-          <View key={topic} style={{ gap: 8 }}>
-            <Txt style={{ fontWeight: "700" }}>{t(`topic.${topic}`)}</Txt>
-            <View style={{ flexDirection: dir().row, backgroundColor: isDark() ? C.tint : C.tint2, borderRadius: R.md, padding: 4, gap: 4 }}>
-              {DECISIONS.map((d) => {
-                const on = st.topics[topic] === d;
-                const [fg, bg] = DECISION_COLORS()[d] || [C.fg, C.surface];
-                return (
-                  <Pressable key={d} onPress={() => { if (on) return; setTopic(topic, d); saved(t("set.topic", { x: `${t(`topic.${topic}`)} → ${t(`decision.${d}`).toLowerCase()}` })); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
-                    style={{ flex: 1, paddingVertical: 9, borderRadius: R.sm, alignItems: "center", backgroundColor: on ? bg : "transparent", borderWidth: on ? 1.5 : 0, borderColor: fg }}>
-                    <Text style={{ fontWeight: "800", fontSize: 14, color: on ? fg : C.muted }}>{t(`decision.${d}`)}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
-        ))}
-        </View>
-        </Collapse>
-        <Muted style={{ fontSize: 13, lineHeight: 19 }}>{t("settings.disclaimer")}</Muted>
+        )}
+        <Muted style={{ fontSize: 13, lineHeight: 19, marginTop: 10 }}>{t("settings.disclaimer")}</Muted>
       </Block>
-      <Block title={t("certs.title")} gap={4}>
+
+      <Pressable testID="certs-open" onPress={() => { haptic.tap(); setCerts(true); }} accessibilityRole="button"
+        style={({ pressed }) => [{ flexDirection: dir().row, alignItems: "center", gap: 10, padding: 18, borderRadius: R.xl, backgroundColor: pressed ? C.tint : C.surface }, lift()]}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Txt style={{ fontSize: 17, fontWeight: "800" }}>{t("certs.title")}</Txt>
+          <Muted style={{ fontSize: 14 }}>{distrust.length ? t("certs.count", { n: CERTIFIER_INFO.length - distrust.length, total: CERTIFIER_INFO.length }) : t("certs.all")}</Muted>
+        </View>
+        <Glyph paths={dir().rtl ? '<path d="M15 5l-7 7 7 7"/>' : '<path d="M9 5l7 7-7 7"/>'} size={16} color={C.faint} width={2.4} />
+      </Pressable>
+
+      <Panel open={!!topic} title={shownTopic ? t(`topic.${shownTopic}`) : ""} onClose={() => setOpenTopic(null)}>
+        {shownTopic ? (
+          <View accessibilityRole="radiogroup" style={{ gap: 8 }}>
+            {DECISIONS.map((d) => {
+              const on = st.topics[shownTopic] === d, [fg, bg] = colors[d];
+              return (
+                <Pressable key={d} onPress={() => { setOpenTopic(null); if (on) return; setTopic(shownTopic, d); saved(t("set.topic", { x: `${t(`topic.${shownTopic}`)} → ${t(`decision.${d}`).toLowerCase()}` })); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
+                  style={{ flexDirection: dir().row, alignItems: "center", gap: 12, padding: 13, borderRadius: R.md, borderWidth: 2, borderColor: on ? fg : C.line, backgroundColor: on ? bg : "transparent" }}>
+                  <Glyph paths={SIGN[d] || DOUBT} size={18} color={fg} width={3} />
+                  <Txt style={{ flex: 1, fontWeight: "800", color: on ? fg : C.fg }}>{t(`decision.${d}`)}</Txt>
+                  <Radio on={on} />
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+        {views ? <SchoolTable v={views} /> : null}
+      </Panel>
+
+      <Panel open={certs} title={t("certs.title")} onClose={() => setCerts(false)}>
+        <View>
         <Muted style={{ marginBottom: 6 }}>{t("certs.intro")}</Muted>
         {CERTIFIER_INFO.map((c, i) => (
           <Row key={c.id} gap={12} style={{ alignItems: "flex-start", paddingVertical: 12, borderTopWidth: i ? 0.5 : 0, borderTopColor: C.line }}>
@@ -332,7 +394,8 @@ function ReligionPage() {
             <Switch on={!distrust.includes(c.id)} onPress={() => toggleDistrust(c.id)} label={t("certs.follow", { org: c.name })} />
           </Row>
         ))}
-      </Block>
+        </View>
+      </Panel>
     </View>
   );
 }
@@ -1011,7 +1074,7 @@ export default function SettingsScreen({ focus, toast, onTour, onPremium }) {
           </Pressable>
           <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: "800", letterSpacing: -0.4, color: C.fg }}>{t(`settings.menu.${page}`)}</Text>
         </Row>
-        {PAGE_ART[page] ? (
+        {PAGE_ART[page] && page !== "religion" ? (
           <View style={{ borderRadius: 22, overflow: "hidden", paddingHorizontal: 8, paddingVertical: 4, backgroundColor: (PAGE_TINT[page] || "#1A9C68") + (isDark() ? "2E" : "22"), borderWidth: 0.5, borderColor: (PAGE_TINT[page] || "#1A9C68") + "33" }}>
             <Art xml={PAGE_ART[page]} width="100%" height={150} />
           </View>

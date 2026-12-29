@@ -35,12 +35,33 @@ function SchoolRow({ s, view, mine, first }) {
 
 const box = () => ({ borderWidth: 1, borderColor: C.line, borderRadius: R.md, overflow: "hidden" });
 
+/** Les quatre écoles en détail : avis, livre et page, lien de comparaison */
+export function SchoolTable({ v }) {
+  const mine = getSettings().school;
+  const ar = ["ar", "ur"].includes(getSettings().lang);
+  const src = { kuwait: t("schools.kuwait"), dar: ar ? "دار الإفتاء المصرية" : "Dar al-Ifta", dorar: ar ? "الدرر السنية" : "Dorar" }[v.compare.src];
+  return (
+    <>
+      <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{t(sameEverywhere(v) ? "schools.lead_same" : "schools.lead")}</Muted>
+      {v.about ? <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{t(`schools.about.${v.about}`)}</Muted> : null}
+      <View style={box()}>{FOUR_SCHOOLS.map((s, i) => <SchoolRow key={s} s={s} view={v[s]} mine={s === mine} first={!i} />)}</View>
+      <Muted style={{ fontSize: 13, lineHeight: 19 }}>
+        {t("schools.compare")} :{" "}
+        <Text onPress={() => Linking.openURL(v.compare.url).catch(() => {})} accessibilityRole="link" style={{ color: C.brand, textDecorationLine: "underline" }}>{[src, v.compare.p].filter(Boolean).join(ar ? "، " : ", ")}</Text>
+      </Muted>
+    </>
+  );
+}
+
 // Caché aux utilisateurs tant que les avis ne sont pas relus ; visible dans l'aperçu web, qui n'est pas distribué
 export const hasSchoolViews = (f) => !!SCHOOL_VIEWS[f.id] && !f.covered && (SCHOOL_VIEWS_LIVE || Platform.OS === "web");
 
+// Même chose pour un sujet de réglage (« vinaigre », « escargot »…)
+export const viewsOfTopic = (topic) => { const id = topic === "vinaigre" ? "vinaigre_vin" : topic; return hasSchoolViews({ id }) ? SCHOOL_VIEWS[id] : null; };
+
 // Un signe et un mot en plus de la couleur, pour les personnes daltoniennes
-const SIGN = { permis: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', interdit: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>' };
-const DOUBT = '<path d="M12 5v9M12 18.4v.4"/>';
+export const SIGN = { permis: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', interdit: '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/>' };
+export const DOUBT = '<path d="M12 5v9M12 18.4v.4"/>';
 
 /** Les quatre écoles d'un coup d'œil ; sur deux lignes si les mots sont longs ou les caractères grands */
 function Tiles({ v }) {
@@ -74,8 +95,6 @@ export default function SchoolViews({ f, title, bySetting, foundIn, more, onGoto
   const drag = useDragDown(open, close);
   const id = f.id, v = SCHOOL_VIEWS[id];
   const mine = getSettings().school;
-  const ar = ["ar", "ur"].includes(getSettings().lang);
-  const src = { kuwait: t("schools.kuwait"), dar: ar ? "دار الإفتاء المصرية" : "Dar al-Ifta", dorar: ar ? "الدرر السنية" : "Dorar" }[v.compare.src];
   return (
     <View style={{ gap: 6 }}>
       <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{t(SHORT_TEXT.includes(id) ? `schools.short.${id}` : "schools.short")}</Muted>
@@ -94,13 +113,7 @@ export default function SchoolViews({ f, title, bySetting, foundIn, more, onGoto
         <Animated.View {...drag.body} style={[{ maxHeight: "88%", backgroundColor: C.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24 }, drag.style]}>
           <SheetHead drag={drag} title={title} onClose={close} size={19} pad={20} />
           <ScrollView {...drag.scroll} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insets.bottom + 20, gap: 12 }}>
-            <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{t(sameEverywhere(v) ? "schools.lead_same" : "schools.lead")}</Muted>
-            {v.about ? <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{t(`schools.about.${v.about}`)}</Muted> : null}
-            <View style={box()}>{FOUR_SCHOOLS.map((s, i) => <SchoolRow key={s} s={s} view={v[s]} mine={s === mine} first={!i} />)}</View>
-            <Muted style={{ fontSize: 13, lineHeight: 19 }}>
-              {t("schools.compare")} :{" "}
-              <Text onPress={() => Linking.openURL(v.compare.url).catch(() => {})} accessibilityRole="link" style={{ color: C.brand, textDecorationLine: "underline" }}>{[src, v.compare.p].filter(Boolean).join(ar ? "، " : ", ")}</Text>
-            </Muted>
+            <SchoolTable v={v} />
             <View style={{ gap: 6 }}>{more}</View>
             {onGotoSettings ? <Btn title={t("schools.change")} onPress={() => { close(); onGotoSettings(); }} /> : null}
           </ScrollView>
