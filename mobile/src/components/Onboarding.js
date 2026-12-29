@@ -9,8 +9,9 @@ import { Btn, Muted } from "./ui";
 import { C, R, dir } from "../theme";
 import { t, LANGS } from "../i18n";
 import { langNameFit, langNameSize } from "../langname";
-import { SCHOOLS, LANG_NAMES, PROFILE_ALLERGENS, DIETS } from "../core";
-import { getSettings, setSettings, setSchool, toggleAllergen, setDiet } from "../storage";
+import SchoolPicker from "./SchoolPicker";
+import { LANG_NAMES, PROFILE_ALLERGENS, DIETS } from "../core";
+import { getSettings, setSettings, toggleAllergen, setDiet } from "../storage";
 import { mascot } from "../../../public/lib/mascot.js";
 import { ALLERGEN_ART, LANG_FLAG } from "../../../public/lib/rank-art.js";
 import { haptic, ms } from "../motion";
@@ -25,6 +26,8 @@ function Choice({ on, onPress, children, role = "radio", style }) {
     </Pressable>
   );
 }
+
+const LABEL = () => ({ fontSize: 13, lineHeight: 18, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: dir().rtl ? 0 : 0.6, textAlign: dir().ta });
 
 export default function Onboarding({ onDone }) {
   const insets = useSafeAreaInsets();
@@ -72,20 +75,12 @@ export default function Onboarding({ onDone }) {
             </Choice>
           ))}
         </View>
-        {st.halal !== false ? Object.keys(SCHOOLS).map((s) => {
-          const on = st.school === s;
-          return (
-            <Choice key={s} on={on} onPress={() => setSchool(s)}>
-              <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: on ? C.brand : C.faint, alignItems: "center", justifyContent: "center" }}>
-                {on ? <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: C.brand }} /> : null}
-              </View>
-              <View style={{ flex: 1, gap: 2 }}>
-                <Text style={{ fontWeight: "800", fontSize: 16, color: C.fg, textAlign: dir().ta }}>{t(`school.${s}`)}</Text>
-                <Muted style={{ fontSize: 13.5, lineHeight: 19 }}>{t(`school.${s}.d`)}</Muted>
-              </View>
-            </Choice>
-          );
-        }) : null}
+        {st.halal !== false ? (
+          <>
+            <Text style={[LABEL(), { marginTop: 6 }]}>{t("rel.mine")}</Text>
+            <SchoolPicker labelStyle={LABEL()} />
+          </>
+        ) : null}
       </View>
     );
   } else {
