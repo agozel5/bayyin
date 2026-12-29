@@ -224,3 +224,12 @@ test("liste d'ingrédients seulement en allemand : lue, et comprise grâce aux i
   const fr = classify({ code: "3", ingredients_text_fr: "sucre, sirop de glucose", ingredients_tags: ["en:pork-gelatin"] });
   assert.notEqual(fr.status, "haram");
 });
+
+test("vinaigres énumérés entre parenthèses : du vinaigre, pas de l'alcool ; un vrai alcool reste signalé", () => {
+  const ids = (text) => classify({ ingredients_text: text }).flags.map((f) => f.id);
+  for (const s of ["Vinaigres (vin rouge, alcool), sel", "vinaigres : vin rouge, alcool, sel", "vinaigre (de vin rouge et d'alcool), sel", "vinegar (spirit, white wine), salt", "vinaigre 6% (vin blanc 4 %, alcool), sel"]) {
+    assert.ok(!ids(s).includes("alcool"), s);
+    assert.ok(ids(s).includes("vinaigre_vin"), s);
+  }
+  for (const s of ["vinaigres (vin rouge, alcool), vin blanc, sel", "vinaigre (vin), alcool, sel", "vinaigre, vin blanc, sel", "vinaigre (alcool), rhum", "sauce au vin (vin rouge, eau)", "sauce soja (eau, SOJA, BLÉ, sel, vinaigre d'alcool, alcool, sucre), vinaigre de vin rouge"]) assert.ok(ids(s).includes("alcool"), s);
+});

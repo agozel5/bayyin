@@ -108,11 +108,34 @@ export function normalize(s) {
 
 // Découpe la liste d'ingrédients en segments courts pour que les exclusions
 // ("vinaigre de vin", "jambon de dinde", "sans alcool") s'appliquent localement.
-export function segments(text) {
-  return normalize(text)
+const cut = (normalized) =>
+  normalized
     .split(/[,;()\[\]{}•·\n،؛]|\.\s|\s-\s|:\s/)
     .map((s) => s.trim())
     .filter(Boolean);
+export const segments = (text) => cut(normalize(text));
+
+// « vinaigres (vin rouge, alcool) » : ce sont deux vinaigres, pas du vin ni de l'alcool ajoutés.
+// Les éléments énumérés juste après le mot « vinaigre » sont marqués (V) avant la découpe ; la marque s'arrête à la
+// parenthèse fermante ou au premier autre ingrédient, pour ne jamais masquer un vrai alcool plus loin dans la liste.
+const V = "\u0001";
+const VIN_HEAD = /\b(?:(?:vinaigres?|vinegars?|vinagres?|aceto|aceti|azijn|azijnen|essig)(?: \d+(?:[.,]\d+)? ?%)? ?[([]|(?:vinaigres|vinegars|vinagres|aceti|azijnen) ?:) ?/g;
+const VIN_WORD = "(?:red |white )?(?:vin|wine|vino|wijn|wein|alcool|alcohol|spirits?|alcol|alkohol|cidre|cider|sidra|sidro|xeres|jerez)(?: (?:rouge|blanc|red|white|tinto|blanco|rosso|bianco))?";
+const VIN_ITEM = new RegExp(`^(?:(?:de|di|of|from) |d.)?${VIN_WORD}(?: (?:et|and|y|e|en|und) (?:(?:de|di) |d.)?${VIN_WORD})*(?: \\d+(?:[.,]\\d+)? ?%)?(?= ?[,;)\\]]|\\.|$)`);
+function markVinegars(text) {
+  return text.replace(VIN_HEAD, (head) => head + "\u0002").split("\u0002").map((part, i) => {
+    if (!i) return part;
+    let done = "", rest = part, m;
+    while ((m = VIN_ITEM.exec(rest))) {
+      done += V + m[0];
+      rest = rest.slice(m[0].length);
+      const sep = /^ ?[,;] ?/.exec(rest);
+      if (!sep) break;
+      done += sep[0];
+      rest = rest.slice(sep[0].length);
+    }
+    return done + rest;
+  }).join("");
 }
 
 // ---------------------------------------------------------------------------
@@ -249,7 +272,7 @@ export const TEXT_RULES = [
     id: "vinaigre_vin", severity: "info",
     label: "Vinaigre issu d'une boisson alcoolisée",
     reason: "Vinaigre obtenu volontairement à partir du vin ou du cidre. Licite pour les hanafites et, selon l'avis retenu, les malékites ; impur et interdit pour les écoles chaféite et hanbalite. Ibn 'Uthaymin autorise le vinaigre fabriqué par des chrétiens ou des juifs.",
-    match: /\b(vinaigre de (vin|cidre|xeres|champagne)|vinaigre balsamique|wine vinegar|balsamic|sarap sirkesi|vinagre de (vino|jerez|sidra)|aceto (di vino|balsamico)|wijnazijn|weinessig|balsamessig)\b/,
+    match: /\b(vinaigre de (vin|cidre|xeres|champagne|wine|cider|vino|sidra|sidro|jerez|wijn|wein)|vinaigre balsamique|wine vinegar|balsamic|sarap sirkesi|vinagre de (vino|jerez|sidra)|aceto (di vino|balsamico)|wijnazijn|weinessig|balsamessig)\b/,
   },
   {
     id: "ethanol_support", severity: "info",
@@ -403,7 +426,7 @@ export function classify(product, prefs = DEFAULT_PREFS) {
   const foreign = !!source.text && !!source.lang && !["fr", "en", "tr", "ar"].includes(source.lang);
   const tagText = foreign || !source.text ? taxonomyText(product) : "";
   const text = [source.text, tagText].filter(Boolean).join(", ");
-  const segs = segments(text);
+  const segs = cut(markVinegars(normalize(text)));
   const analysis = product.ingredients_analysis_tags || [];
   const isVegan = analysis.includes("en:vegan");
   const isVegetarian = isVegan || analysis.includes("en:vegetarian");
@@ -424,10 +447,12 @@ export function classify(product, prefs = DEFAULT_PREFS) {
   };
 
   // 1. Texte, segment par segment
-  for (const seg of segs) {
+  for (const raw of segs) {
+    const seg = raw.replace(V, "");
+    const probe = raw.startsWith(V) ? `vinaigre de ${seg.replace(/^(?:(?:de|di|of|from) |d.(?=al|ci|ch))/, "").replace(/^(?:red|white) /, "")}` : seg;
     for (const rule of TEXT_RULES) {
-      if (!rule.match.test(seg)) continue;
-      if (rule.exclude && rule.exclude.test(seg)) continue;
+      if (!rule.match.test(probe)) continue;
+      if (rule.exclude && rule.exclude.test(probe)) continue;
       add({ id: rule.id, severity: rule.severity, label: rule.label, reason: rule.reason, source: seg });
       // Certaines règles en entraînent une autre : la viande de cheval pose aussi la question de l'abattage
       const also = rule.also && TEXT_RULES.find((r) => r.id === rule.also);
