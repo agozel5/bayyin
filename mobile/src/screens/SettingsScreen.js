@@ -161,6 +161,22 @@ function LangPage() {
   );
 }
 
+// Pastilles plutôt qu'une barre à trois cases : « Végétalien (vegan) » y était coupé
+function DietPicker({ value, onChange }) {
+  return (
+    <View accessibilityRole="radiogroup" style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 8 }}>
+      {[null, ...DIETS].map((d) => {
+        const on = value === d;
+        return (
+          <Pressable key={d || "none"} onPress={() => { if (on) return; haptic.tap(); onChange(d); }} accessibilityRole="radio" accessibilityState={{ checked: on }}
+            style={{ paddingVertical: 9, paddingHorizontal: 14, borderRadius: 99, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
+            <Text style={{ fontWeight: "700", fontSize: 14, color: on ? C.brandDark : C.fg }}>{t(d ? `diet.${d}` : "diet.none")}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
 function ProfilePage() {
   const st = getSettings();
   return (
@@ -168,7 +184,7 @@ function ProfilePage() {
     <Block gap={14}>
       <Lead>{t("settings.profile_p")}</Lead>
       <Text style={{ fontSize: 15, fontWeight: "800", color: C.fg, textAlign: dir().ta }}>{t("settings.diet")}</Text>
-      <Segmented items={[[null, t("diet.none")], ...DIETS.map((d) => [d, t(`diet.${d}`)])]} value={st.profile.diet || null} onChange={(d) => { setDiet(d); saved(t("set.diet", { x: t(d ? `diet.${d}` : "diet.none") })); }} />
+      <DietPicker value={st.profile.diet || null} onChange={(d) => { setDiet(d); saved(t("set.diet", { x: t(d ? `diet.${d}` : "diet.none") })); }} />
       <Text style={{ fontSize: 15, fontWeight: "800", color: C.fg, textAlign: dir().ta, marginTop: 4 }}>{t("settings.allergens")}</Text>
       <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 8 }}>
         {PROFILE_ALLERGENS.map((a) => {
@@ -224,7 +240,7 @@ function FamilyBlock() {
             )}>
               <View style={{ gap: 10, paddingTop: 12 }}>
                 <Text style={{ fontSize: 13, fontWeight: "800", color: C.muted, textAlign: dir().ta }}>{t("settings.diet")}</Text>
-                <Segmented items={[[null, t("diet.none")], ...DIETS.map((d) => [d, t(`diet.${d}`)])]} value={m.diet || null}
+                <DietPicker value={m.diet || null}
                   onChange={(d) => { setMemberDiet(m.id, d); saved(t("set.member", { name: m.name, x: t(d ? `diet.${d}` : "diet.none") })); }} />
                 <Text style={{ fontSize: 13, fontWeight: "800", color: C.muted, textAlign: dir().ta }}>{t("settings.allergens")}</Text>
                 <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 6 }}>
