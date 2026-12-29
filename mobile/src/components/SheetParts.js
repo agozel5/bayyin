@@ -22,6 +22,7 @@ import { readLabel } from "../../../public/lib/highlight.js";
 import { normQuantity } from "../../../public/lib/off.js";
 import { SOURCE_BY_ID, FLAG_SOURCES, FLAG_URLS } from "../../../public/lib/sources.js";
 import { haptic } from "../motion";
+import SchoolViews from "./SchoolViews";
 
 const open = (url) => Linking.openURL(url).catch(() => {});
 
@@ -410,6 +411,7 @@ export function FlagCard({ f, onGotoSettings }) {
           </Text>
         ) : null}
       {f.source && !f.code ? <Text style={{ fontSize: 12.5, color: C.faint, textAlign: dir().ta }}>{t("detail.found_in", { s: f.source })}</Text> : null}
+      <SchoolViews id={f.id} title={flagLabel(f)} onGotoSettings={onGotoSettings} />
       <FlagSources ids={FLAG_SOURCES[f.id]} urls={FLAG_URLS[f.id]} />
     </View>
   );
