@@ -1,6 +1,6 @@
 // Avis des quatre écoles sur un ingrédient débattu : résumé dans la carte, détail (livres, pages, explication) dans un panneau.
 import React, { useState } from "react";
-import { View, Pressable, Modal, ScrollView, Animated, Linking, Platform, useWindowDimensions } from "react-native";
+import { View, Pressable, Modal, ScrollView, Animated, Linking, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Text, textScale } from "./Text";
 import { Glyph } from "./Art";
@@ -39,7 +39,7 @@ const box = () => ({ borderWidth: 1, borderColor: C.line, borderRadius: R.md, ov
 export function SchoolTable({ v }) {
   const mine = getSettings().school;
   const ar = ["ar", "ur"].includes(getSettings().lang);
-  const src = { kuwait: t("schools.kuwait"), dar: ar ? "دار الإفتاء المصرية" : "Dar al-Ifta", dorar: ar ? "الدرر السنية" : "Dorar" }[v.compare.src];
+  const src = { kuwait: t("schools.kuwait"), dar: ar ? "دار الإفتاء المصرية" : "Dar al-Ifta", dorar: ar ? "الدرر السنية" : "Dorar", islamqa: "IslamQA" }[v.compare.src];
   return (
     <>
       <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{t(sameEverywhere(v) ? "schools.lead_same" : "schools.lead")}</Muted>
@@ -49,13 +49,12 @@ export function SchoolTable({ v }) {
         {t("schools.compare")} :{" "}
         <Text onPress={() => Linking.openURL(v.compare.url).catch(() => {})} accessibilityRole="link" style={{ color: C.brand, textDecorationLine: "underline" }}>{[src, v.compare.p].filter(Boolean).join(ar ? "، " : ", ")}</Text>
       </Muted>
+      <Muted style={{ fontSize: 13, lineHeight: 19 }}>{t("schools.disclaimer")}</Muted>
     </>
   );
 }
 
-// Caché aux utilisateurs tant que les avis ne sont pas relus ; visible dans l'aperçu web, qui n'est pas distribué,
-// et sur un téléphone où l'on a touché 7 fois le titre « Mon école » (aperçu pour le propriétaire et le relecteur)
-export const hasSchoolViews = (f) => !!SCHOOL_VIEWS[f.id] && !f.covered && (SCHOOL_VIEWS_LIVE || Platform.OS === "web" || getSettings().schoolPreview);
+export const hasSchoolViews = (f) => !!SCHOOL_VIEWS[f.id] && !f.covered && SCHOOL_VIEWS_LIVE;
 
 // Même chose pour un sujet de réglage (« vinaigre », « escargot »…)
 export const viewsOfTopic = (topic) => { const id = topic === "vinaigre" ? "vinaigre_vin" : topic; return hasSchoolViews({ id }) ? SCHOOL_VIEWS[id] : null; };

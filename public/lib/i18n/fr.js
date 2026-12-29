@@ -145,6 +145,8 @@ export default {
   "schools.n.rituel": "S'il est tué rituellement",
   "schools.n.retenu": "Selon l'avis retenu",
   "schools.n.debat": "Avis partagés dans l'école",
+  "schools.n.rapporte": "Rapporté par al-Nawawī",
+  "schools.disclaimer": "Résumé d'après les sources citées, pas une fatwa. Pour un avis religieux, demandez à un savant.",
   "schools.about.presure": "Avis sur la présure d'un animal non égorgé rituellement. Si l'animal a été égorgé rituellement, elle est permise pour les quatre écoles.",
   "settings.offline": "Hors connexion",
   "settings.offline_p": "Les fiches déjà consultées restent disponibles sans réseau. Téléchargez en plus les 1 000 produits les plus scannés dans votre pays et la base des médicaments (environ 8 Mo).",

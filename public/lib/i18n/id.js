@@ -134,6 +134,8 @@ export default {
   "schools.n.rituel": "Jika disembelih secara syar'i",
   "schools.n.retenu": "Menurut pendapat yang rajih",
   "schools.n.debat": "Ada perbedaan pendapat dalam mazhab",
+  "schools.n.rapporte": "Diriwayatkan oleh an-Nawawi",
+  "schools.disclaimer": "Ringkasan berdasarkan sumber yang dikutip, bukan fatwa. Untuk hukum agama, tanyakan kepada ulama.",
   "schools.about.presure": "Pendapat tentang rennet dari hewan yang tidak disembelih secara syar'i. Jika disembelih secara syar'i, keempat mazhab membolehkannya.",
   "settings.offline": "Luring",
   "settings.offline_p": "Produk yang sudah Anda lihat tetap tersedia saat luring. Anda juga bisa mengunduh 1.000 produk yang paling sering dipindai di negara Anda dan basis data obat (sekitar 8 MB).",

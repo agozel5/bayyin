@@ -134,6 +134,8 @@ export default {
   "schools.n.rituel": "Jika disembelih mengikut syarak",
   "schools.n.retenu": "Menurut pendapat yang rajih",
   "schools.n.debat": "Terdapat khilaf dalam mazhab",
+  "schools.n.rapporte": "Dilaporkan oleh al-Nawawi",
+  "schools.disclaimer": "Ringkasan berdasarkan sumber yang dipetik, bukan fatwa. Untuk hukum agama, rujuk ulama.",
   "schools.about.presure": "Pendapat tentang renet daripada haiwan yang tidak disembelih mengikut syarak. Jika disembelih mengikut syarak, keempat-empat mazhab membenarkannya.",
   "settings.offline": "Luar talian",
   "settings.offline_p": "Produk yang telah Anda lihat kekal tersedia di luar talian. Anda juga boleh memuat turun 1,000 produk yang paling banyak diimbas di negara anda dan pangkalan data ubat-ubatan (kira-kira 8 MB).",

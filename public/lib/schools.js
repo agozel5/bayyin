@@ -1,7 +1,7 @@
 // Position de chacune des quatre écoles sur les points où elles divergent, avec le livre et la page.
-// Pages relevées dans l'Encyclopédie de fiqh du Koweït, Dorar et Dar al-Ifta (déc. 2026) : numéros selon l'édition citée par ces sources.
-// À passer à true seulement après relecture par une personne formée en fiqh (fiche « avis des 4 écoles à relire »).
-export const SCHOOL_VIEWS_LIVE = false;
+// Pages relevées dans l'Encyclopédie de fiqh du Koweït, Dorar, Dar al-Ifta et al-Dardir/al-Dusūqī (déc. 2026) : numéros selon l'édition citée.
+// Affiché à tous depuis le 29 déc. 2026 (choix du propriétaire), avant relecture par une personne formée en fiqh : remettre à false pour tout cacher.
+export const SCHOOL_VIEWS_LIVE = true;
 
 export const FOUR_SCHOOLS = ["hanafi", "maliki", "shafii", "hanbali"];
 
@@ -27,15 +27,15 @@ export const SCHOOL_VIEWS = {
     shafii: ["interdit", [["mughnim", "1/82"], ["minhaj", "15"]]], hanbali: ["interdit", [["kashshaf", "1/187"], ["insaf", "1/230"]]] },
   crevettes: { compare: dar("432", 14033), hanafi: ["permis", [["badai", "5/36"], ["dar", "432"]], "debat"], ...SEA },
   fruits_de_mer: { compare: dar("8088", 19764), hanafi: ["interdit", [["badai", "5/35-36"], ["hidaya", "4/353"]]], ...SEA },
-  grenouille: { compare: { src: "dorar", p: "", url: "https://dorar.net/feqhia/3544" }, hanafi: ["interdit", [["hidaya", "4/69"], ["tabyin", "5/296"]]], maliki: ["permis", []],
+  grenouille: { compare: { src: "dorar", p: "", url: "https://dorar.net/feqhia/3544" }, hanafi: ["interdit", [["hidaya", "4/69"], ["tabyin", "5/296"]]], maliki: ["permis", [["dusuqi", "2/115"]]],
     shafii: ["interdit", [["majmu", "9/32"], ["mughnim", "4/298"]]], hanbali: ["interdit", [["insaf", "10/274"], ["kashshaf", "6/193"]]] },
-  escargot: { compare: kuwait("5/144", 2908), hanafi: ["interdit", [["majmu", "9/16"]]], maliki: ["permis", [["mudawwana", "1/542"], ["muntaqa", "3/110"]], "rituel"],
-    shafii: ["interdit", [["majmu", "9/16"]]], hanbali: ["interdit", [["majmu", "9/16"]]] },
+  escargot: { compare: { src: "islamqa", p: "114855", url: "https://islamqa.info/ar/answers/114855" }, hanafi: ["interdit", [["majmu", "9/16"]], "rapporte"], maliki: ["permis", [["mudawwana", "1/542"], ["muntaqa", "3/110"]], "rituel"],
+    shafii: ["interdit", [["majmu", "9/16"]]], hanbali: ["interdit", [["majmu", "9/16"]], "rapporte"] },
   insectes_alimentaires: { compare: kuwait("5/144", 2908), hanafi: ["interdit", [["khaniyya", "3/358"]]], maliki: ["permis", [["kharshi", "1/81"], ["dusuqi", "2/115"]], "rituel"],
     shafii: ["interdit", [["mughnim", "4/303"], ["minhaj", "322"]]], hanbali: ["interdit", [["kashshaf", "6/191"], ["iqna", "4/309"]]] },
-  cheval: { compare: kuwait("5/138", 2897), hanafi: ["deconseille", [["jaziri", "2/6"]]], maliki: ["douteux", [["jaziri", "2/6"]], "debat"],
+  cheval: { compare: kuwait("5/138", 2897), hanafi: ["deconseille", [["jaziri", "2/6"]]], maliki: ["interdit", [["dusuqi", "2/117"], ["jaziri", "2/6"]], "debat"],
     shafii: ["permis", [["muslim", "1941"]]], hanbali: ["permis", [["muslim", "1941"]]] },
-  presure: { compare: kuwait("5", 2931), about: "presure", hanafi: ["douteux", [["badai", "5/43"]], "debat"], maliki: ["interdit", [["kharshi", "1/85"]]],
+  presure: { compare: kuwait("5/155", 2931), about: "presure", hanafi: ["douteux", [["badai", "5/43"]], "debat"], maliki: ["interdit", [["kharshi", "1/85"]]],
     shafii: ["interdit", [["nihaya", "1/227"]]], hanbali: ["interdit", [["mughni", "11/89"]]] },
 };
 

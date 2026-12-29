@@ -134,6 +134,8 @@ export default {
   "schools.n.rituel": "Se macellato ritualmente",
   "schools.n.retenu": "Secondo il parere prevalente",
   "schools.n.debat": "Pareri divisi nella scuola",
+  "schools.n.rapporte": "Riportato da al-Nawawī",
+  "schools.disclaimer": "Sintesi basata sulle fonti citate, non è una fatwa. Per un parere religioso, si rivolga a un sapiente.",
   "schools.about.presure": "Pareri sul caglio di un animale non macellato ritualmente. Se l'animale è stato macellato ritualmente, le quattro scuole lo consentono.",
   "settings.offline": "Offline",
   "settings.offline_p": "I prodotti che ha consultato restano disponibili offline. Può anche scaricare i 1.000 prodotti più scansionati nel suo Paese e la banca dati dei medicinali (circa 8 MB).",

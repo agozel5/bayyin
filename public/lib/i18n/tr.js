@@ -139,6 +139,8 @@ export default {
   "schools.n.rituel": "Usulüne göre kesilirse",
   "schools.n.retenu": "Tercih edilen görüşe göre",
   "schools.n.debat": "Mezhep içinde görüş ayrılığı var",
+  "schools.n.rapporte": "Nevevî'nin aktardığına göre",
+  "schools.disclaimer": "Belirtilen kaynaklara dayalı özettir, fetva değildir. Dinî hüküm için bir âlime danışın.",
   "schools.about.presure": "Usulüne göre kesilmemiş hayvanın peynir mayası hakkındaki görüşler. Hayvan usulüne göre kesilmişse dört mezhebe göre de caizdir.",
   "settings.offline": "Çevrimdışı",
   "settings.offline_p": "Baktığınız ürünler çevrimdışı da kullanılabilir. Ayrıca ülkenizde en çok taranan 1.000 ürünü ve ilaç veritabanını indirebilirsiniz (yaklaşık 8 MB).",

@@ -134,6 +134,8 @@ export default {
   "schools.n.rituel": "Als het ritueel geslacht is",
   "schools.n.retenu": "Volgens de voorkeursmening",
   "schools.n.debat": "Verdeelde meningen binnen de school",
+  "schools.n.rapporte": "Overgeleverd door al-Nawawī",
+  "schools.disclaimer": "Samenvatting op basis van de genoemde bronnen, geen fatwa. Vraag voor een religieus oordeel een geleerde.",
   "schools.about.presure": "Meningen over stremsel van een niet ritueel geslacht dier. Is het dier ritueel geslacht, dan staan alle vier de scholen het toe.",
   "settings.offline": "Offline",
   "settings.offline_p": "Producten die u hebt bekeken blijven offline beschikbaar. U kunt ook de 1.000 meest gescande producten in uw land en de geneesmiddelendatabank downloaden (ongeveer 8 MB).",

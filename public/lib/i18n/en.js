@@ -139,6 +139,8 @@ export default {
   "schools.n.rituel": "If ritually slaughtered",
   "schools.n.retenu": "According to the preferred opinion",
   "schools.n.debat": "Opinions differ within the school",
+  "schools.n.rapporte": "Reported by al-Nawawī",
+  "schools.disclaimer": "Summary based on the cited sources, not a fatwa. For a religious ruling, ask a scholar.",
   "schools.about.presure": "Opinions on rennet from an animal that was not ritually slaughtered. If the animal was ritually slaughtered, all four schools allow it.",
   "settings.offline": "Offline",
   "settings.offline_p": "Products you've viewed stay available offline. You can also download the 1,000 most scanned products in your country and the medicines database (about 8 MB).",

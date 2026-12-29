@@ -134,6 +134,8 @@ export default {
   "schools.n.rituel": "Wenn rituell geschlachtet",
   "schools.n.retenu": "Nach der bevorzugten Meinung",
   "schools.n.debat": "Innerhalb der Schule umstritten",
+  "schools.n.rapporte": "Überliefert von al-Nawawī",
+  "schools.disclaimer": "Zusammenfassung nach den genannten Quellen, keine Fatwa. Für ein religiöses Urteil fragen Sie einen Gelehrten.",
   "schools.about.presure": "Meinungen zu Lab von einem nicht rituell geschlachteten Tier. Wurde das Tier rituell geschlachtet, erlauben es alle vier Schulen.",
   "settings.offline": "Offline",
   "settings.offline_p": "Bereits angesehene Produkte bleiben offline verfügbar. Sie können auch die 1.000 meistgescannten Produkte in Ihrem Land und die Arzneimitteldatenbank herunterladen (ca. 8 MB).",

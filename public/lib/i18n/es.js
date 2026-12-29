@@ -134,6 +134,8 @@ export default {
   "schools.n.rituel": "Si se sacrifica ritualmente",
   "schools.n.retenu": "Según la opinión preferida",
   "schools.n.debat": "Opiniones divididas en la escuela",
+  "schools.n.rapporte": "Transmitido por al-Nawawī",
+  "schools.disclaimer": "Resumen según las fuentes citadas, no es una fetua. Para un dictamen religioso, consulte a un sabio.",
   "schools.about.presure": "Opiniones sobre el cuajo de un animal no sacrificado ritualmente. Si se sacrificó ritualmente, las cuatro escuelas lo permiten.",
   "settings.offline": "Sin conexión",
   "settings.offline_p": "Los productos que ha consultado siguen disponibles sin conexión. También puede descargar los 1000 productos más escaneados en su país y la base de datos de medicamentos (unos 8 MB).",
