@@ -1,4 +1,11 @@
   … 2000 lignes
-API tabulaire indisponible : HTTP 504 → export data.economie.gouv.fr
-19382 lignes lues depuis data.economie.gouv.fr
-{"updated":"2026-12-28","source":"data.economie.gouv.fr","recalls":4988,"gtins":7399,"recent":376}
+  … 4000 lignes
+  … 6000 lignes
+  … 8000 lignes
+  … 10000 lignes
+  … 12000 lignes
+  … 14000 lignes
+  … 16000 lignes
+  … 18000 lignes
+19388 lignes lues depuis tabular-api.data.gouv.fr
+{"updated":"2026-12-29","source":"tabular-api.data.gouv.fr","recalls":4993,"gtins":7405,"recent":377}
