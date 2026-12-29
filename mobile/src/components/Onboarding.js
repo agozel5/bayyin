@@ -9,11 +9,12 @@ import { Btn, Muted } from "./ui";
 import { C, R, dir } from "../theme";
 import { t, LANGS } from "../i18n";
 import { langNameFit, langNameSize } from "../langname";
+import AllergenChip from "./AllergenChip";
 import SchoolPicker from "./SchoolPicker";
 import { LANG_NAMES, PROFILE_ALLERGENS, DIETS } from "../core";
 import { getSettings, setSettings, toggleAllergen, setDiet } from "../storage";
 import { mascot } from "../../../public/lib/mascot.js";
-import { ALLERGEN_ART, LANG_FLAG } from "../../../public/lib/rank-art.js";
+import { LANG_FLAG } from "../../../public/lib/rank-art.js";
 import { haptic, ms } from "../motion";
 
 const MOODS = ["hello", "teach", "bravo"];
@@ -100,16 +101,7 @@ export default function Onboarding({ onDone }) {
         </View>
         <Text style={{ fontSize: 13, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.6, marginTop: 6, textAlign: dir().ta }}>{t("settings.allergens")}</Text>
         <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 8 }}>
-          {PROFILE_ALLERGENS.map((a) => {
-            const on = st.profile.allergens.includes(a);
-            return (
-              <Pressable key={a} onPress={() => { haptic.tap(); toggleAllergen(a); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-                style={{ flexDirection: dir().row, alignItems: "center", gap: 7, paddingVertical: 7, paddingHorizontal: 12, paddingStart: 7, borderRadius: 99, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : C.surface }}>
-                <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.artBg, alignItems: "center", justifyContent: "center" }}><Art xml={ALLERGEN_ART[a]} size={20} /></View>
-                <Text style={{ fontWeight: "700", fontSize: 14, color: on ? C.brandDark : C.fg }}>{t(`allergen.${a}`)}</Text>
-              </Pressable>
-            );
-          })}
+          {PROFILE_ALLERGENS.map((a) => <AllergenChip key={a} id={a} on={st.profile.allergens.includes(a)} background={C.surface} onPress={() => { haptic.tap(); toggleAllergen(a); }} />)}
         </View>
       </View>
     );

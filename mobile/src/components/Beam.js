@@ -33,7 +33,7 @@ export default function Beam({ children, radius = 18, color = "#FFC93C", core = 
               return (
                 <ARect key={i} x={OUT} y={OUT} width={size.w} height={size.h} rx={radius} ry={radius} fill="none" strokeLinecap="round"
                   stroke={light ? core : color} strokeWidth={width} strokeOpacity={opacity} strokeDasharray={[len, around - len]}
-                  strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [len / 2, len / 2 - around] })} />
+                  strokeDashoffset={v.interpolate({ inputRange: [0, 1], outputRange: [len / 2 + around, len / 2] })} />
               );
             })}
           </Svg>

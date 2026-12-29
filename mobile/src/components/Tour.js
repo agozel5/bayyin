@@ -34,7 +34,8 @@ function measure(id) {
   const el = tourTargets[id];
   return new Promise((ok) => {
     if (!el || !el.measureInWindow) return ok(null);
-    el.measureInWindow((x, y, w, h) => ok(w && h ? { x, y, w, h } : null));
+    setTimeout(() => ok(null), 300); // le téléphone ne répond pas (vue recyclée) : carte au centre plutôt qu'un écran vide
+    try { el.measureInWindow((x, y, w, h) => ok(w && h ? { x, y, w, h } : null)); } catch { ok(null); }
   });
 }
 

@@ -43,11 +43,12 @@ import { Logo } from "../components/Icon";
 import { useEdgeSwipe, useInnerBack } from "../components/EdgeSwipe";
 import { useDragDown, SheetHead } from "../components/DragDown";
 import { SchoolTable, viewsOfTopic, SIGN, DOUBT } from "../components/SchoolViews";
+import AllergenChip from "../components/AllergenChip";
 import SchoolPicker from "../components/SchoolPicker";
 import { Collapse, Chevron } from "../components/Reveal";
 import { getBasket } from "../basket";
 import { PAGE_ART } from "../../../public/lib/page-art.js";
-import { ALLERGEN_ART, LANG_FLAG } from "../../../public/lib/rank-art.js";
+import { LANG_FLAG } from "../../../public/lib/rank-art.js";
 import { CERTIFIER_INFO } from "../../../public/lib/certifiers.js";
 import { I } from "../../../public/lib/icons.js";
 
@@ -189,13 +190,7 @@ function ProfilePage() {
       <View style={{ flexDirection: dir().row, flexWrap: "wrap", gap: 8 }}>
         {PROFILE_ALLERGENS.map((a) => {
           const on = st.profile.allergens.includes(a);
-          return (
-            <Pressable key={a} onPress={() => { const on2 = !st.profile.allergens.includes(a); toggleAllergen(a); saved(t(on2 ? "set.allergen_on" : "set.allergen_off", { x: t(`allergen.${a}`) })); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-              style={{ flexDirection: dir().row, alignItems: "center", gap: 7, paddingVertical: 7, paddingHorizontal: 12, paddingStart: 7, borderRadius: 99, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
-              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: C.artBg, alignItems: "center", justifyContent: "center" }}><Art xml={ALLERGEN_ART[a]} size={20} /></View>
-              <Text style={{ fontWeight: "700", fontSize: 14, color: on ? C.brandDark : C.fg }}>{t(`allergen.${a}`)}</Text>
-            </Pressable>
-          );
+          return <AllergenChip key={a} id={a} on={on} onPress={() => { toggleAllergen(a); saved(t(on ? "set.allergen_off" : "set.allergen_on", { x: t(`allergen.${a}`) })); }} />;
         })}
       </View>
     </Block>
@@ -247,10 +242,7 @@ function FamilyBlock() {
                   {PROFILE_ALLERGENS.map((a) => {
                     const on = m.allergens.includes(a);
                     return (
-                      <Pressable key={a} onPress={() => { toggleMemberAllergen(m.id, a); saved(t("set.member", { name: m.name, x: `${on ? "−" : "+"} ${t(`allergen.${a}`)}` })); }} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
-                        style={{ paddingVertical: 6, paddingHorizontal: 11, borderRadius: 99, borderWidth: 1.5, borderColor: on ? C.brand : C.line, backgroundColor: on ? C.brandSoft : "transparent" }}>
-                        <Text style={{ fontWeight: "700", fontSize: 13.5, color: on ? C.brandDark : C.fg }}>{t(`allergen.${a}`)}</Text>
-                      </Pressable>
+                      <AllergenChip key={a} id={a} compact on={on} onPress={() => { toggleMemberAllergen(m.id, a); saved(t("set.member", { name: m.name, x: `${on ? "−" : "+"} ${t(`allergen.${a}`)}` })); }} />
                     );
                   })}
                 </View>

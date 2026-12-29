@@ -7,6 +7,7 @@ import { Text } from "./Text";
 import { C, dir } from "../theme";
 import { t } from "../i18n";
 import { haptic } from "../motion";
+import { swipeLock } from "./EdgeSwipe";
 
 /** { style, body, head, dragged, scroll } : à poser sur l'enveloppe du panneau, son en-tête et son ScrollView */
 export function useDragDown(visible, onClose) {
@@ -16,6 +17,9 @@ export function useDragDown(visible, onClose) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => { if (visible) { dy.setValue(0); top.current = 0; } }, [visible]);
+  // iPhone : les touchers d'un panneau remontent aussi à la page d'où il vient ; sans ce verrou, glisser depuis
+  // le bord dans le panneau déclenchait le retour de cette page
+  useEffect(() => { if (!visible) return; swipeLock.n++; return () => { swipeLock.n--; }; }, [!!visible]);
   const make = (anywhere) => {
     const want = (_, g) => g.dy > 8 && g.dy > Math.abs(g.dx) * 1.2 && (anywhere || top.current <= 0);
     const back = () => Animated.spring(dy, { toValue: 0, useNativeDriver: false, friction: 9, tension: 80 }).start();
