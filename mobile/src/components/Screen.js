@@ -8,13 +8,15 @@ import { useNavBar } from "./NavBar";
 
 export const ScrollY = createContext(null);
 
-export default function Screen({ children, gap = 20, title = "Bayyin" }) {
+export default function Screen({ children, gap = 20, title = "Bayyin", scrollRef, still = false }) {
   const insets = useSafeAreaInsets();
   const nav = useNavBar(title);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollY.Provider value={nav.y}>
       <ScrollView
+        ref={scrollRef}
+        scrollEnabled={!still}
         style={{ flex: 1 }}
         contentContainerStyle={{ paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: insets.bottom + 120, gap }}
         keyboardShouldPersistTaps="handled"

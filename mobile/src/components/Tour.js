@@ -1,6 +1,6 @@
 // Visite guidée : l'écran s'assombrit, l'élément présenté reste éclairé et une carte l'explique.
 // Même parcours que la version web (scan, photo, classements, onglets), mascotte à la fin.
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { View, Pressable, useWindowDimensions } from "react-native";
 import { Text } from "./Text";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -14,6 +14,10 @@ import { mascot } from "../../../public/lib/mascot.js";
 // Les écrans enregistrent ici les éléments à éclairer : ref={tourRef("scan")}
 export const tourTargets = {};
 export const tourRef = (id) => (el) => { if (el) tourTargets[id] = el; else delete tourTargets[id]; };
+
+// Défilement de l'accueil : la visite le remet en haut et fait venir les éléments qui dépassent
+export const tourScroll = { current: null };
+const IN_PAGE = ["scan", "photo", "rankings"]; // éléments qui défilent avec l'accueil (les autres sont dans la barre du bas)
 
 export const TOUR = [
   { id: "scan", c: "#1A9C68", i: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10 8v8M13 8v8M16 8v8"/>' },
@@ -40,15 +44,30 @@ export default function Tour({ start = 0, onDone, onScan }) {
   const [box, setBox] = useState(undefined); // undefined : mesure en cours ; null : pas d'élément (carte au centre)
   const step = TOUR[i];
   const last = step.id === "end";
+  const off = useRef(0); // position donnée à l'accueil par la visite
   useEffect(() => { setI(start); }, [start]);
+  // Si on a fait défiler l'accueil avant l'arrivée de la visite, l'élément à éclairer serait hors de l'écran
+  const scrollTo = (y) => { off.current = y; const s = tourScroll.current; if (s && s.scrollTo) s.scrollTo({ y, animated: false }); };
+  useEffect(() => { scrollTo(0); return () => { if (off.current) scrollTo(0); }; }, []);
   useEffect(() => {
     let live = true;
     setBox(undefined);
     if (last) { setBox(null); return; }
     // petite attente : l'écran d'accueil peut finir de se mettre en place
-    const id = setTimeout(() => measure(step.id).then((b) => live && setBox(b)), 60);
+    const seen = (b) => b && b.y >= 0 && b.y + b.h <= (IN_PAGE.includes(step.id) ? H - 40 : H + 60); // un halo hors de l'écran : carte au centre, jamais un écran vide
+    const place = async () => {
+      let b = await measure(step.id);
+      const page = IN_PAGE.includes(step.id);
+      if (page && b && (b.y < 60 || b.y + b.h > H - 130)) {
+        scrollTo(Math.max(0, off.current + b.y - 120));
+        await new Promise((ok) => setTimeout(ok, 80));
+        b = await measure(step.id);
+      }
+      return seen(b) ? b : null;
+    };
+    const id = setTimeout(() => place().then((b) => live && setBox(b)), 60);
     // deuxième mesure : si l'écran glissait encore (changement d'onglet), le halo se recale à sa place
-    const id2 = setTimeout(() => measure(step.id).then((b) => live && b && setBox((o) => (o && Math.abs(o.x - b.x) < 1 && Math.abs(o.y - b.y) < 1 && o.w === b.w && o.h === b.h ? o : b))), 450);
+    const id2 = setTimeout(() => place().then((b) => live && b && setBox((o) => (o && Math.abs(o.x - b.x) < 1 && Math.abs(o.y - b.y) < 1 && o.w === b.w && o.h === b.h ? o : b))), 450);
     return () => { live = false; clearTimeout(id); clearTimeout(id2); };
   }, [i]);
 
@@ -56,7 +75,7 @@ export default function Tour({ start = 0, onDone, onScan }) {
   const pad = 8;
   const hole = box ? { x: box.x - pad, y: box.y - pad, w: box.w + pad * 2, h: box.h + pad * 2, r: Math.min(22, (box.h + pad * 2) / 2) } : null;
   const below = hole && hole.y + hole.h / 2 < H * 0.5;
-  const cardPos = !hole ? { top: H * 0.22 } : below ? { top: hole.y + hole.h + 14 } : { bottom: H - hole.y + 14 };
+  const cardPos = !hole ? { top: H * 0.22 } : below ? { top: Math.min(hole.y + hole.h + 14, H - 240) } : { bottom: Math.min(H - hole.y + 14, H - 240) };
   const holePath = hole
     ? `M${hole.x + hole.r} ${hole.y}H${hole.x + hole.w - hole.r}A${hole.r} ${hole.r} 0 0 1 ${hole.x + hole.w} ${hole.y + hole.r}V${hole.y + hole.h - hole.r}A${hole.r} ${hole.r} 0 0 1 ${hole.x + hole.w - hole.r} ${hole.y + hole.h}H${hole.x + hole.r}A${hole.r} ${hole.r} 0 0 1 ${hole.x} ${hole.y + hole.h - hole.r}V${hole.y + hole.r}A${hole.r} ${hole.r} 0 0 1 ${hole.x + hole.r} ${hole.y}Z`
     : "";

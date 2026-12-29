@@ -20,7 +20,7 @@ import { fetchPlaces } from "../../../public/lib/places.js";
 import { verdictOf, profileOf, nameOf } from "../view";
 import { hasProfile } from "../core";
 import { haptic, ms } from "../motion";
-import { tourRef } from "../components/Tour";
+import { tourRef, tourScroll } from "../components/Tour";
 import { cap, longDate } from "../recalls";
 import { TOOL_ICONS, TOOL_COLORS, ChoiceSheet, ToolsSheet } from "../components/ToolKit";
 import { changeLine } from "../recipewatch";
@@ -158,7 +158,7 @@ async function nearCount(mode) {
   const res = await fetchPlaces(pos.coords.latitude, pos.coords.longitude, 1000, mode);
   return res.list.length;
 }
-export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, onPremium, idle = true, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
+export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfile, onRankings, onAisle, onPlaces, onCompare, onTravel, onMenu, onPremium, idle = true, still = false, recipeChanges = [], onOpenChanges, onDismissChanges, onBasketMode, onOpenBasket, basketCount = 0, recalls = [], onDismissRecalls, manualOpen, setManualOpen, status }) {
   const locked = useLocked(); // cadenas sur les fonctions Premium
   // Découverte de Premium : fenêtre après le 10e produit, au retour sur l'accueil, puis carte un mois après
   const cfg = getSettings();
@@ -223,7 +223,7 @@ export default function ScanScreen({ onScan, onOpen, onOcr, onGoto, onGotoProfil
   };
 
   return (
-    <Screen gap={18}>
+    <Screen gap={18} scrollRef={tourScroll} still={still}>
       {/* En-tête : logo, nom, profil */}
       <Row style={{ justifyContent: "space-between" }}>
         <Row gap={10}>
