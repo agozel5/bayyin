@@ -293,6 +293,16 @@ function ReligionPage() {
   const [topic, setOpenTopic] = useState(null);
   const [shownTopic, setShownTopic] = useState(null); // gardé pendant la fermeture du panneau
   const [certs, setCerts] = useState(false);
+  const taps = useRef({ n: 0, at: 0 });
+  const peek = () => {
+    const now = Date.now(), k = taps.current;
+    k.n = now - k.at < 1200 ? k.n + 1 : 1; k.at = now;
+    if (k.n < 7) return;
+    k.n = 0;
+    const next = !getSettings().schoolPreview;
+    setSettings({ schoolPreview: next });
+    saved(next ? "Aperçu des 4 écoles : activé sur ce téléphone" : "Aperçu des 4 écoles : désactivé");
+  };
   const custom = !SCHOOLS[st.school];
   // Choix personnels : on compare au préréglage le plus proche
   const diff = (s) => TOPICS.filter((tp) => st.topics[tp] !== SCHOOLS[s][tp]);
@@ -304,7 +314,9 @@ function ReligionPage() {
   const colors = DECISION_COLORS();
   return (
     <View style={{ gap: 14 }}>
-      <Block title={t("rel.mine")} gap={10}>
+      <Block gap={10}>
+        {/* 7 touchers : aperçu privé des avis des 4 écoles, sur ce téléphone seulement */}
+        <Text onPress={peek} suppressHighlighting accessibilityRole="header" style={{ fontSize: 17, fontWeight: "800", color: C.fg, textAlign: dir().ta }}>{t("rel.mine")}</Text>
         <Muted style={{ fontSize: 14, lineHeight: 20, marginTop: -6 }}>{t("rel.mine_p")}</Muted>
         <SchoolPicker onPick={(s) => saved(t("set.school", { x: t(`school.${s}`) }))} />
         {custom ? (

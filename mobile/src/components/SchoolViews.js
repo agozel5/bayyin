@@ -53,8 +53,9 @@ export function SchoolTable({ v }) {
   );
 }
 
-// Caché aux utilisateurs tant que les avis ne sont pas relus ; visible dans l'aperçu web, qui n'est pas distribué
-export const hasSchoolViews = (f) => !!SCHOOL_VIEWS[f.id] && !f.covered && (SCHOOL_VIEWS_LIVE || Platform.OS === "web");
+// Caché aux utilisateurs tant que les avis ne sont pas relus ; visible dans l'aperçu web, qui n'est pas distribué,
+// et sur un téléphone où l'on a touché 7 fois le titre « Mon école » (aperçu pour le propriétaire et le relecteur)
+export const hasSchoolViews = (f) => !!SCHOOL_VIEWS[f.id] && !f.covered && (SCHOOL_VIEWS_LIVE || Platform.OS === "web" || getSettings().schoolPreview);
 
 // Même chose pour un sujet de réglage (« vinaigre », « escargot »…)
 export const viewsOfTopic = (topic) => { const id = topic === "vinaigre" ? "vinaigre_vin" : topic; return hasSchoolViews({ id }) ? SCHOOL_VIEWS[id] : null; };

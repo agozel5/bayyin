@@ -68,6 +68,7 @@ export async function initStorage() {
     toolsSeen: !!s.toolsSeen, // pastille « Nouveau » de Tous les outils
     promo: s.promo && typeof s.promo === "object" ? s.promo : null, // découverte de Premium : { n, at }
     theme: ["auto", "light", "dark"].includes(s.theme) ? s.theme : "auto",
+    schoolPreview: s.schoolPreview === true, // aperçu privé des avis des 4 écoles, avant leur relecture (voir SchoolViews)
     textSize: ["s", "m", "l", "xl"].includes(s.textSize) ? s.textSize : "m", // taille du texte choisie dans Apparence
     distrust: Array.isArray(s.distrust) ? s.distrust : [],
     // Profils de la famille (Premium) : prénom, allergies et régime de chacun
