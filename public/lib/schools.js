@@ -25,7 +25,7 @@ const SEA = { maliki: ["permis", [["mudawwana", "1/452"]]], shafii: ["permis", [
 export const SCHOOL_VIEWS = {
   vinaigre_vin: { compare: kuwait("5/27-28", 2677), hanafi: ["permis", [["badai", "5/114"], ["abidin", "1/290"]]], maliki: ["permis", [["muntaqa", "3/153"], ["bidaya", "1/461"]], "retenu"],
     shafii: ["interdit", [["mughnim", "1/82"], ["minhaj", "15"]]], hanbali: ["interdit", [["kashshaf", "1/187"], ["insaf", "1/230"]]] },
-  crevettes: { compare: dar("432", 14033), hanafi: ["permis", [["badai", "5/36"], ["dar", "432"]]], ...SEA },
+  crevettes: { compare: dar("432", 14033), hanafi: ["permis", [["badai", "5/36"], ["dar", "432"]], "debat"], ...SEA },
   fruits_de_mer: { compare: dar("8088", 19764), hanafi: ["interdit", [["badai", "5/35-36"], ["hidaya", "4/353"]]], ...SEA },
   grenouille: { compare: { src: "dorar", p: "", url: "https://dorar.net/feqhia/3544" }, hanafi: ["interdit", [["hidaya", "4/69"], ["tabyin", "5/296"]]], maliki: ["permis", []],
     shafii: ["interdit", [["majmu", "9/32"], ["mughnim", "4/298"]]], hanbali: ["interdit", [["insaf", "10/274"], ["kashshaf", "6/193"]]] },
@@ -38,6 +38,10 @@ export const SCHOOL_VIEWS = {
   presure: { compare: kuwait("5", 2931), about: "presure", hanafi: ["douteux", [["badai", "5/43"]], "debat"], maliki: ["interdit", [["kharshi", "1/85"]]],
     shafii: ["interdit", [["nihaya", "1/227"]]], hanbali: ["interdit", [["mughni", "11/89"]]] },
 };
+
+// Sujets qui ont leur propre phrase courte (schools.short.<id>) ; les autres : « Les écoles ne sont pas d'accord sur cet ingrédient. »
+export const SHORT_TEXT = ["vinaigre_vin", "presure", "insectes_alimentaires", "cheval", "crevettes"];
+export const sameEverywhere = (v) => FOUR_SCHOOLS.every((s) => v[s][0] === v.hanafi[0]);
 
 const arabic = (lang) => lang === "ar" || lang === "ur";
 export const refText = (refs, lang) => refs.map(([b, p]) => `${BOOKS[b][arabic(lang) ? 1 : 0]} ${p}`).join(arabic(lang) ? "، " : " ; ");

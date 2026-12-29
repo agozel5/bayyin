@@ -22,7 +22,7 @@ import { readLabel } from "../../../public/lib/highlight.js";
 import { normQuantity } from "../../../public/lib/off.js";
 import { SOURCE_BY_ID, FLAG_SOURCES, FLAG_URLS } from "../../../public/lib/sources.js";
 import { haptic } from "../motion";
-import SchoolViews from "./SchoolViews";
+import SchoolViews, { hasSchoolViews } from "./SchoolViews";
 
 const open = (url) => Linking.openURL(url).catch(() => {});
 
@@ -396,23 +396,32 @@ function FlagSources({ ids, urls }) {
 }
 export function FlagCard({ f, onGotoSettings }) {
   const [fg] = sevColors(f.severity);
+  const bySetting = f.topic && f.decision ? (
+    <Text style={{ fontSize: 13, color: C.muted, fontStyle: "italic", textAlign: dir().ta }}>
+      {t("detail.by_setting", { topic: t(`topic.${f.topic}`), d: t(`decision.${f.decision}`).toLowerCase() })}{" "}
+      <Text onPress={onGotoSettings} style={{ color: C.brand, fontWeight: "700", textDecorationLine: "underline", fontStyle: "normal" }}>{t("detail.change_setting")}</Text>
+    </Text>
+  ) : null;
+  const foundIn = f.source && !f.code ? <Text style={{ fontSize: 12.5, color: C.faint, textAlign: dir().ta }}>{t("detail.found_in", { s: f.source })}</Text> : null;
+  const sources = <FlagSources ids={FLAG_SOURCES[f.id]} urls={FLAG_URLS[f.id]} />;
   return (
     <View style={{ borderRadius: R.md, padding: 14, gap: 6, backgroundColor: C.tint, borderStartWidth: 4, borderStartColor: fg }}>
       <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
         <Txt style={{ flex: 1, fontWeight: "800", fontSize: 15.5 }}>{flagLabel(f)}</Txt>
         <Pill2 text={t(`sev.${f.severity}`)} colors={sevColors(f.severity)} />
       </Row>
-      <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{flagReason(f)}</Muted>
-      {f.covered ? <Muted style={{ fontSize: 13, fontStyle: "italic" }}>{t("detail.covered")}</Muted>
-        : f.topic && f.decision ? (
-          <Text style={{ fontSize: 13, color: C.muted, fontStyle: "italic", textAlign: dir().ta }}>
-            {t("detail.by_setting", { topic: t(`topic.${f.topic}`), d: t(`decision.${f.decision}`).toLowerCase() })}{" "}
-            <Text onPress={onGotoSettings} style={{ color: C.brand, fontWeight: "700", textDecorationLine: "underline", fontStyle: "normal" }}>{t("detail.change_setting")}</Text>
-          </Text>
-        ) : null}
-      {f.source && !f.code ? <Text style={{ fontSize: 12.5, color: C.faint, textAlign: dir().ta }}>{t("detail.found_in", { s: f.source })}</Text> : null}
-      <SchoolViews id={f.id} title={flagLabel(f)} onGotoSettings={onGotoSettings} />
-      <FlagSources ids={FLAG_SOURCES[f.id]} urls={FLAG_URLS[f.id]} />
+      {hasSchoolViews(f) ? (
+        <SchoolViews f={f} title={flagLabel(f)} bySetting={bySetting} foundIn={foundIn} onGotoSettings={onGotoSettings}
+          more={<><Muted style={{ fontSize: 14, lineHeight: 20 }}>{flagReason(f)}</Muted>{foundIn}{sources}</>} />
+      ) : (
+        <>
+          <Muted style={{ fontSize: 14.5, lineHeight: 20 }}>{flagReason(f)}</Muted>
+          {f.covered ? <Muted style={{ fontSize: 13, fontStyle: "italic" }}>{t("detail.covered")}</Muted>
+            : bySetting}
+          {foundIn}
+          {sources}
+        </>
+      )}
     </View>
   );
 }
