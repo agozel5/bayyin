@@ -49,7 +49,7 @@ export default function SchoolViews({ id, title, onGotoSettings }) {
     <View style={{ gap: 4 }}>
       {v[mine] ? <View style={[box(), { marginTop: 4 }]}><SchoolRow s={mine} view={v[mine]} mine first /></View> : null}
       <Pressable testID={`schools-${id}`} onPress={() => { haptic.tap(); setOpen(true); }} hitSlop={6} accessibilityRole="button" style={({ pressed }) => ({ paddingVertical: 8, alignSelf: dir().rtl ? "flex-end" : "flex-start", opacity: pressed ? 0.6 : 1 })}>
-        <Text style={{ color: C.brand, fontWeight: "800", fontSize: 14.5 }}>{t("schools.see4")} {dir().rtl ? "‹" : "›"}</Text>
+        <Text style={{ color: C.brand, fontWeight: "800", fontSize: 14.5 }}>{t("schools.see4")} ›</Text>
       </Pressable>
       <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
         <Pressable style={{ flex: 1, backgroundColor: "rgba(0,0,0,0.35)" }} onPress={close} accessibilityRole="button" accessibilityLabel={t("sheet.back")} />

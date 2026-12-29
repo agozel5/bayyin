@@ -5,6 +5,7 @@ import { Text } from "../components/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Txt, Muted, Row } from "../components/ui";
 import { Art, Tile, Glyph } from "../components/Art";
+import Beam from "../components/Beam";
 import { Khatam } from "../components/Cards";
 import { C, R, dir, lift, isDark, STATUS_COLORS } from "../theme";
 import { t, locale } from "../i18n";
@@ -129,11 +130,13 @@ export default function PremiumScreen({ onClose, feature, toast }) {
                 </Pressable>
               );
             })}
-            <Pressable onPress={doBuy} disabled={busy} accessibilityRole="button"
-              style={({ pressed }) => ({ marginTop: 4, paddingVertical: 17, borderRadius: 18, alignItems: "center", backgroundColor: pressed ? "#B8860F" : "#D9A21B", opacity: busy ? 0.7 : 1,
-                shadowColor: "#D9A21B", shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 })}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: "#fff", fontWeight: "900", fontSize: 17 }}>{plan && plan.trialDays ? t("premium.cta_trial", { n: plan.trialDays }) : t("premium.cta")}</Text>}
-            </Pressable>
+            <Beam active={!busy} style={{ marginTop: 4 }}>
+              <Pressable onPress={doBuy} disabled={busy} accessibilityRole="button"
+                style={({ pressed }) => ({ paddingVertical: 17, borderRadius: 18, alignItems: "center", backgroundColor: pressed ? "#B8860F" : "#D9A21B", opacity: busy ? 0.7 : 1,
+                  shadowColor: "#D9A21B", shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5 })}>
+                {busy ? <ActivityIndicator color="#fff" /> : <Text style={{ color: "#fff", fontWeight: "900", fontSize: 17 }}>{plan && plan.trialDays ? t("premium.cta_trial", { n: plan.trialDays }) : t("premium.cta")}</Text>}
+              </Pressable>
+            </Beam>
             {plan && plan.trialDays ? <Text style={{ textAlign: "center", fontSize: 14.5, fontWeight: "800", color: C.fg }}>{t("premium.trial_line", { n: plan.trialDays, price: `${plan.price}${t(plan.id === "year" ? "premium.per_year" : "premium.per_month")}` })}</Text> : null}
             <Muted style={{ fontSize: 12, lineHeight: 17, textAlign: "center" }}>{plan && plan.trialDays ? t("premium.terms_fine", { store }) : t("premium.store_legal", { store })}</Muted>
           </View>
