@@ -1079,6 +1079,7 @@ export default {
   "premium.year_sub": "just {p} a month",
   "premium.month_sub": "no commitment",
   "premium.best": "Best value",
+  "premium.see_all": "See all {n} benefits",
   "premium.cta_trial": "Try free for {n} days",
   "premium.cta": "Subscribe",
   "premium.renew_year": "Renews automatically every year, cancel anytime from your customer area. You are notified before each renewal.",

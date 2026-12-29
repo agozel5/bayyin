@@ -1093,6 +1093,7 @@ export default {
   "premium.year_sub": "hanya {p} per bulan",
   "premium.month_sub": "tanpa ikatan",
   "premium.best": "Paling hemat",
+  "premium.see_all": "Lihat {n} keuntungan",
   "premium.cta_trial": "Coba gratis selama {n} hari",
   "premium.cta": "Berlangganan",
   "premium.renew_year": "Diperpanjang otomatis setiap tahun, dapat dibatalkan kapan saja dari area pelanggan Anda. Anda akan diberi tahu sebelum setiap perpanjangan.",

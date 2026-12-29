@@ -1093,6 +1093,7 @@ export default {
   "premium.year_sub": "solo {p} al mese",
   "premium.month_sub": "senza impegno",
   "premium.best": "Più conveniente",
+  "premium.see_all": "Vedi tutti i {n} vantaggi",
   "premium.cta_trial": "Provi gratis per {n} giorni",
   "premium.cta": "Abbonati",
   "premium.renew_year": "Si rinnova automaticamente ogni anno, disdicibile in qualsiasi momento dalla Sua area clienti. Riceve un avviso prima di ogni rinnovo.",

@@ -1093,6 +1093,7 @@ export default {
   "premium.year_sub": "nur {p} pro Monat",
   "premium.month_sub": "ohne Bindung",
   "premium.best": "Bestes Angebot",
+  "premium.see_all": "Alle {n} Vorteile ansehen",
   "premium.cta_trial": "{n} Tage kostenlos testen",
   "premium.cta": "Abonnieren",
   "premium.renew_year": "Verlängert sich automatisch jedes Jahr, jederzeit in Ihrem Kundenbereich kündbar. Sie werden vor jeder Verlängerung benachrichtigt.",

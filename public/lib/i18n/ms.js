@@ -1093,6 +1093,7 @@ export default {
   "premium.year_sub": "hanya {p} sebulan",
   "premium.month_sub": "tanpa komitmen",
   "premium.best": "Nilai terbaik",
+  "premium.see_all": "Lihat {n} kelebihan",
   "premium.cta_trial": "Cuba percuma selama {n} hari",
   "premium.cta": "Langgan",
   "premium.renew_year": "Diperbaharui secara automatik setiap tahun, batalkan pada bila-bila masa dari ruang pelanggan Anda. Anda akan dimaklumkan sebelum setiap pembaharuan.",

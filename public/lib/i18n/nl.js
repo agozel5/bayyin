@@ -1093,6 +1093,7 @@ export default {
   "premium.year_sub": "slechts {p} per maand",
   "premium.month_sub": "zonder verplichting",
   "premium.best": "Voordeligst",
+  "premium.see_all": "Bekijk alle {n} voordelen",
   "premium.cta_trial": "{n} dagen gratis proberen",
   "premium.cta": "Abonneren",
   "premium.renew_year": "Wordt elk jaar automatisch verlengd, op elk moment opzegbaar via uw klantenzone. U krijgt vóór elke verlenging een bericht.",

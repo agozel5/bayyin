@@ -1079,6 +1079,7 @@ export default {
   "premium.year_sub": "aylık {p}",
   "premium.month_sub": "taahhütsüz",
   "premium.best": "En avantajlı",
+  "premium.see_all": "{n} avantajın tümünü gör",
   "premium.cta_trial": "{n} gün ücretsiz deneyin",
   "premium.cta": "Abone ol",
   "premium.renew_year": "Her yıl otomatik yenilenir, müşteri alanınızdan istediğiniz zaman iptal edebilirsiniz. Her yenilemeden önce bilgilendirilirsiniz.",

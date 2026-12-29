@@ -1079,6 +1079,7 @@ export default {
   "premium.year_sub": "أي {p} شهريًا",
   "premium.month_sub": "دون التزام",
   "premium.best": "الأوفر",
+  "premium.see_all": "عرض كل المزايا ({n})",
   "premium.cta_trial": "جرّب مجانًا {n} أيام",
   "premium.cta": "اشترك",
   "premium.renew_year": "يتجدد تلقائيًا كل سنة، ويمكن إلغاؤه في أي وقت من حسابك. ستُبلَّغ قبل كل تجديد.",

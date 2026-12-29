@@ -1093,6 +1093,7 @@ export default {
   "premium.year_sub": "صرف {p} ماہانہ",
   "premium.month_sub": "کوئی پابندی نہیں",
   "premium.best": "بہترین قدر",
+  "premium.see_all": "تمام {n} فوائد دیکھیں",
   "premium.cta_trial": "{n} دن مفت آزمائیں",
   "premium.cta": "سبسکرائب کریں",
   "premium.renew_year": "ہر سال خودکار طور پر تجدید ہوتی ہے، اپنے کسٹمر ایریا سے کسی بھی وقت منسوخ کریں۔ ہر تجدید سے پہلے آپ کو اطلاع دی جاتی ہے۔",
