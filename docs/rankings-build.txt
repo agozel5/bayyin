@@ -1,41 +1,41 @@
 mueslis : 300 lus, 80 gardés
-  cereal_bars en:cereal-bars p2 : HTTP 503
-cereal_bars : 100 lus, 80 gardés
-choco_biscuits : 300 lus, 80 gardés
-candies : 301 lus, 80 gardés
-biscuits : 566 lus, 80 gardés
+cereal_bars : 299 lus, 80 gardés
+choco_biscuits : 299 lus, 80 gardés
+candies : 295 lus, 80 gardés
+biscuits : 562 lus, 80 gardés
 breakfast_cereals : 300 lus, 80 gardés
-chocolates : 300 lus, 80 gardés
-spreads : 333 lus, 80 gardés
-jams : 300 lus, 80 gardés
-yogurts : 300 lus, 80 gardés
-desserts : 99 lus, 80 gardés
+  chocolates en:chocolates p2 : HTTP 503
+chocolates : 100 lus, 80 gardés
+  spreads en:cocoa-and-hazelnuts-spreads p1 : HTTP 503
+spreads : 297 lus, 80 gardés
+jams : 297 lus, 80 gardés
+yogurts : 298 lus, 80 gardés
+desserts : 298 lus, 80 gardés
 cheeses : 300 lus, 80 gardés
-ice_creams : 300 lus, 80 gardés
-  crisps en:tortilla-chips p3 : HTTP 503
-crisps : 498 lus, 80 gardés
-sodas : 300 lus, 80 gardés
-juices : 300 lus, 80 gardés
-breads : 300 lus, 80 gardés
+ice_creams : 297 lus, 80 gardés
+crisps : 594 lus, 80 gardés
+sodas : 299 lus, 80 gardés
+juices : 298 lus, 80 gardés
+breads : 343 lus, 80 gardés
 meals : 300 lus, 80 gardés
-pizzas : 300 lus, 80 gardés
-sausages : 552 lus, 18 gardés
-sauces : 831 lus, 80 gardés
-toothpastes : 283 lus, 80 gardés
-deodorants : 268 lus, 80 gardés
-shower_gels : 269 lus, 80 gardés
+pizzas : 296 lus, 80 gardés
+sausages : 566 lus, 25 gardés
+sauces : 818 lus, 80 gardés
+toothpastes : 282 lus, 80 gardés
+deodorants : 269 lus, 80 gardés
+shower_gels : 267 lus, 80 gardés
 shampoos : 286 lus, 80 gardés
-conditioners : 108 lus, 78 gardés
+conditioners : 110 lus, 78 gardés
 body_creams : 267 lus, 80 gardés
-face_creams : 191 lus, 80 gardés
+face_creams : 193 lus, 80 gardés
 cleansers : 137 lus, 80 gardés
 lip_balms : 232 lus, 80 gardés
 hand_creams : 99 lus, 68 gardés
-sunscreens : 144 lus, 80 gardés
+sunscreens : 143 lus, 80 gardés
 lipsticks : 60 lus, 41 gardés
 mascaras : 88 lus, 44 gardés
-nail_polishes : 147 lus, 80 gardés
-eye_makeup : 52 lus, 29 gardés
+nail_polishes : 148 lus, 80 gardés
+eye_makeup : 53 lus, 29 gardés
 complexion : 90 lus, 73 gardés
-makeup_other : 268 lus, 80 gardés
-{"updated":"2026-12-26","categories":{"mueslis":80,"cereal_bars":80,"choco_biscuits":80,"candies":80,"biscuits":80,"breakfast_cereals":80,"chocolates":80,"spreads":80,"jams":80,"yogurts":80,"desserts":80,"cheeses":80,"ice_creams":80,"crisps":80,"sodas":80,"juices":80,"breads":80,"meals":80,"pizzas":80,"sausages":18,"sauces":80,"toothpastes":80,"deodorants":80,"shower_gels":80,"shampoos":80,"conditioners":78,"body_creams":80,"face_creams":80,"cleansers":80,"lip_balms":80,"hand_creams":68,"sunscreens":80,"lipsticks":41,"mascaras":44,"nail_polishes":80,"eye_makeup":29,"complexion":73,"makeup_other":80}}
+makeup_other : 264 lus, 80 gardés
+{"updated":"2026-12-30","categories":{"mueslis":80,"cereal_bars":80,"choco_biscuits":80,"candies":80,"biscuits":80,"breakfast_cereals":80,"chocolates":80,"spreads":80,"jams":80,"yogurts":80,"desserts":80,"cheeses":80,"ice_creams":80,"crisps":80,"sodas":80,"juices":80,"breads":80,"meals":80,"pizzas":80,"sausages":25,"sauces":80,"toothpastes":80,"deodorants":80,"shower_gels":80,"shampoos":80,"conditioners":78,"body_creams":80,"face_creams":80,"cleansers":80,"lip_balms":80,"hand_creams":68,"sunscreens":80,"lipsticks":41,"mascaras":44,"nail_polishes":80,"eye_makeup":29,"complexion":73,"makeup_other":80}}
