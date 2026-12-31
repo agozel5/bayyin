@@ -233,3 +233,9 @@ test("vinaigres énumérés entre parenthèses : du vinaigre, pas de l'alcool ; 
   }
   for (const s of ["vinaigres (vin rouge, alcool), vin blanc, sel", "vinaigre (vin), alcool, sel", "vinaigre, vin blanc, sel", "vinaigre (alcool), rhum", "sauce au vin (vin rouge, eau)", "sauce soja (eau, SOJA, BLÉ, sel, vinaigre d'alcool, alcool, sucre), vinaigre de vin rouge"]) assert.ok(ids(s).includes("alcool"), s);
 });
+
+test("bouillon dont la composition est écrite : végétal, il n'est plus signalé ; un bouillon imprécis ou animal le reste", () => {
+  const ids = (text) => classify({ ingredients_text: text }).flags.map((f) => f.id);
+  for (const s of ["Eau, bouillon (eau, carottes, oignons, céleri, sel, huile de colza), poivre", "water, stock (water, carrots, onions, salt), pepper"]) assert.ok(!ids(s).includes("extrait_viande"), s);
+  for (const s of ["bouillon, carottes, oignons", "bouillon (eau, sel, arômes)", "bouillon (eau, carottes, os)", "bouillon (eau, oignons, graisse)", "bouillon (carottes, extrait de viande)", "bouillon (eau, oignons, volaille), sel", "bouillon (eau, carottes), fond de veau", "bouillon (eau, carottes, sel"]) assert.ok(ids(s).includes("extrait_viande"), s);
+});

@@ -138,6 +138,13 @@ function markVinegars(text) {
   }).join("");
 }
 
+// « bouillon (eau, carottes, oignons, sel) » : la composition est écrite et ne contient que des végétaux, c'est un
+// bouillon de légumes. Sans parenthèse fermée, sans légume cité ou avec un mot animal ou gras imprécis, rien ne change.
+const BROTH = /\b(bouillon|stock|broth)(?= ?(?:\d+(?:[.,]\d+)? ?% ?)?\(([^()]*)\))/g;
+const BROTH_VEG = /\b(carottes?|oignons?|celeri|poireaux?|legumes?|navets?|carrots?|onions?|celery|leeks?|vegetables?)\b/;
+const BROTH_ANIMAL = /viande|volaille|poul|boeuf|bovin|veau|porc|canard|\boie|agneau|mouton|dinde|lapin|jambon|\blard|\bos\b|graisse|matieres? grasse|suif|gelatine|collagene|poisson|crustace|crevette|meat|beef|chicken|pork|turkey|lamb|duck|bacon|\bham\b|\bfat\b|bone|fish|shellfish|gelatin|tallow|extrait(?! de (?:plantes?|legumes?|levure|paprika))|extract(?! of (?:yeast|vegetables?))/;
+const markBroths = (text) => text.replace(BROTH, (m, w, inside) => (BROTH_VEG.test(inside) && !BROTH_ANIMAL.test(inside) ? "bouillon de legumes" : m));
+
 // ---------------------------------------------------------------------------
 // Règles sur le texte des ingrédients (français, anglais, turc, arabe)
 // L'ordre compte : une règle plus spécifique placée avant "consomme" le segment.
@@ -426,7 +433,7 @@ export function classify(product, prefs = DEFAULT_PREFS) {
   const foreign = !!source.text && !!source.lang && !["fr", "en", "tr", "ar"].includes(source.lang);
   const tagText = foreign || !source.text ? taxonomyText(product) : "";
   const text = [source.text, tagText].filter(Boolean).join(", ");
-  const segs = cut(markVinegars(normalize(text)));
+  const segs = cut(markBroths(markVinegars(normalize(text))));
   const analysis = product.ingredients_analysis_tags || [];
   const isVegan = analysis.includes("en:vegan");
   const isVegetarian = isVegan || analysis.includes("en:vegetarian");
