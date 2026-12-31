@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://images.openfoodfacts.org https://images.openbeautyfacts.org; connect-src 'self' https://world.openfoodfacts.org https://world.openbeautyfacts.org; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#125A41">
+<meta name="robots" content="noindex">
+<meta name="description" content="Halal, douteux ou haram ? Voyez le verdict et l'ingrédient en cause.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bayyin">
+<meta property="og:title" content="Halal ou pas ? Voyez le verdict de ce produit">
+<meta property="og:description" content="Le verdict et l'ingrédient en cause, sans installer l'application.">
+<meta property="og:image" content="https://bayyinapp.com/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>Bayyin</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/ibm-plex-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="p.css">
+<script type="module" src="p.js"></script>
+</head>
+<body class="wait">
+<svg class="kh" aria-hidden="true"><defs><pattern id="khatam" width="64" height="64" patternUnits="userSpaceOnUse"><path d="M32 8l7 17 17 7-17 7-7 17-7-17-17-7 17-7z" fill="none" stroke="currentColor"/><rect x="18" y="18" width="28" height="28" fill="none" stroke="currentColor" transform="rotate(45 32 32)"/></pattern></defs><rect width="100%" height="100%" fill="url(#khatam)"/></svg>
+<header><a href="./"><img src="icon-192.png" alt="" width="34" height="34">Bayyin<span lang="ar" dir="rtl">بيّن</span></a></header>
+<main>
+  <h1 id="h" aria-live="polite"></h1>
+  <article class="label" id="label">
+    <h2 id="name"></h2>
+    <div id="list"><i></i><i></i><i></i><i></i></div>
+    <p class="stamp" id="stamp" hidden></p>
+  </article>
+  <p class="say" id="say"></p>
+  <button type="button" id="retry" hidden></button>
+  <section class="alts" id="alts" hidden><h2 id="altT"></h2><ul id="altL"></ul></section>
+  <p class="note" id="note"></p>
+</main>
+<footer><div><a class="btn" id="cta" href="./#get"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M8 8v8M12 8v8M16 8v8"/></svg><span id="ctaT"></span></a><p><span id="fine"></span> <a id="have" href="#"></a></p></div></footer>
+</body>
+</html>

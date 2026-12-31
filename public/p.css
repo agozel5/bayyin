@@ -1,0 +1,55 @@
+/* Page d'un produit partagé : l'étiquette, le mot en cause en grand, le tampon du verdict. */
+:root{--v:#D2453A;--ink:#23302A}
+*{box-sizing:border-box}
+html{background:#0B3325}
+body{margin:0;min-height:100vh;color:#fff;background:linear-gradient(180deg,#125A41,#0B3325 760px);font:17px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden;position:relative}
+html[lang=ar] body,html[lang=ur] body{font-family:"IBM Plex Sans Arabic","IBM Plex Sans",system-ui,sans-serif}
+.kh{position:absolute;inset:0;width:100%;height:100%;opacity:.09;pointer-events:none}
+header,main,footer>div{position:relative;max-width:480px;margin:0 auto}
+header{padding:calc(20px + env(safe-area-inset-top)) 22px 0}
+header a{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;font-size:18px}
+header img{border-radius:10px}
+header span{font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600;opacity:.75}
+a:focus-visible,button:focus-visible{outline:3px solid #7FE0B1;outline-offset:3px;border-radius:14px}
+main{padding:0 20px 190px}
+h1{margin:24px 2px 0;font-size:clamp(30px,9vw,38px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance;min-height:1.1em}
+html[lang=ar] h1,html[lang=ur] h1,html[lang=bn] h1{letter-spacing:0;line-height:1.35}
+.label{position:relative;margin:32px 0 0;padding:20px 22px 66px;background:#FCFBF6;color:var(--ink);border-radius:6px;transform:rotate(-1.4deg);box-shadow:0 26px 40px -18px rgba(0,0,0,.6);font-size:18px}
+.label h2{margin:0 0 12px;padding-bottom:10px;border-bottom:3px solid var(--ink);font-size:20px;line-height:1.3;overflow-wrap:anywhere}
+.label p{margin:0;overflow-wrap:anywhere}
+.label b{font-weight:700}
+.label .also{background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 -2px var(--c);border-radius:3px;padding:0 3px;font-weight:600}
+.hit{margin:12px -32px!important;padding:11px 14px 13px;transform:rotate(1.4deg);background:var(--v);color:#fff;font-weight:700;font-size:33px;line-height:1.12;letter-spacing:-.02em;text-align:center;border-radius:14px;box-shadow:0 14px 24px -10px rgba(0,0,0,.55)}
+.hit.m{font-size:26px}.hit.l{font-size:20px;letter-spacing:0}
+.hit small{display:block;margin-top:3px;font-size:16px;line-height:1.3;font-weight:500;letter-spacing:0}
+html[lang=ar] .hit,html[lang=ur] .hit{letter-spacing:0;line-height:1.35}
+.label .stamp{position:absolute;inset-inline-end:16px;bottom:15px;border:4px solid var(--v);color:var(--v);font-weight:700;font-size:23px;line-height:1.25;border-radius:12px;padding:1px 13px 2px;transform:rotate(-7deg)}
+.say{margin:30px 4px 0;font-size:18px;line-height:1.45;color:#D5EBDF}
+.wait #list i{display:block;height:13px;border-radius:7px;background:#E4E6DC;margin:0 0 14px}
+.wait #list i:nth-child(2){width:88%}.wait #list i:nth-child(3){width:94%}.wait #list i:nth-child(4){width:52%}
+#retry{margin:18px 0 0;padding:13px 20px;border:0;border-radius:14px;background:#7FE0B1;color:#0E3B2C;font:inherit;font-weight:700;cursor:pointer}
+.alts{margin:34px 0 0}
+.alts h2{font-size:22px;line-height:1.25;margin:0 2px 14px;letter-spacing:-.01em}
+.alts ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.alts li a{display:flex;align-items:center;gap:14px;padding:12px;background:#fff;color:var(--ink);border-radius:20px;text-decoration:none}
+.alts img,.alts .no{flex:none;width:58px;height:58px;object-fit:contain;border-radius:12px;background:#EEF3EC}
+.alts div{min-width:0;flex:1}
+.alts b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3;font-size:16.5px}
+.alts small{display:block;font-size:14.5px;color:#55665C;margin-top:2px}
+.alts em{flex:none;font-style:normal;text-align:center;font-weight:700;font-size:18px;line-height:1.1;color:#0F6B43}
+.alts em small{font-weight:500;font-size:13px}
+.note{margin:28px 4px 0;font-size:14px;line-height:1.5;color:#A9CBB9}
+.note a{color:inherit}
+footer{position:fixed;z-index:2;inset:auto 0 0;background:#fff;color:#55665C;box-shadow:0 -12px 30px -14px rgba(0,0,0,.5)}
+footer>div{padding:14px 20px calc(16px + env(safe-area-inset-bottom))}
+.btn{display:flex;align-items:center;justify-content:center;gap:11px;padding:16px;border-radius:18px;background:linear-gradient(180deg,#14805A,#0E5E42);color:#fff;font-weight:700;font-size:18px;line-height:1.25;text-decoration:none}
+footer p{margin:10px 0 0;text-align:center;font-size:14px;line-height:1.4}
+footer p a{color:#0E5E42;font-weight:600;white-space:nowrap}
+/* Une seule animation : le mot en cause se plaque sur l'étiquette, puis le tampon tombe */
+@media (prefers-reduced-motion:no-preference){
+.hit{animation:hit .5s cubic-bezier(.2,1.3,.4,1) .25s backwards}
+.stamp{animation:stamp .32s cubic-bezier(.3,0,.2,1) .75s backwards}
+@keyframes hit{from{opacity:0;transform:rotate(1.4deg) scaleX(.2)}}
+@keyframes stamp{from{opacity:0;transform:rotate(-20deg) scale(2.2)}}
+}
+@media (max-width:350px){.label{padding-inline:16px}.hit{margin-inline:-24px!important;font-size:27px}}

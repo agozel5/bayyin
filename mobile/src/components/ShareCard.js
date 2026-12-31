@@ -16,7 +16,7 @@ export const SHARE_W = 360, SHARE_H = 640;
 const COLORS = { halal_certifie: "#128A4E", halal_probable: "#2E7F45", mashbouh: "#BF650A", haram: "#C3362D", inconnu: "#5F6B65" };
 const GRADE = { excellent: "#169B57", bon: "#7DBE45", mediocre: "#EE8A1F", mauvais: "#E0423A" };
 // Lien de la fiche : seulement quand un nom de domaine propre est réglé (config.js)
-export const shareUrl = (code) => (SITE ? `${SITE}?p=${encodeURIComponent(code)}` : "");
+export const shareUrl = (code) => (SITE ? `${SITE}p.html?p=${encodeURIComponent(code)}` : "");
 
 function Mark({ status, color }) {
   const d = status === "halal_certifie" || status === "halal_probable" ? "M13 25l7 7 15-15" : status === "haram" ? "M16 16l16 16M32 16L16 32" : status === "mashbouh" ? null : "M14 24h20";
