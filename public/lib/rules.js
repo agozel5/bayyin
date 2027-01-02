@@ -311,8 +311,8 @@ export const ADDITIVES = {
   e631: { severity: "mashbouh", label: "Inosinate de sodium", reason: "Exhausteur de goût parfois extrait de viande ou de poisson, souvent obtenu par fermentation." },
   e627: { severity: "info", label: "Guanylate de sodium", reason: "Généralement produit par fermentation ; parfois d'origine animale." },
   e635: { severity: "mashbouh", label: "Ribonucléotides", reason: "Mélange contenant de l'E631, même incertitude d'origine." },
-  ...fatty(["e422", "e430", "e431", "e432", "e433", "e434", "e435", "e436", "e470a", "e470b", "e471", "e472a", "e472b",
-    "e472c", "e472d", "e472e", "e472f", "e473", "e474", "e475", "e476", "e477", "e478", "e479b", "e481", "e482", "e483",
+  ...fatty(["e422", "e430", "e431", "e432", "e433", "e434", "e435", "e436", "e470", "e470a", "e470b", "e471", "e472", "e472a", "e472b",
+    "e472c", "e472d", "e472e", "e472f", "e473", "e474", "e475", "e476", "e477", "e478", "e479", "e479b", "e481", "e482", "e483",
     "e491", "e492", "e493", "e494", "e495", "e570", "e572"]),
 };
 
@@ -483,11 +483,13 @@ export function classify(product, prefs = DEFAULT_PREFS) {
     if (k) codes.add(k);
   }
   const ntext = normalize(text);
-  for (const m of ntext.matchAll(/\be\s?-?(\d{3,4}[a-f]?)\b/g)) {
+  for (const m of ntext.matchAll(/\be\s?-?(\d{3,4}[a-f]?i{0,3})\b/g)) {
     const k = additiveKey("e" + m[1]);
     if (k) codes.add(k);
   }
   for (const k of namedAdditives(ntext)) codes.add(k);
+  // Code de famille (E470, E472, E479) : gardé seulement quand l'étiquette ne précise pas la lettre
+  for (const k of ["e470", "e472", "e479"]) if ([...codes].some((c) => c !== k && c.startsWith(k))) codes.delete(k);
   for (const code of codes) {
     const a = ADDITIVES[code];
     if (a.group === "gelatine" && seen.has("gelatine")) continue; // déjà signalée via le texte

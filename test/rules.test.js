@@ -239,3 +239,13 @@ test("bouillon dont la composition est écrite : végétal, il n'est plus signal
   for (const s of ["Eau, bouillon (eau, carottes, oignons, céleri, sel, huile de colza), poivre", "water, stock (water, carrots, onions, salt), pepper"]) assert.ok(!ids(s).includes("extrait_viande"), s);
   for (const s of ["bouillon, carottes, oignons", "bouillon (eau, sel, arômes)", "bouillon (eau, carottes, os)", "bouillon (eau, oignons, graisse)", "bouillon (carottes, extrait de viande)", "bouillon (eau, oignons, volaille), sel", "bouillon (eau, carottes), fond de veau", "bouillon (eau, carottes, sel"]) assert.ok(ids(s).includes("extrait_viande"), s);
 });
+
+test("E470, E472 et E479 sans lettre : douteux, comme E472e ; une seule alerte quand la lettre est connue", () => {
+  for (const c of ["E470", "E472", "E479", "E471i"]) {
+    assert.equal(classify({ ingredients_text_fr: `farine, sucre, émulsifiant : ${c}` }).status, "mashbouh", c);
+  }
+  assert.equal(classify({ additives_tags: ["en:e472"], ingredients_text_fr: "farine, sucre" }).status, "mashbouh");
+  const r = classify({ additives_tags: ["en:e472", "en:e472e"], ingredients_text_fr: "farine, sucre, émulsifiant : E472e" });
+  assert.deepEqual(r.flags.map((f) => f.code), ["E472E"]);
+  assert.equal(classify({ ingredients_text_fr: "farine, émulsifiant : E472 (végétal)" }).status, "halal_probable");
+});
