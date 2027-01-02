@@ -677,20 +677,28 @@ export default function ProductSheet({ code, product, fromScan, revealed, onClos
       const sl = getShopList().find((x) => x.code === code);
       setState({ p: null, loading: true, preview: (saved && saved.p) || (sl && sl.p) || previewOf(code) });
     }
-    fetchProduct(code)
+    let told = null; // verdict déjà annoncé (fiche gardée sur le téléphone, réseau lent)
+    const ready = (p) => {
+      if (!alive) return;
+      setState({ p, loading: false });
+      addToHistory(p);
+      const st = verdictOf(p).status;
+      if (told === null) countScan(st);
+      if (told === st) return; // le réseau confirme : rien à redire
+      told = st;
+      const alert = profileOf(p).alert;
+      if (fromScan) (st === "haram" || alert === "no" ? haptic.error : st === "mashbouh" || alert ? haptic.warn : haptic.success)();
+      announce(`${nameOf(p)}. ${t("detail.halal")} : ${S(st, "label")}`);
+    };
+    fetchProduct(code, { onCached: ready })
       .then((p) => {
         if (!alive) return;
         if (!p) {
+          if (told !== null) return; // la fiche gardée reste affichée
           haptic.warn();
           return setState({ notFound: true, loading: false });
         }
-        setState({ p, loading: false });
-        addToHistory(p);
-        const st = verdictOf(p).status;
-        countScan(st);
-        const alert = profileOf(p).alert;
-        if (fromScan) (st === "haram" || alert === "no" ? haptic.error : st === "mashbouh" || alert ? haptic.warn : haptic.success)();
-        announce(`${nameOf(p)}. ${t("detail.halal")} : ${S(st, "label")}`);
+        ready(p);
       })
       .catch((err) => {
         if (!alive) return;

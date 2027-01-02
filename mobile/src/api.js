@@ -7,6 +7,7 @@ import { setCosmeticDb, cosmeticDbVersion } from "../../public/lib/cosmetic.js";
 import { createClient, hasList } from "../../public/lib/off.js";
 import { RANK_CATEGORIES } from "../../public/lib/rankings.js";
 import { rankProductsCached } from "./rankcache";
+import { shareCalls, whenSlow } from "./slownet";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { getLang } from "./i18n";
 import { getSettings, getCachedRaw, cacheRaw, getLocal, setPack, getEntry } from "./storage";
@@ -88,16 +89,24 @@ async function fetchRemote(code) {
   return other;
 }
 
-export async function fetchProduct(code) {
+// Un seul appel par produit à la fois : la caméra puis la fiche demandent le même code.
+const remote = shareCalls((code) => fetchRemote(code).then((raw) => {
+  if (raw) { cacheRaw(code, raw); memo.set(code, raw); }
+  return raw;
+}));
+
+/**
+ * Fiche d'un produit. `onCached(p)` : réseau lent (magasin), la version gardée sur le téléphone
+ * est donnée sans attendre ; la réponse du réseau suit et la remplace.
+ */
+export async function fetchProduct(code, { onCached } = {}) {
   let raw = memo.get(code) || null;
   let error = null;
   if (!raw) {
     try {
-      raw = await fetchRemote(code);
-      if (raw) {
-        cacheRaw(code, raw);
-        memo.set(code, raw);
-      }
+      const call = remote(code);
+      if (onCached) whenSlow(call, remote.startedAt(code), async () => { const c = await getCachedRaw(code); return c && show(c); }, onCached);
+      raw = await call;
     } catch (err) {
       error = err;
       raw = await getCachedRaw(code); // hors connexion : fiche déjà vue ou du pack
